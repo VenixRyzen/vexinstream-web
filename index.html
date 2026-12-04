@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-accent="purple">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <title>VexinStream — Watch Anime Free | by VenixRyzen</title>
+  <meta name="description" content="Stream trending, airing, and classic anime free in HD with multi-source servers, Ad-Shield protection, XP leveling, and AniList sync. Created by VenixRyzen." />
+
+  <!-- Open Graph & Discord / WhatsApp Embed Card Tags -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="VexinStream" />
+  <meta property="og:title" id="og-title" content="VexinStream — Watch Anime Free | by VenixRyzen" />
+  <meta property="og:description" id="og-description" content="Multi-source anime streaming web app with Ad-Shield, XP Leveling, Cosmetics, AniList auto-sync, and PWA install support. Created by VenixRyzen." />
+  <meta property="og:image" id="og-image" content="https://s4.anilist.co/file/anilistcdn/media/anime/banner/16498-8jpFCOcDmneX.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" id="twitter-title" content="VexinStream — Watch Anime Free | by VenixRyzen" />
+  <meta name="twitter:description" id="twitter-description" content="Multi-source anime streaming web app with Ad-Shield, AniList auto-sync, and PWA support." />
+  <meta name="twitter:image" id="twitter-image" content="https://s4.anilist.co/file/anilistcdn/media/anime/banner/16498-8jpFCOcDmneX.jpg" />
+
+  <!-- PWA Manifest & Mobile App Meta Tags -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" id="meta-theme-color" content="#7c5cff" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="VexinStream" />
+
+  <!-- Favicon & Apple Touch Icon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%237c5cff'/%3E%3Cstop offset='100%25' stop-color='%23ec4899'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23090a0f'/%3E%3Cpath d='M16 16 L32 48 L48 16 H39 L32 32 L25 16 Z' fill='url(%23g)'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%237c5cff'/%3E%3Cstop offset='100%25' stop-color='%23ec4899'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='%2308090e'/%3E%3Cpath d='M45 45 L90 135 L135 45 H110 L90 90 L70 45 Z' fill='url(%23g)'/%3E%3C/svg%3E" />
+
+  <!-- Modular Stylesheet -->
+  <link rel="stylesheet" href="./styles.css" />
+
+  <!-- External Libraries (Zero-Build CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+  <!-- Slim Left Icon Navigation Rail (Desktop) -->
+  <aside class="side-rail" aria-label="Primary Sidebar">
+    <button class="rail-logo" onclick="resetHome()" title="VexinStream Home">V</button>
+
+    <div class="rail-group">
+      <button class="rail-btn active" data-tab="TRENDING" onclick="switchTab('TRENDING')" title="Home / Trending">
+        <span class="rail-ico">🏠</span>
+        <span class="rail-lbl">Home</span>
+      </button>
+      <button class="rail-btn" data-tab="AIRING" onclick="switchTab('AIRING')" title="Top Airing">
+        <span class="rail-ico">🔥</span>
+        <span class="rail-lbl">Airing</span>
+      </button>
+      <button class="rail-btn" data-tab="POPULAR" onclick="switchTab('POPULAR')" title="Most Popular">
+        <span class="rail-ico">⭐</span>
+        <span class="rail-lbl">Popular</span>
+      </button>
+      <button class="rail-btn" data-tab="MOVIES" onclick="switchTab('MOVIES')" title="Anime Movies">
+        <span class="rail-ico">🎬</span>
+        <span class="rail-lbl">Movies</span>
+      </button>
+      <button class="rail-btn" data-tab="SCHEDULE" onclick="switchTab('SCHEDULE')" title="Airing Schedule">
+        <span class="rail-ico">📅</span>
+        <span class="rail-lbl">Schedule</span>
+      </button>
+      <button class="rail-btn" data-tab="LEADERBOARD" onclick="switchTab('LEADERBOARD')" title="Global XP Leaderboard">
+        <span class="rail-ico">🏆</span>
+        <span class="rail-lbl">Ranks</span>
+      </button>
+      <button class="rail-btn" data-tab="WATCHLIST" onclick="switchTab('WATCHLIST')" title="My Saved List">
+        <span class="rail-ico">🔖</span>
+        <span class="rail-lbl">My List</span>
+      </button>
+      <button class="rail-btn" onclick="playRandomAnime()" title="Surprise Me (Random Anime)">
+        <span class="rail-ico">🎲</span>
+        <span class="rail-lbl">Random</span>
+      </button>
+    </div>
+
+    <div class="rail-bottom">
+      <button class="rail-btn" id="rail-dev-btn" style="display:none;" onclick="openDevModal()" title="Owner / Dev Panel">
+        <span class="rail-ico">🛠️</span>
+        <span class="rail-lbl">Dev</span>
+      </button>
+      <button class="rail-btn" onclick="openSettingsModal()" title="Settings & Themes">
+        <span class="rail-ico">⚙️</span>
+        <span class="rail-lbl">Settings</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Application Shell -->
+  <div class="app-shell">
+    <header>
+      <div class="header-inner">
+        <div class="header-left">
+          <div class="brand-group" onclick="resetHome()">
+            <div class="logo-mark mobile-only">V</div>
+            <div class="logo-text">Vexin<span>Stream</span></div>
+            <span class="creator-pill">by VenixRyzen</span>
+            <span class="brave-badge" id="brave-badge">🦁 Brave Shields</span>
+          </div>
+
+          <form class="search-box" onsubmit="handleSearch(event)">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="search-input" placeholder="Search anime..." autocomplete="off" />
+            <button type="submit" class="search-go-btn">Go</button>
+          </form>
+        </div>
+
+        <div class="nav-right">
+          <div class="lang-switch" title="Switch Anime Title Language (English / Romaji)">
+            <button type="button" class="lang-opt active" id="lang-en-btn" onclick="updateTitleLang('ENGLISH')">EN</button>
+            <button type="button" class="lang-opt" id="lang-jp-btn" onclick="updateTitleLang('ROMAJI')">JP</button>
+          </div>
+          <button class="install-btn" id="header-install-btn" onclick="triggerInstallPWA()">📲 Install</button>
+          <button class="secondary" id="maturity-pill-btn" onclick="openSettingsModal()" title="Content Maturity Filter">🛡️ SFW</button>
+          <button class="secondary icon-btn" onclick="openSettingsModal()" title="Settings & Themes">⚙️</button>
+          <button class="signin-cta" id="auth-btn" onclick="handleAuthButtonClick()">SIGN IN</button>
+        </div>
+      </div>
+
+      <!-- Mobile Horizontal Category Strip -->
+      <nav class="mobile-nav-tabs" id="nav-tabs">
+        <button class="tab-btn active" data-tab="TRENDING" onclick="switchTab('TRENDING')">Trending</button>
+        <button class="tab-btn" data-tab="AIRING" onclick="switchTab('AIRING')">Top Airing</button>
+        <button class="tab-btn" data-tab="POPULAR" onclick="switchTab('POPULAR')">Popular</button>
+        <button class="tab-btn" data-tab="MOVIES" onclick="switchTab('MOVIES')">Movies</button>
+        <button class="tab-btn" data-tab="SCHEDULE" onclick="switchTab('SCHEDULE')">📅 Schedule</button>
+        <button class="tab-btn" data-tab="LEADERBOARD" onclick="switchTab('LEADERBOARD')">🏆 Leaderboard</button>
+        <button class="tab-btn" data-tab="WATCHLIST" onclick="switchTab('WATCHLIST')">★ My List</button>
+      </nav>
+    </header>
+
+    <!-- First-Time Maturity Preference Prompt -->
+    <div id="maturity-banner">
+      <div class="maturity-inner">
+        <div style="font-size:0.86rem;">
+          <strong>🔞 Content &amp; Maturity Preference:</strong> Choose whether VexinStream should hide Ecchi / suggestive titles by default:
+        </div>
+        <div class="maturity-options">
+          <button onclick="chooseInitialMaturity('SFW')">🛡️ Safe / SFW (Hide Ecchi)</button>
+          <button class="secondary" onclick="chooseInitialMaturity('STANDARD')">Standard (Allow Ecchi)</button>
+          <button class="secondary" onclick="chooseInitialMaturity('MATURE')">18+ Mature (All)</button>
+        </div>
+      </div>
+    </div>
+
+    <main>
+      <!-- Watch Player Section -->
+      <section id="player-section">
+        <div class="player-wrapper" id="player-wrapper">
+          <div id="hls-status">
+            <div id="hls-status-text">Resolving fallback stream...</div>
+            <button onclick="switchToPrimaryServer()">← Back to Vidnest (Primary)</button>
+          </div>
+          <video id="hls-video" controls playsinline style="display:none;"></video>
+          <iframe id="video-frame" allowfullscreen allow="autoplay; encrypted-media; fullscreen" referrerpolicy="origin"></iframe>
+        </div>
+
+        <div class="player-controls">
+          <div class="player-top">
+            <div>
+              <h2 id="now-playing-title" style="margin-bottom: 0.25rem; font-size: 1.3rem;">Anime Title</h2>
+              <p id="now-playing-sub" style="color: var(--muted); font-size: 0.85rem;">
+                <span id="now-playing-meta">Episode 1</span>
+                <span class="sync-toast" id="anilist-sync-toast"></span>
+              </p>
+            </div>
+            <div class="player-actions">
+              <button id="ad-shield-btn" class="shield-on" onclick="toggleServerAdShield()" title="Per-server pop-up & redirect blocker">🛡️ Ad-Shield: ON</button>
+              <button id="autonext-btn" class="secondary" onclick="toggleAutoNext()" title="Automatically play next episode on HLS player">⏭ Auto-Next: ON</button>
+              <button class="secondary" onclick="changeEpisode(-1)">← Prev</button>
+              <button class="secondary" onclick="changeEpisode(1, true)">Next →</button>
+              <button class="secondary" id="watchlist-toggle-btn" onclick="toggleWatchlist()">+ My List</button>
+              <button class="secondary" onclick="toggleConsole()">Logs</button>
+              <button class="secondary" onclick="closePlayer()">✕ Close</button>
+            </div>
+          </div>
+
+          <div class="shield-notice" id="shield-notice">
+            <span id="shield-notice-text"><strong>🛡️ Per-Server Ad-Shield:</strong> Pop-ups &amp; redirects are blocked for this server.</span>
+          </div>
+
+          <div class="adblock-recommend" id="adblock-recommend">
+            ⚠️ <strong>Ad-Shield is OFF for this server</strong> so it can load properly. Since you aren't on Brave, we recommend using <a href="https://brave.com" target="_blank" rel="noopener">Brave Browser</a> or the <a href="https://ublockorigin.com" target="_blank" rel="noopener">uBlock Origin</a> extension to block pop-up ads.
+          </div>
+
+          <div class="hotkey-bar" id="hls-hotkey-bar">
+            ⌨️ <strong>HLS Hotkeys:</strong> <kbd>Space</kbd> Play/Pause &nbsp;•&nbsp; <kbd>F</kbd> Fullscreen &nbsp;•&nbsp; <kbd>M</kbd> Mute &nbsp;•&nbsp; <kbd>N</kbd> Next Episode
+          </div>
+
+          <div>
+            <div class="label-sm">Multi-Source Embed Servers (Per-Server Sandbox Memory Active):</div>
+            <div class="server-bar" id="embed-server-bar"></div>
+          </div>
+
+          <div>
+            <div class="label-sm">Anivexa-API HLS Fallback Servers (Resume + Auto-Next + Hotkeys):</div>
+            <div class="server-bar" id="api-server-bar"></div>
+          </div>
+
+          <div>
+            <div class="ep-header-row">
+              <div class="label-sm" style="margin:0;">Episodes:</div>
+              <div class="ep-jump">
+                <input type="number" id="ep-jump-input" min="1" placeholder="Ep #" onkeydown="if(event.key==='Enter') jumpToEpisode()" />
+                <button class="secondary" style="padding:0.32rem 0.65rem; font-size:0.78rem;" onclick="jumpToEpisode()">Jump</button>
+              </div>
+            </div>
+            <div class="ep-grid" id="episode-grid"></div>
+          </div>
+
+          <div class="anime-details-box" id="anime-synopsis"></div>
+
+          <div id="console-drawer">
+            <div class="label-sm">VexinStream Diagnostics Console:</div>
+            <div class="console-box" id="debug-console"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Full-Bleed Cinematic Hero Spotlight (Inspired by Reference UI) -->
+      <section id="hero-banner" style="display:none;">
+        <div class="hero-backdrop" id="hero-backdrop"></div>
+        <div class="hero-vignette"></div>
+
+        <div class="hero-content">
+          <div class="hero-kicker">
+            <span class="hero-badge">⚡ VexinStream Spotlight • by VenixRyzen</span>
+          </div>
+
+          <h1 class="hero-title" id="hero-title">Featured Anime</h1>
+          <div class="hero-sub-title" id="hero-alt-title"></div>
+
+          <div class="hero-badges-row" id="hero-badges-row"></div>
+          <p class="hero-desc" id="hero-desc"></p>
+
+          <div class="hero-cta-row">
+            <button class="hero-watch-cta" id="hero-watch-btn">▶ WATCH NOW</button>
+            <button class="secondary hero-details-cta" id="hero-list-btn">+ MY LIST</button>
+          </div>
+        </div>
+
+        <div class="hero-controls">
+          <div class="hero-dots" id="hero-dots"></div>
+          <div class="hero-arrows">
+            <button type="button" class="secondary hero-arrow-btn" onclick="stepHeroSlide(-1)" aria-label="Previous Spotlight">‹</button>
+            <button type="button" class="secondary hero-arrow-btn" onclick="stepHeroSlide(1)" aria-label="Next Spotlight">›</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Announcement Strip -->
+      <div class="announce-strip" id="announce-strip">
+        <div class="announce-left">
+          <span class="announce-bolt">⚡</span>
+          <div>
+            <div class="announce-kicker">VEXINSTREAM v8.0 • XP &amp; RANKINGS LIVE</div>
+            <div class="announce-text">Watch episodes to earn <strong>+50 XP</strong>, unlock level-gated titles, frames &amp; banners, and climb the Global Leaderboard!</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:0.4rem; align-items:center;">
+          <button class="secondary" style="padding:0.32rem 0.65rem; font-size:0.74rem;" onclick="switchTab('LEADERBOARD')">RANKS ›</button>
+          <button class="secondary" style="padding:0.3rem 0.52rem; font-size:0.74rem;" onclick="document.getElementById('announce-strip').style.display='none'" aria-label="Dismiss">✕</button>
+        </div>
+      </div>
+
+      <!-- Release Schedule View -->
+      <section id="schedule-section">
+        <div class="schedule-toolbar">
+          <div>
+            <h2 style="font-size:1.18rem; margin-bottom:0.2rem;">📅 Anime Release Schedule</h2>
+            <p style="font-size:0.8rem; color:var(--muted);" id="schedule-subtitle">Showing airing times in your local timezone</p>
+          </div>
+          <div style="display:flex; gap:0.45rem; flex-wrap:wrap; align-items:center;">
+            <button class="secondary" onclick="shiftScheduleDate(-1)">← Prev</button>
+            <button class="secondary" onclick="setScheduleToday()">Today</button>
+            <button class="secondary" onclick="shiftScheduleDate(1)">Next →</button>
+            <input type="date" id="schedule-date-picker" onchange="loadScheduleByDate(this.value)" />
+          </div>
+        </div>
+        <div class="schedule-list" id="schedule-list"></div>
+      </section>
+
+      <!-- Global Leaderboard View -->
+      <section id="leaderboard-section">
+        <div class="lb-toolbar">
+          <div>
+            <h2>🏆 Global Leaderboard</h2>
+            <p id="lb-subtitle">Top 50 public VexinStream profiles ranked by total XP</p>
+          </div>
+          <div style="display:flex; gap:0.45rem; flex-wrap:wrap; align-items:center;">
+            <button class="secondary" onclick="loadLeaderboard()">↻ Refresh</button>
+            <button class="secondary" onclick="handleAuthButtonClick()" id="lb-profile-btn">My Profile</button>
+          </div>
+        </div>
+        <div id="lb-me-slot"></div>
+        <div class="lb-list" id="lb-list"></div>
+      </section>
+
+      <!-- Main 2-Column Workspace: Left Catalog + Right Top Trending Sidebar -->
+      <div class="content-layout" id="content-layout">
+        <div class="content-main">
+          <!-- Continue Watching Strip -->
+          <section id="continue-section">
+            <div class="section-header" style="margin-bottom:0.75rem;">
+              <h2 class="accent-bar-title">Continue Watching</h2>
+              <button class="secondary" style="padding:0.32rem 0.65rem; font-size:0.76rem;" onclick="clearHistory()">Clear</button>
+            </div>
+            <div class="cw-strip" id="continue-strip"></div>
+          </section>
+
+          <!-- Main Anime Catalog Grid -->
+          <section id="catalog-section">
+            <div class="section-header">
+              <div style="display:flex; align-items:baseline; gap:0.65rem; flex-wrap:wrap;">
+                <h2 class="accent-bar-title" id="section-title">Trending Now</h2>
+                <span style="font-size:0.82rem; color:var(--muted);" id="result-count"></span>
+              </div>
+              <div style="display:flex; gap:0.4rem; align-items:center; flex-wrap:wrap;">
+                <div class="audio-filter-pills" id="audio-filter-pills">
+                  <button type="button" class="audio-pill active" data-audio="ALL" onclick="setAudioPreference('ALL')">All</button>
+                  <button type="button" class="audio-pill" data-audio="SUB" onclick="setAudioPreference('SUB')">Sub</button>
+                  <button type="button" class="audio-pill" data-audio="DUB" onclick="setAudioPreference('DUB')">Dub</button>
+                </div>
+                <button class="secondary" onclick="playRandomAnime()">🎲 Surprise Me</button>
+              </div>
+            </div>
+
+            <!-- Multi-Filter Bar -->
+            <div class="multi-filter-bar" id="multi-filter-bar">
+              <div class="filter-controls-row">
+                <button class="secondary" id="genre-toggle-btn" onclick="toggleGenreDrawer()">🏷️ Genres (0) ▾</button>
+                <select id="year-filter" onchange="applyFilters()">
+                  <option value="">All Years</option>
+                </select>
+                <select id="format-filter" onchange="applyFilters()">
+                  <option value="">All Formats</option>
+                  <option value="TV">TV Series</option>
+                  <option value="MOVIE">Movie</option>
+                  <option value="OVA">OVA</option>
+                  <option value="ONA">ONA</option>
+                  <option value="SPECIAL">Special</option>
+                </select>
+                <select id="status-filter" onchange="applyFilters()">
+                  <option value="">All Status</option>
+                  <option value="RELEASING">Airing Now</option>
+                  <option value="FINISHED">Completed</option>
+                  <option value="NOT_YET_RELEASED">Upcoming</option>
+                </select>
+                <button class="secondary" id="clear-filters-btn" style="display:none;" onclick="clearFilters()">✕ Reset Filters</button>
+              </div>
+              <div class="genre-pill-drawer" id="genre-pill-drawer"></div>
+            </div>
+
+            <div class="grid" id="anime-grid"></div>
+          </section>
+        </div>
+
+        <!-- Right Sidebar: Top Trending Ranked Widget (#1 - #10) -->
+        <aside class="trending-sidebar" id="trending-sidebar">
+          <div class="ts-header">
+            <h3>Top Trending</h3>
+            <div class="ts-tabs">
+              <button type="button" class="ts-tab active" data-ts="TRENDING" onclick="loadSidebarTrending('TRENDING')">NOW</button>
+              <button type="button" class="ts-tab" data-ts="AIRING" onclick="loadSidebarTrending('AIRING')">AIRING</button>
+              <button type="button" class="ts-tab" data-ts="POPULAR" onclick="loadSidebarTrending('POPULAR')">ALL-TIME</button>
+            </div>
+          </div>
+          <div class="ts-list" id="trending-sidebar-list">
+            <div style="color:var(--muted); font-size:0.82rem; padding:0.75rem;">Loading Top 10...</div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <footer>
+      <div class="footer-brand">Vexin<span>Stream</span></div>
+      <p>Created &amp; Developed by <strong>VenixRyzen</strong> • Metadata via AniList • Multi-Source Streaming • v8.0</p>
+    </footer>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settings-modal" onclick="if(event.target===this) closeSettingsModal()">
+    <div class="modal">
+      <h3>⚙️ VexinStream Settings</h3>
+      <p>Customize content maturity, title language, per-server sandbox memory, playback, and themes.</p>
+      <div class="modal-actions">
+        <div class="setting-row" id="settings-install-row" style="display:none;">
+          <div>
+            <div class="setting-label">📲 Install VexinStream App</div>
+            <div class="setting-sub">Add to Home Screen / Desktop standalone app</div>
+          </div>
+          <button onclick="closeSettingsModal(); triggerInstallPWA();">Install</button>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">🔞 Content &amp; Maturity Filter</div>
+            <div class="setting-sub">Filter Ecchi &amp; mature anime from catalog</div>
+          </div>
+          <select id="setting-maturity" onchange="updateMaturitySetting(this.value)">
+            <option value="SFW">Safe / SFW (No Ecchi)</option>
+            <option value="STANDARD">Standard (Allow Ecchi)</option>
+            <option value="MATURE">18+ Mature (All)</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Anime Title Language</div>
+            <div class="setting-sub">English (with synonym fallback) or Romaji</div>
+          </div>
+          <select id="setting-title-lang" onchange="updateTitleLang(this.value)">
+            <option value="ENGLISH">English (Default)</option>
+            <option value="ROMAJI">Romaji</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">⏭ Auto-Next Episode (HLS)</div>
+            <div class="setting-sub">Advance automatically when episode finishes</div>
+          </div>
+          <button class="secondary" id="setting-autonext-btn" onclick="toggleAutoNext()">ON</button>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">🛡️ Per-Server Sandbox Memory</div>
+            <div class="setting-sub" id="sandbox-memory-count">Reset saved per-server Ad-Shield rules</div>
+          </div>
+          <button class="secondary" onclick="resetSandboxMemory()">Reset</button>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Appearance Mode</div>
+            <div class="setting-sub">Switch between Dark and Light UI</div>
+          </div>
+          <button class="secondary" id="setting-theme-btn" onclick="toggleTheme()">Dark Mode</button>
+        </div>
+
+        <div class="setting-row" style="flex-direction:column; align-items:flex-start;">
+          <div>
+            <div class="setting-label">Accent Theme Color</div>
+            <div class="setting-sub">Personalize VexinStream's highlight color</div>
+          </div>
+          <div class="swatch-row" id="accent-swatches">
+            <div class="swatch" data-color="purple"  style="background:#7c5cff;" title="Vexin Purple" onclick="setAccent('purple')"></div>
+            <div class="swatch" data-color="cyan"    style="background:#06b6d4;" title="Cyber Cyan"   onclick="setAccent('cyan')"></div>
+            <div class="swatch" data-color="crimson" style="background:#ef4444;" title="Crimson Red"  onclick="setAccent('crimson')"></div>
+            <div class="swatch" data-color="emerald" style="background:#10b981;" title="Emerald"      onclick="setAccent('emerald')"></div>
+            <div class="swatch" data-color="amber"   style="background:#f59e0b;" title="Sunset Gold"  onclick="setAccent('amber')"></div>
+            <div class="swatch" data-color="pink"    style="background:#ec4899;" title="Sakura Pink"  onclick="setAccent('pink')"></div>
+          </div>
+        </div>
+
+        <button onclick="closeSettingsModal()">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- iOS Safari Add-to-Home-Screen Modal -->
+  <div class="modal-backdrop" id="ios-install-modal" onclick="if(event.target===this) closeIosModal()">
+    <div class="modal">
+      <h3>📲 Install VexinStream on iPhone / iPad</h3>
+      <p>Apple Safari doesn't allow automatic install pop-ups, so follow these 2 quick taps to add VexinStream as a full-screen app:</p>
+      <div class="modal-actions">
+        <div class="ios-step"><strong>1.</strong> Tap the <strong>Share</strong> icon (square with an up arrow <strong>⍐</strong>) in Safari's bottom or top bar.</div>
+        <div class="ios-step"><strong>2.</strong> Scroll down and tap <strong>"Add to Home Screen"</strong>, then tap <strong>Add</strong>.</div>
+        <button onclick="closeIosModal()">Got It</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sign-In Modal -->
+  <div class="modal-backdrop" id="auth-modal" onclick="if(event.target===this) closeAuthModal()">
+    <div class="modal">
+      <h3 id="modal-title">Sign In to VexinStream</h3>
+      <p id="modal-desc">Connect your cloud account to earn XP, unlock level-gated cosmetics, and climb the leaderboard.</p>
+      <div class="modal-actions" id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Profile & Cosmetics Modal -->
+  <div class="modal-backdrop" id="profile-modal" onclick="if(event.target===this) closeProfileModal()">
+    <div class="modal modal-profile">
+      <div class="profile-modal-head">
+        <h3>🎨 Profile &amp; Cosmetics</h3>
+        <button class="secondary icon-btn" onclick="closeProfileModal()" aria-label="Close">✕</button>
+      </div>
+      <div class="profile-modal-body" id="profile-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Owner / Dev Panel Modal (Triggered via secret search code) -->
+  <div class="modal-backdrop" id="dev-modal" onclick="if(event.target===this) closeDevModal()">
+    <div class="modal" style="max-width: 520px;">
+      <h3>🛠️ VenixRyzen Owner / Dev Panel</h3>
+      <p>Adjust XP, level, custom title, and custom name colors. Changes sync live to your profile and the global leaderboard.</p>
+      <div class="modal-actions">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.6rem;">
+          <div class="profile-field">
+            <label for="dev-xp-input">Total XP</label>
+            <input type="number" id="dev-xp-input" min="0" max="10000000" oninput="syncDevLevelFromXp()" />
+          </div>
+          <div class="profile-field">
+            <label for="dev-level-input">Target Level</label>
+            <input type="number" id="dev-level-input" min="1" max="317" oninput="syncDevXpFromLevel()" />
+          </div>
+        </div>
+
+        <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+          <button type="button" class="secondary" onclick="addDevXp(500)">+500 XP</button>
+          <button type="button" class="secondary" onclick="addDevXp(5000)">+5,000 XP</button>
+          <button type="button" class="secondary" onclick="setDevLevel(20)">Lvl 20 (Unlock All)</button>
+          <button type="button" class="secondary" onclick="setDevLevel(50)">Lvl 50</button>
+        </div>
+
+        <div class="profile-field">
+          <label for="dev-eps-input">Episodes Watched Counter</label>
+          <input type="number" id="dev-eps-input" min="0" />
+        </div>
+
+        <div class="profile-field">
+          <label for="dev-title-input">Custom Title (Overrides Catalog Title)</label>
+          <input type="text" id="dev-title-input" maxlength="32" placeholder="e.g. 👑 The Owner (leave blank for catalog)" />
+          <div style="display:flex; gap:0.35rem; flex-wrap:wrap; margin-top:0.35rem;">
+            <button type="button" class="secondary" style="font-size:0.74rem; padding:0.3rem 0.55rem;" onclick="document.getElementById('dev-title-input').value='👑 The Owner'">👑 The Owner</button>
+            <button type="button" class="secondary" style="font-size:0.74rem; padding:0.3rem 0.55rem;" onclick="document.getElementById('dev-title-input').value='⚡ Creator'">⚡ Creator</button>
+            <button type="button" class="secondary" style="font-size:0.74rem; padding:0.3rem 0.55rem;" onclick="document.getElementById('dev-title-input').value='🌌 Architect'">🌌 Architect</button>
+            <button type="button" class="secondary" style="font-size:0.74rem; padding:0.3rem 0.55rem;" onclick="document.getElementById('dev-title-input').value=''">Clear</button>
+          </div>
+        </div>
+
+        <div class="setting-row" style="flex-direction:column; align-items:flex-start; gap:0.55rem;">
+          <div style="width:100%; display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div class="setting-label">Custom Name Color / Gradient</div>
+              <div class="setting-sub">Overrides catalog name color everywhere</div>
+            </div>
+            <label style="display:flex; align-items:center; gap:0.35rem; font-size:0.78rem; cursor:pointer;">
+              <input type="checkbox" id="dev-use-custom-color" checked /> Active
+            </label>
+          </div>
+          <div style="display:flex; gap:0.6rem; align-items:center; flex-wrap:wrap; width:100%;">
+            <label style="font-size:0.76rem; color:var(--muted);">Color 1:
+              <input type="color" id="dev-color-1" value="#fbbf24" style="vertical-align:middle; cursor:pointer;" />
+            </label>
+            <label style="font-size:0.76rem; color:var(--muted);">
+              <input type="checkbox" id="dev-use-gradient" /> Gradient Color 2:
+              <input type="color" id="dev-color-2" value="#ec4899" style="vertical-align:middle; cursor:pointer;" />
+            </label>
+          </div>
+          <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+            <button type="button" class="secondary" style="font-size:0.74rem; padding:0.3rem 0.55rem;" onclick="setDevColorPreset('#fbbf24', null)">Owner Gold</button>
+            <button type="button" class="secondary" style="font-size:0.74rem; padding:0.3rem 0.55rem;" onclick="setDevColorPreset('#7c5cff', '#ec4899')">Venix Gradient</button>
+            <button type="button" class="secondary" style="font-size:0.74rem; padding:0.3rem 0.55rem;" onclick="setDevColorPreset('#06b6d4', '#3b82f6')">Cyber Gradient</button>
+            <button type="button" class="secondary" style="font-size:0.74rem; padding:0.3rem 0.55rem;" onclick="document.getElementById('dev-use-custom-color').checked=false">Use Catalog Color</button>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:0.5rem;">
+          <button onclick="saveDevProfile()" style="flex:1;">💾 Apply Dev Changes</button>
+          <button class="secondary" onclick="closeDevModal()">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-stack" aria-live="polite"></div>
+
+  <!-- Modular Application Logic -->
+  <script src="./app.js"></script>
+</body>
+</html>
