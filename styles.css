@@ -1,5 +1,5 @@
 /* ==========================================================================
-   VexinStream v8.0 — Modular Stylesheet (styles.css)
+   VexinStream v8.1 — Modular Stylesheet (styles.css)
    Created by VenixRyzen | Re:ANIME-inspired dark cinematic layout
    ========================================================================== */
 
@@ -57,7 +57,7 @@ body {
 }
 
 /* ==========================================================================
-   Left Icon Rail (Reference-Inspired Slim Sidebar)
+   Left Icon Rail
    ========================================================================== */
 .side-rail {
   position: fixed;
@@ -267,7 +267,6 @@ header {
   flex-wrap: wrap;
 }
 
-/* EN / JP Toggle Pill (Reference-Inspired) */
 .lang-switch {
   display: inline-flex;
   background: var(--surface);
@@ -396,7 +395,7 @@ main {
 }
 
 /* ==========================================================================
-   Full-Bleed Cinematic Hero Spotlight (Reference-Inspired)
+   Full-Bleed Cinematic Hero Spotlight
    ========================================================================== */
 #hero-banner {
   position: relative;
@@ -567,7 +566,7 @@ html[data-theme="light"] .hero-vignette {
 }
 
 /* ==========================================================================
-   Announcement Strip (Reference-Inspired)
+   Announcement Strip
    ========================================================================== */
 .announce-strip {
   display: flex;
@@ -638,7 +637,6 @@ html[data-theme="light"] .hero-vignette {
   display: inline-block;
 }
 
-/* Right Sidebar: Top Trending Ranked List */
 .trending-sidebar {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -768,7 +766,7 @@ html[data-theme="light"] .hero-vignette {
 }
 
 /* ==========================================================================
-   Player Section
+   Player Section & Stream Optimizer Bar (144p–1080p, AV1/HEVC/H.264, Speed)
    ========================================================================== */
 #player-section {
   display: none;
@@ -843,6 +841,59 @@ html[data-theme="light"] .hero-vignette {
   padding: 0.52rem 0.82rem;
   font-size: 0.78rem;
   color: var(--muted);
+}
+
+/* Stream Optimizer Bar */
+.stream-optimizer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.65rem;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.65rem 0.85rem;
+}
+.opt-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 135px;
+  flex: 1;
+}
+.opt-group label {
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--muted);
+}
+.opt-group select {
+  width: 100%;
+  background: var(--surface);
+  font-size: 0.79rem;
+  padding: 0.38rem 0.58rem;
+}
+.opt-status-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.tech-pill {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 0.34rem 0.65rem;
+  border-radius: 7px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid rgba(var(--accent-rgb), 0.35);
+  white-space: nowrap;
+}
+.opt-next-srv-btn {
+  padding: 0.38rem 0.72rem;
+  font-size: 0.76rem;
 }
 
 .adblock-recommend {
@@ -1297,7 +1348,8 @@ select {
 .modal-actions input[type="email"],
 .modal-actions input[type="password"],
 .modal-actions input[type="number"],
-.profile-modal-body input[type="text"] {
+.profile-modal-body input[type="text"],
+.lb-search-wrap input[type="text"] {
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: 9px;
@@ -1309,7 +1361,8 @@ select {
   transition: border-color 0.18s ease;
 }
 .modal-actions input:focus,
-.profile-modal-body input[type="text"]:focus {
+.profile-modal-body input[type="text"]:focus,
+.lb-search-wrap input[type="text"]:focus {
   border-color: var(--accent);
 }
 
@@ -1449,7 +1502,7 @@ footer {
   font-weight: 600;
 }
 
-/* Profile Modal (Spacious, Zero Horizontal Overflow) */
+/* Profile Modal & Public Profile Loadout Cards */
 .modal.modal-profile {
   max-width: 680px;
   padding: 0;
@@ -1580,6 +1633,32 @@ footer {
   background: linear-gradient(90deg, var(--accent), #ec4899);
   border-radius: 999px;
   transition: width 0.35s ease;
+}
+
+.pub-loadout-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+.pub-loadout-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 0.75rem 0.95rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+}
+.pub-loadout-k {
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--muted);
+}
+.pub-loadout-v {
+  font-size: 0.88rem;
+  font-weight: 800;
 }
 
 .profile-edit-grid {
@@ -1789,7 +1868,7 @@ footer {
 }
 
 /* ==========================================================================
-   Leaderboard Section
+   Leaderboard Section & Player Search
    ========================================================================== */
 #leaderboard-section { display: none; margin-bottom: 2rem; }
 .lb-toolbar {
@@ -1806,6 +1885,10 @@ footer {
 }
 .lb-toolbar h2 { font-size: 1.18rem; margin-bottom: 0.15rem; }
 .lb-toolbar p  { font-size: 0.8rem; color: var(--muted); }
+.lb-search-wrap {
+  min-width: 240px;
+  flex: 0 1 320px;
+}
 
 .lb-me-card {
   background: var(--accent-soft);
@@ -1828,11 +1911,22 @@ footer {
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 0.68rem 0.95rem;
-  transition: border-color 0.15s;
+  transition: border-color 0.15s, transform 0.14s;
+}
+.lb-row.clickable {
+  cursor: pointer;
+}
+.lb-row.clickable:hover {
+  border-color: var(--accent);
+  transform: translateX(3px);
 }
 .lb-row.is-me {
   border-color: var(--accent);
   background: var(--surface-2);
+}
+.lb-view-hint {
+  color: var(--accent);
+  font-weight: 700;
 }
 .lb-rank {
   min-width: 38px;
@@ -1961,7 +2055,8 @@ footer {
 }
 
 @media (max-width: 520px) {
-  .cosmetic-grid {
+  .cosmetic-grid,
+  .pub-loadout-grid {
     grid-template-columns: 1fr;
   }
 }
