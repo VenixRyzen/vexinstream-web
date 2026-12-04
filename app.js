@@ -1,5 +1,5 @@
 /* ==========================================================================
-   VexinStream v8.0 — Modular Application Logic (app.js)
+   VexinStream v8.1 — Modular Application Logic (app.js)
    Created by VenixRyzen | Zero-Build Vanilla JS
    ========================================================================== */
 
@@ -14,7 +14,7 @@ const DEV_SECRET_CODE = "venixdev";
 
 // Inline fallback in case index.html is opened directly via file:// protocol
 const FALLBACK_CATALOG = {
-  version: "8.0",
+  version: "8.1",
   xpPerEpisode: 50,
   baseGenres: [
     "Action", "Adventure", "Comedy", "Drama", "Fantasy", "Horror",
@@ -32,22 +32,31 @@ const FALLBACK_CATALOG = {
   embedServers: [
     { key: "vidnest-sub",      name: "Vidnest (Sub)",         lang: "sub", defaultSandbox: true,  template: "https://vidnest.fun/anime/{id}/{ep}/sub" },
     { key: "vidnest-dub",      name: "Vidnest (Dub)",         lang: "dub", defaultSandbox: true,  template: "https://vidnest.fun/anime/{id}/{ep}/dub" },
-    { key: "videasy-sub",      name: "Videasy (Sub)",         lang: "sub", defaultSandbox: true,  template: "https://player.videasy.net/anime/{id}/{ep}?color={accent}&overlay=true" },
-    { key: "videasy-dub",      name: "Videasy (Dub)",         lang: "dub", defaultSandbox: true,  template: "https://player.videasy.net/anime/{id}/{ep}?dub=true&color={accent}&overlay=true" },
-    { key: "vidnest-pahe-sub", name: "AnimePahe Embed (Sub)", lang: "sub", defaultSandbox: true,  template: "https://vidnest.fun/animepahe/{id}/{ep}/sub" },
-    { key: "vidnest-pahe-dub", name: "AnimePahe Embed (Dub)", lang: "dub", defaultSandbox: true,  template: "https://vidnest.fun/animepahe/{id}/{ep}/dub" },
+    { key: "vidlink-sub",      name: "VidLink Pro (Sub)",     lang: "sub", defaultSandbox: false, template: "https://vidlink.pro/anime/{idMal}/{ep}/sub?primaryColor={accent}&fallback=true" },
+    { key: "vidlink-dub",      name: "VidLink Pro (Dub)",     lang: "dub", defaultSandbox: false, template: "https://vidlink.pro/anime/{idMal}/{ep}/dub?primaryColor={accent}&fallback=true" },
+    { key: "autoembed-sub",    name: "AutoEmbed (Sub)",       lang: "sub", defaultSandbox: false, template: "https://player.autoembed.cc/embed/anime/{idMal}/{ep}" },
+    { key: "vidsrc-cc-sub",    name: "VidSrc CC (Sub)",       lang: "sub", defaultSandbox: false, template: "https://vidsrc.cc/v2/embed/anime/ani{id}/{ep}/sub" },
+    { key: "vidsrc-cc-dub",    name: "VidSrc CC (Dub)",       lang: "dub", defaultSandbox: false, template: "https://vidsrc.cc/v2/embed/anime/ani{id}/{ep}/dub" },
     { key: "megaplay-mal-sub", name: "MegaPlay (Sub)",        lang: "sub", defaultSandbox: false, template: "https://megaplay.buzz/stream/mal/{idMal}/{ep}/sub" },
     { key: "megaplay-mal-dub", name: "MegaPlay (Dub)",        lang: "dub", defaultSandbox: false, template: "https://megaplay.buzz/stream/mal/{idMal}/{ep}/dub" },
+    { key: "vidnest-pahe-sub", name: "AnimePahe Embed (Sub)", lang: "sub", defaultSandbox: true,  template: "https://vidnest.fun/animepahe/{id}/{ep}/sub" },
+    { key: "vidnest-pahe-dub", name: "AnimePahe Embed (Dub)", lang: "dub", defaultSandbox: true,  template: "https://vidnest.fun/animepahe/{id}/{ep}/dub" },
+    { key: "rivestream-sub",   name: "RiveStream (Sub)",      lang: "sub", defaultSandbox: false, template: "https://rivestream.org/embed?type=anime&id={id}&episode={ep}" },
+    { key: "2embed-anime-sub", name: "2Embed Anime (Sub)",    lang: "sub", defaultSandbox: false, template: "https://www.2embed.cc/embedanime/{idMal}-episode-{ep}" },
     { key: "zoko-sub",         name: "ZokoAnime (Sub)",       lang: "sub", defaultSandbox: true,  template: "https://zokoanime.video/stream/ani/{id}/{ep}/sub" },
-    { key: "zoko-dub",         name: "ZokoAnime (Dub)",       lang: "dub", defaultSandbox: true,  template: "https://zokoanime.video/stream/ani/{id}/{ep}/dub" }
+    { key: "zoko-dub",         name: "ZokoAnime (Dub)",       lang: "dub", defaultSandbox: true,  template: "https://zokoanime.video/stream/ani/{id}/{ep}/dub" },
+    { key: "videasy-sub",      name: "Videasy Backup (Sub)",  lang: "sub", defaultSandbox: true,  template: "https://player.videasy.net/anime/{id}/{ep}?color={accent}&overlay=true" },
+    { key: "videasy-dub",      name: "Videasy Backup (Dub)",  lang: "dub", defaultSandbox: true,  template: "https://player.videasy.net/anime/{id}/{ep}?dub=true&color={accent}&overlay=true" }
   ],
   apiServers: [
-    { key: "anizone-sub",   name: "AniZone (HLS)",   provider: "anizone",   lang: "sub" },
-    { key: "animepahe-sub", name: "AnimePahe (HLS)", provider: "animepahe", lang: "sub" },
-    { key: "anikoto-sub",   name: "Anikoto (Sub)",   provider: "anikoto",   lang: "sub" },
-    { key: "anikoto-dub",   name: "Anikoto (Dub)",   provider: "anikoto",   lang: "dub" },
-    { key: "reanime-sub",   name: "Re:ANIME (Sub)",  provider: "reanime",   lang: "sub" },
-    { key: "allmanga-sub",  name: "AllManga (HLS)",  provider: "allmanga",  lang: "sub" }
+    { key: "anizone-sub",   name: "AniZone (HLS • Low Data)", provider: "anizone",   lang: "sub" },
+    { key: "animepahe-sub", name: "AnimePahe (HLS • Fast)",   provider: "animepahe", lang: "sub" },
+    { key: "anikoto-sub",   name: "Anikoto (Sub)",            provider: "anikoto",   lang: "sub" },
+    { key: "anikoto-dub",   name: "Anikoto (Dub)",            provider: "anikoto",   lang: "dub" },
+    { key: "anineko-sub",   name: "AniNeko (HLS)",            provider: "anineko",   lang: "sub" },
+    { key: "reanime-sub",   name: "Re:ANIME (Sub)",           provider: "reanime",   lang: "sub" },
+    { key: "allmanga-sub",  name: "AllManga (HLS)",           provider: "allmanga",  lang: "sub" },
+    { key: "animegg-sub",   name: "AnimeGG (Sub)",            provider: "animegg",   lang: "sub" }
   ],
   cosmetics: {
     titles: [
@@ -87,7 +96,7 @@ const FALLBACK_CATALOG = {
     banners: [
       { id: "sunset-drift",    label: "Sunset Drift",    css: "pbn-sunset-drift",     requiredLevel: 1 },
       { id: "sakura-night",    label: "Sakura Night",    css: "pbn-sakura-night",     requiredLevel: 4 },
-      { id: "neon-city",       label: "Neon City",       css: "pbn-neon-city",        requiredLevel: 8 },
+      { id: "neon-city",       label: "Neon City",        css: "pbn-neon-city",        requiredLevel: 8 },
       { id: "aurora-sky",      label: "Aurora Sky",      css: "pbn-aurora-sky",       requiredLevel: 12 },
       { id: "starlight-void",  label: "Starlight Void",  css: "pbn-starlight-void",   requiredLevel: 17 }
     ]
@@ -117,10 +126,19 @@ let currentEpisode = 1;
 let currentServerType = "embed";
 let currentServerIndex = 0;
 let hlsInstance = null;
+let activeStreamUrl = "";
 let anilistSyncedThisEp = false;
 let xpAwardedThisEp = false;
 let activeScheduleDate = new Date();
 let isBraveBrowser = false;
+let embedWatchdogTimer = null;
+
+// Stream Quality, Network Optimization, Codec & Playback Speed State
+let networkMode = localStorage.getItem("vexin_net_mode") || "auto"; // "auto" | "ultralow" | "balanced" | "max"
+let preferredQuality = localStorage.getItem("vexin_quality") || "auto"; // "auto" | "1080" | "720" | "480" | "360" | "240" | "144"
+let preferredCodec = localStorage.getItem("vexin_codec") || "auto"; // "auto" | "av01" | "hvc1" | "vp09" | "avc1"
+let playbackSpeed = parseFloat(localStorage.getItem("vexin_speed") || "1") || 1;
+let supportedCodecs = { av01: false, hvc1: false, vp09: false, avc1: true };
 
 // Hero Spotlight Carousel State
 let heroSlides = [];
@@ -134,6 +152,8 @@ let supabaseProfile = null;
 let authModalTab = "signin";
 let profileCosmeticTab = "titles";
 const xpSessionAwarded = new Set();
+let leaderboardCache = [];
+let lbSearchTimer = null;
 
 // Preferences (persisted in localStorage)
 let titleLang = localStorage.getItem("vexin_title_lang") || "ENGLISH";
@@ -150,7 +170,7 @@ let anilistToken = localStorage.getItem("vexin_anilist_token") || "";
 let anilistUser = JSON.parse(localStorage.getItem("vexin_anilist_user") || "null");
 
 // ==========================================================================
-// Safe Image & Data Helpers
+// Safe Image, Fetch Timeout & Pre-Warm Helpers
 // ==========================================================================
 function getCoverImage(anime) {
   if (!anime) return "";
@@ -165,6 +185,48 @@ function getCoverImage(anime) {
   }
   if (typeof anime.coverImage === "string") return anime.coverImage;
   return anime.image || anime.bannerImage || "";
+}
+
+async function fetchWithTimeout(url, options = {}, timeoutMs = 10000) {
+  const controller = new AbortController();
+  const id = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { ...options, signal: controller.signal });
+    clearTimeout(id);
+    return res;
+  } catch (err) {
+    clearTimeout(id);
+    if (err.name === "AbortError") {
+      throw new Error(`Request timed out (${Math.round(timeoutMs / 1000)}s)`);
+    }
+    throw err;
+  }
+}
+
+function prewarmApiServer() {
+  try {
+    fetch(`${ANIVEXA_API_URL}/`, { mode: "no-cors", cache: "no-store" }).catch(() => {});
+  } catch (_) {}
+}
+
+function detectSupportedCodecs() {
+  const test = (mime) => {
+    try {
+      if (window.MediaSource && typeof MediaSource.isTypeSupported === "function") {
+        if (MediaSource.isTypeSupported(mime)) return true;
+      }
+      const v = document.createElement("video");
+      return Boolean(v.canPlayType && v.canPlayType(mime));
+    } catch (_) {
+      return false;
+    }
+  };
+  supportedCodecs = {
+    av01: test('video/mp4; codecs="av01.0.04M.08"'),
+    hvc1: test('video/mp4; codecs="hvc1.1.6.L93.B0"') || test('video/mp4; codecs="hev1.1.6.L93.B0"'),
+    vp09: test('video/webm; codecs="vp09.00.10.08"'),
+    avc1: test('video/mp4; codecs="avc1.42E01E"')
+  };
 }
 
 // ==========================================================================
@@ -187,7 +249,11 @@ async function loadCatalogConfig() {
   ACCENT_HEX = CATALOG.accentHex || FALLBACK_CATALOG.accentHex;
   COSMETICS_CATALOG = CATALOG.cosmetics || FALLBACK_CATALOG.cosmetics;
 
-  EMBED_SERVERS = (CATALOG.embedServers || FALLBACK_CATALOG.embedServers).map((srv) => ({
+  const rawEmbeds = (CATALOG.embedServers && CATALOG.embedServers.length >= 12)
+    ? CATALOG.embedServers
+    : FALLBACK_CATALOG.embedServers;
+
+  EMBED_SERVERS = rawEmbeds.map((srv) => ({
     key: srv.key,
     name: srv.name,
     lang: srv.lang || "sub",
@@ -203,12 +269,336 @@ async function loadCatalogConfig() {
     }
   }));
 
-  API_SERVERS = (CATALOG.apiServers || FALLBACK_CATALOG.apiServers).map((srv) => ({
+  const rawApis = (CATALOG.apiServers && CATALOG.apiServers.length >= 6)
+    ? CATALOG.apiServers
+    : FALLBACK_CATALOG.apiServers;
+
+  API_SERVERS = rawApis.map((srv) => ({
     key: srv.key,
     name: srv.name,
     provider: srv.provider,
     lang: srv.lang || "sub"
   }));
+}
+
+// ==========================================================================
+// Dynamic UI Mounting (Stream Quality/Codec/Speed Bar + Public Profile Modal)
+// ==========================================================================
+function ensureEnhancedPlayerControls() {
+  const controls = document.querySelector("#player-section .player-controls");
+  if (!controls || document.getElementById("stream-optimizer-bar")) return;
+
+  const bar = document.createElement("div");
+  bar.id = "stream-optimizer-bar";
+  bar.className = "stream-optimizer-bar";
+  bar.innerHTML = `
+    <div class="opt-group">
+      <label for="net-mode-select">📶 Connection</label>
+      <select id="net-mode-select" onchange="setNetworkMode(this.value)">
+        <option value="auto">Auto (Fast Start ABR)</option>
+        <option value="ultralow">Ultra-Low Internet (2G/3G Data Saver)</option>
+        <option value="balanced">Balanced (480p Cap)</option>
+        <option value="max">Max Quality (1080p+)</option>
+      </select>
+    </div>
+
+    <div class="opt-group">
+      <label for="quality-select">🎞️ Quality</label>
+      <select id="quality-select" onchange="setStreamQuality(this.value)">
+        <option value="auto">Auto (Adaptive)</option>
+        <option value="1080">1080p Full HD</option>
+        <option value="720">720p HD</option>
+        <option value="480">480p SD</option>
+        <option value="360">360p Data Saver</option>
+        <option value="240">240p Low Data</option>
+        <option value="144">144p Ultra-Low</option>
+      </select>
+    </div>
+
+    <div class="opt-group">
+      <label for="codec-select">🧬 Codec</label>
+      <select id="codec-select" onchange="setStreamCodec(this.value)">
+        <option value="auto">Auto Codec</option>
+        <option value="av01">AV1 (Ultra-Low Bandwidth)</option>
+        <option value="hvc1">HEVC / H.265 (High Efficiency)</option>
+        <option value="vp09">VP9 (Web HD)</option>
+        <option value="avc1">H.264 / AVC (Universal)</option>
+      </select>
+    </div>
+
+    <div class="opt-group">
+      <label for="playback-speed-select">⏩ Speed</label>
+      <select id="playback-speed-select" onchange="setPlaybackSpeed(this.value)">
+        <option value="0.5">0.5x</option>
+        <option value="0.75">0.75x</option>
+        <option value="1" selected>1.0x (Normal)</option>
+        <option value="1.25">1.25x</option>
+        <option value="1.5">1.5x</option>
+        <option value="1.75">1.75x</option>
+        <option value="2">2.0x</option>
+      </select>
+    </div>
+
+    <div class="opt-status-row">
+      <span id="stream-tech-badge" class="tech-pill">Ready</span>
+      <button type="button" class="secondary opt-next-srv-btn" onclick="cycleNextServer()" title="Switch to next server if loading stalls">⚡ Next Server</button>
+    </div>
+  `;
+
+  const shieldNotice = controls.querySelector(".shield-notice");
+  if (shieldNotice) {
+    shieldNotice.insertAdjacentElement("afterend", bar);
+  } else {
+    controls.prepend(bar);
+  }
+
+  // Sync saved preferences into dropdowns
+  document.getElementById("net-mode-select").value = networkMode;
+  document.getElementById("quality-select").value = preferredQuality;
+  document.getElementById("codec-select").value = preferredCodec;
+  document.getElementById("playback-speed-select").value = String(playbackSpeed);
+  updateStreamTechBadge();
+}
+
+function ensurePublicProfileModal() {
+  if (document.getElementById("public-profile-modal")) return;
+
+  const modalWrap = document.createElement("div");
+  modalWrap.id = "public-profile-modal";
+  modalWrap.className = "modal-backdrop";
+  modalWrap.onclick = (e) => {
+    if (e.target === modalWrap) closePublicProfileModal();
+  };
+  modalWrap.innerHTML = `
+    <div class="modal modal-profile" onclick="event.stopPropagation()">
+      <div class="profile-modal-head">
+        <h3 id="pub-profile-heading">👤 Viewer Profile</h3>
+        <button type="button" class="secondary icon-btn" onclick="closePublicProfileModal()" title="Close">✕</button>
+      </div>
+      <div class="profile-modal-body" id="public-profile-body">
+        <div class="loader">Loading profile...</div>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modalWrap);
+}
+
+function ensureLeaderboardSearchUI() {
+  const toolbar = document.querySelector("#leaderboard-section .lb-toolbar");
+  if (!toolbar || document.getElementById("lb-player-search-wrap")) return;
+
+  const searchWrap = document.createElement("div");
+  searchWrap.id = "lb-player-search-wrap";
+  searchWrap.className = "lb-search-wrap";
+  searchWrap.innerHTML = `
+    <input
+      type="text"
+      id="lb-player-search-input"
+      placeholder="🔍 Find player by name..."
+      oninput="handleLeaderboardPlayerSearch(this.value)"
+    />
+  `;
+  toolbar.appendChild(searchWrap);
+}
+
+// ==========================================================================
+// Stream Optimizer Controls (Network Mode, 144p–1080p, AV1/HEVC/H.264, Speed)
+// ==========================================================================
+function setNetworkMode(mode) {
+  networkMode = mode;
+  localStorage.setItem("vexin_net_mode", mode);
+
+  if (mode === "ultralow") {
+    preferredQuality = "240";
+    localStorage.setItem("vexin_quality", "240");
+    const qSel = document.getElementById("quality-select");
+    if (qSel) qSel.value = "240";
+    pushToast("📶 <strong>Ultra-Low Internet Mode:</strong> Capped at 240p with fast-start tiny buffers.");
+    // Switch to Direct HLS provider automatically if currently on heavy embed
+    if (currentAnime && currentServerType === "embed" && API_SERVERS.length > 0) {
+      loadApiServer(0);
+      return;
+    }
+  } else if (mode === "balanced") {
+    preferredQuality = "480";
+    localStorage.setItem("vexin_quality", "480");
+    const qSel = document.getElementById("quality-select");
+    if (qSel) qSel.value = "480";
+  } else if (mode === "max") {
+    preferredQuality = "1080";
+    localStorage.setItem("vexin_quality", "1080");
+    const qSel = document.getElementById("quality-select");
+    if (qSel) qSel.value = "1080";
+  }
+
+  applyHlsQualityAndCodec();
+  updateStreamTechBadge();
+}
+
+function setStreamQuality(q) {
+  preferredQuality = q;
+  localStorage.setItem("vexin_quality", q);
+
+  if (q === "144" || q === "240") {
+    networkMode = "ultralow";
+    localStorage.setItem("vexin_net_mode", "ultralow");
+    const nSel = document.getElementById("net-mode-select");
+    if (nSel) nSel.value = "ultralow";
+  }
+
+  applyHlsQualityAndCodec();
+  updateStreamTechBadge();
+
+  if (currentAnime && currentServerType === "embed" && (q === "144" || q === "240" || q === "360")) {
+    pushToast(`🎞️ <strong>${q}p Data Saver selected:</strong> Switch to a <em>Direct HLS</em> server below for strict resolution locking.`);
+  }
+}
+
+function setStreamCodec(codec) {
+  preferredCodec = codec;
+  localStorage.setItem("vexin_codec", codec);
+
+  if (codec !== "auto" && !supportedCodecs[codec]) {
+    pushToast(`⚠️ Your browser/GPU reports limited hardware support for <strong>${codec.toUpperCase()}</strong>; will auto-fallback if unavailable.`);
+  }
+
+  applyHlsQualityAndCodec();
+  updateStreamTechBadge();
+}
+
+function setPlaybackSpeed(speedVal) {
+  const spd = Math.min(2.5, Math.max(0.25, parseFloat(speedVal) || 1));
+  playbackSpeed = spd;
+  localStorage.setItem("vexin_speed", String(spd));
+
+  const sel = document.getElementById("playback-speed-select");
+  if (sel) sel.value = String(spd);
+
+  const video = document.getElementById("hls-video");
+  if (video) {
+    video.playbackRate = spd;
+  }
+  updateStreamTechBadge();
+}
+
+function applyHlsQualityAndCodec() {
+  if (!hlsInstance || !Array.isArray(hlsInstance.levels) || hlsInstance.levels.length === 0) return;
+
+  const levels = hlsInstance.levels;
+  let candidateIndices = levels.map((_, i) => i);
+
+  // Filter by preferred codec if manifest exposes multi-codec renditions
+  if (preferredCodec !== "auto") {
+    const codecMatches = candidateIndices.filter((i) => {
+      const vc = (levels[i].videoCodec || levels[i].codecs || "").toLowerCase();
+      if (preferredCodec === "av01") return vc.includes("av01") || vc.includes("av1");
+      if (preferredCodec === "hvc1") return vc.includes("hvc1") || vc.includes("hev1") || vc.includes("hevc");
+      if (preferredCodec === "vp09") return vc.includes("vp09") || vc.includes("vp9");
+      if (preferredCodec === "avc1") return vc.includes("avc1") || vc.includes("avc");
+      return true;
+    });
+    if (codecMatches.length > 0) {
+      candidateIndices = codecMatches;
+    }
+  }
+
+  if (preferredQuality === "auto") {
+    hlsInstance.autoLevelCapping = -1;
+    hlsInstance.currentLevel = -1;
+    if (networkMode === "ultralow") {
+      // Cap auto ABR to lowest available rendition
+      const lowestIdx = candidateIndices.reduce((best, idx) =>
+        (levels[idx].height || 9999) < (levels[best].height || 9999) ? idx : best, candidateIndices[0]
+      );
+      hlsInstance.autoLevelCapping = lowestIdx;
+    }
+    return;
+  }
+
+  const targetH = parseInt(preferredQuality, 10);
+  // Pick closest level height <= targetH, or closest overall
+  let bestIdx = candidateIndices[0];
+  let bestDiff = Infinity;
+
+  candidateIndices.forEach((idx) => {
+    const h = levels[idx].height || 0;
+    const diff = Math.abs(h - targetH);
+    if (diff < bestDiff) {
+      bestDiff = diff;
+      bestIdx = idx;
+    }
+  });
+
+  hlsInstance.autoLevelCapping = bestIdx;
+  hlsInstance.nextLevel = bestIdx;
+  logDebug(`Applied quality=${preferredQuality}p codec=${preferredCodec} -> level ${bestIdx} (${levels[bestIdx].height || "?"}p)`);
+}
+
+function populateDynamicHlsQualityOptions() {
+  const qSel = document.getElementById("quality-select");
+  if (!qSel) return;
+
+  const standardOpts = [
+    { val: "auto", label: "Auto (Adaptive)" },
+    { val: "1080", label: "1080p Full HD" },
+    { val: "720",  label: "720p HD" },
+    { val: "480",  label: "480p SD" },
+    { val: "360",  label: "360p Data Saver" },
+    { val: "240",  label: "240p Low Data" },
+    { val: "144",  label: "144p Ultra-Low" }
+  ];
+
+  let availableHeights = new Set();
+  if (hlsInstance && Array.isArray(hlsInstance.levels)) {
+    hlsInstance.levels.forEach((lvl) => {
+      if (lvl.height) availableHeights.add(lvl.height);
+    });
+  }
+
+  qSel.innerHTML = standardOpts.map((o) => {
+    const hasNative = o.val !== "auto" && availableHeights.has(parseInt(o.val, 10));
+    const suffix = hasNative ? " ✓" : "";
+    return `<option value="${o.val}">${o.label}${suffix}</option>`;
+  }).join("");
+
+  qSel.value = preferredQuality;
+}
+
+function updateStreamTechBadge() {
+  const badge = document.getElementById("stream-tech-badge");
+  if (!badge) return;
+
+  const codecLabel = preferredCodec === "auto"
+    ? (supportedCodecs.av01 ? "AV1-Ready" : "H.264")
+    : preferredCodec.toUpperCase();
+
+  let activeRes = preferredQuality === "auto" ? "Auto" : `${preferredQuality}p`;
+  if (hlsInstance && hlsInstance.currentLevel >= 0 && hlsInstance.levels[hlsInstance.currentLevel]) {
+    const h = hlsInstance.levels[hlsInstance.currentLevel].height;
+    if (h) activeRes = `${h}p`;
+  }
+
+  const modeTag = networkMode === "ultralow" ? "2G/3G Saver" : (networkMode === "balanced" ? "480p Cap" : "ABR");
+  badge.textContent = `${modeTag} • ${activeRes} • ${codecLabel} • ${playbackSpeed}x`;
+}
+
+function cycleNextServer() {
+  if (!currentAnime) return;
+  if (currentServerType === "embed") {
+    if (currentServerIndex + 1 < EMBED_SERVERS.length) {
+      loadEmbedServer(currentServerIndex + 1);
+    } else if (API_SERVERS.length > 0) {
+      loadApiServer(0);
+    } else {
+      loadEmbedServer(0);
+    }
+  } else {
+    if (currentServerIndex + 1 < API_SERVERS.length) {
+      loadApiServer(currentServerIndex + 1);
+    } else {
+      loadEmbedServer(0);
+    }
+  }
 }
 
 // ==========================================================================
@@ -547,7 +937,8 @@ function setAccent(color) {
   const metaTheme = document.getElementById("meta-theme-color");
   if (metaTheme && ACCENT_HEX[color]) metaTheme.setAttribute("content", "#" + ACCENT_HEX[color]);
   updateAppearanceUI();
-  if (currentAnime && currentServerType === "embed" && EMBED_SERVERS[currentServerIndex].key.startsWith("videasy")) {
+  if (currentAnime && currentServerType === "embed" &&
+      (EMBED_SERVERS[currentServerIndex].key.startsWith("videasy") || EMBED_SERVERS[currentServerIndex].key.startsWith("vidlink"))) {
     loadEmbedServer(currentServerIndex);
   }
 }
@@ -636,7 +1027,7 @@ function getSecondaryTitle(anime) {
 }
 
 // ==========================================================================
-// Dynamic Open Graph Metadata & Deep-Linking
+// Dynamic Open Graph Metadata & Deep-Linking (?anime= & ?user=)
 // ==========================================================================
 function updatePageMetadata(anime, ep) {
   const defaultTitle = "VexinStream — Watch Anime Free | by VenixRyzen";
@@ -676,6 +1067,12 @@ function updatePageMetadata(anime, ep) {
 
 async function checkDeepLinkOnLoad() {
   const params = new URLSearchParams(window.location.search);
+
+  const userIdParam = params.get("user");
+  if (userIdParam) {
+    viewPublicProfile(userIdParam);
+  }
+
   const animeId = parseInt(params.get("anime"), 10);
   const ep = parseInt(params.get("ep"), 10) || 1;
   if (!animeId) return;
@@ -844,23 +1241,42 @@ function refreshCurrentCatalog() {
 }
 
 // ==========================================================================
-// AniList GraphQL Queries
+// AniList GraphQL Queries (with Session Caching for Low-Data Speed)
 // ==========================================================================
 async function fetchAniList(query, variables = {}) {
+  const isMutation = query.trim().startsWith("mutation");
+  const cacheKey = !isMutation && !anilistToken
+    ? "vexin_gql_" + btoa(unescape(encodeURIComponent(query.slice(0, 80) + JSON.stringify(variables)))).slice(0, 90)
+    : null;
+
+  if (cacheKey) {
+    try {
+      const cached = sessionStorage.getItem(cacheKey);
+      if (cached) return JSON.parse(cached);
+    } catch (_) {}
+  }
+
   const headers = {
     "Content-Type": "application/json",
     "Accept": "application/json"
   };
   if (anilistToken) headers["Authorization"] = `Bearer ${anilistToken}`;
 
-  const res = await fetch(ANILIST_API, {
+  const res = await fetchWithTimeout(ANILIST_API, {
     method: "POST",
     headers,
     body: JSON.stringify({ query, variables })
-  });
+  }, 12000);
+
   if (!res.ok) throw new Error(`AniList HTTP ${res.status}`);
   const json = await res.json();
   if (json.errors) throw new Error(json.errors[0].message);
+
+  if (cacheKey && json.data) {
+    try {
+      sessionStorage.setItem(cacheKey, JSON.stringify(json.data));
+    } catch (_) {}
+  }
   return json.data;
 }
 
@@ -1368,7 +1784,7 @@ function updateAdShieldUI(srv) {
 
   if (currentServerType !== "embed") {
     btn.style.display = "none";
-    noticeText.innerHTML = "<strong>⚡ Direct HLS Mode:</strong> Clean native stream without embed pop-ups.";
+    noticeText.innerHTML = "<strong>⚡ Direct HLS Mode:</strong> Clean native stream with 144p–1080p quality, codec &amp; speed controls.";
     recBanner.style.display = "none";
     return;
   }
@@ -1379,12 +1795,12 @@ function updateAdShieldUI(srv) {
   if (active) {
     btn.className = "shield-on";
     btn.textContent = "🛡️ Ad-Shield: ON";
-    noticeText.innerHTML = `<strong>🛡️ Ad-Shield ON (${escapeHtml(srv.name)}):</strong> Pop-ups &amp; redirect tabs are blocked for this server. If video won't start, click <strong>Ad-Shield: ON</strong> to toggle OFF.`;
+    noticeText.innerHTML = `<strong>🛡️ Ad-Shield ON (${escapeHtml(srv.name)}):</strong> Pop-ups blocked. If video keeps loading, click <strong>Ad-Shield: ON</strong> to toggle OFF or hit <strong>⚡ Next Server</strong>.`;
     recBanner.style.display = "none";
   } else {
     btn.className = "shield-off";
     btn.textContent = "⚠️ Ad-Shield: OFF";
-    noticeText.innerHTML = `<strong>⚠️ Ad-Shield OFF (${escapeHtml(srv.name)}):</strong> Sandbox disabled so this player can load. Click <strong>Ad-Shield: OFF</strong> to re-enable.`;
+    noticeText.innerHTML = `<strong>⚠️ Ad-Shield OFF (${escapeHtml(srv.name)}):</strong> Full player scripts allowed. Still loading? Hit <strong>⚡ Next Server</strong> or pick a Direct HLS server.`;
     recBanner.style.display = isBraveBrowser ? "none" : "block";
   }
 }
@@ -1394,6 +1810,8 @@ function openAnime(anime, episode = 1) {
   currentEpisode = episode;
   anilistSyncedThisEp = false;
   xpAwardedThisEp = false;
+
+  ensureEnhancedPlayerControls();
 
   const section = document.getElementById("player-section");
   section.style.display = "block";
@@ -1408,7 +1826,16 @@ function openAnime(anime, episode = 1) {
   renderEpisodeButtons();
   updateWatchlistButton();
 
-  // Pick initial server respecting Sub/Dub preference
+  // If Ultra-Low Internet mode is active, start directly on lightweight HLS server
+  if (networkMode === "ultralow" && API_SERVERS.length > 0) {
+    const apiIdx = audioPreference === "DUB"
+      ? Math.max(0, API_SERVERS.findIndex((s) => s.lang === "dub"))
+      : 0;
+    loadApiServer(apiIdx);
+    return;
+  }
+
+  // Pick initial embed server respecting Sub/Dub preference
   let startIdx = 0;
   if (audioPreference === "DUB") {
     const dubIdx = EMBED_SERVERS.findIndex((s) => s.lang === "dub");
@@ -1418,6 +1845,10 @@ function openAnime(anime, episode = 1) {
 }
 
 function closePlayer() {
+  if (embedWatchdogTimer) {
+    clearTimeout(embedWatchdogTimer);
+    embedWatchdogTimer = null;
+  }
   destroyHls();
   document.getElementById("video-frame").src = "about:blank";
   document.getElementById("player-section").style.display = "none";
@@ -1511,6 +1942,10 @@ function changeEpisode(delta, markCurrentWatched = false) {
 }
 
 function loadEmbedServer(index) {
+  if (embedWatchdogTimer) {
+    clearTimeout(embedWatchdogTimer);
+    embedWatchdogTimer = null;
+  }
   destroyHls();
   currentServerType = "embed";
   currentServerIndex = index;
@@ -1524,6 +1959,7 @@ function loadEmbedServer(index) {
   document.getElementById("hls-video").style.display = "none";
   document.getElementById("hls-hotkey-bar").style.display = "none";
   updateAdShieldUI(srv);
+  updateStreamTechBadge();
 
   const oldFrame = document.getElementById("video-frame");
   const newFrame = document.createElement("iframe");
@@ -1540,8 +1976,27 @@ function loadEmbedServer(index) {
     );
   }
 
+  let frameLoaded = false;
+  newFrame.onload = () => {
+    frameLoaded = true;
+    if (embedWatchdogTimer) {
+      clearTimeout(embedWatchdogTimer);
+      embedWatchdogTimer = null;
+    }
+  };
+
   newFrame.src = url;
   oldFrame.replaceWith(newFrame);
+
+  // 12-second watchdog: warns if third-party iframe never completes initial handshake
+  embedWatchdogTimer = setTimeout(() => {
+    if (!frameLoaded && currentAnime && currentServerType === "embed") {
+      const noticeText = document.getElementById("shield-notice-text");
+      if (noticeText) {
+        noticeText.innerHTML = `<strong>⏳ ${escapeHtml(srv.name)} is taking a while:</strong> If it keeps spinning, click <strong>⚡ Next Server</strong> or switch to a <strong>Direct HLS</strong> server.`;
+      }
+    }
+  }, 12000);
 
   document.getElementById("now-playing-meta").textContent = `Episode ${currentEpisode} • Server: ${srv.name}`;
   updatePageMetadata(currentAnime, currentEpisode);
@@ -1554,9 +2009,13 @@ function switchToPrimaryServer() {
 }
 
 // ==========================================================================
-// Anivexa-API Fallback Streamer + Resume + Auto-Next + Desktop Hotkeys
+// Anivexa-API Direct HLS Streamer (Fast-Start ABR, Timeouts & Auto-Failover)
 // ==========================================================================
-async function loadApiServer(index) {
+async function loadApiServer(index, retryCount = 0) {
+  if (embedWatchdogTimer) {
+    clearTimeout(embedWatchdogTimer);
+    embedWatchdogTimer = null;
+  }
   destroyHls();
   currentServerType = "api";
   currentServerIndex = index;
@@ -1574,36 +2033,66 @@ async function loadApiServer(index) {
   frame.src = "about:blank";
   video.style.display = "none";
   statusBox.style.display = "flex";
-  statusText.textContent = `Searching ${srv.name} via Anivexa-API...`;
+  statusText.textContent = `Connecting to ${srv.name} (Fast-Start ABR)...`;
   document.getElementById("now-playing-meta").textContent = `Episode ${currentEpisode} • Server: ${srv.name}`;
   updatePageMetadata(currentAnime, currentEpisode);
 
   try {
     const searchTitle = currentAnime.title.romaji || currentAnime.title.english;
-    const searchUrl = `${ANIVEXA_API_URL}/api/search?provider=${srv.provider}&q=${encodeURIComponent(searchTitle)}`;
-    logDebug(`API Search: ${searchUrl}`);
-    const sRes = await fetch(searchUrl);
-    if (!sRes.ok) throw new Error(`Search HTTP ${sRes.status}`);
-    const sData = await sRes.json();
-    const results = sData.results || sData.data || sData || [];
-    if (!Array.isArray(results) || results.length === 0) throw new Error("No matching anime found on provider");
+    const searchCacheKey = `vexin_api_search_${srv.provider}_${searchTitle}`;
+    let results = null;
+
+    try {
+      const cached = sessionStorage.getItem(searchCacheKey);
+      if (cached) results = JSON.parse(cached);
+    } catch (_) {}
+
+    if (!results) {
+      const searchUrl = `${ANIVEXA_API_URL}/api/search?provider=${srv.provider}&q=${encodeURIComponent(searchTitle)}`;
+      logDebug(`API Search: ${searchUrl}`);
+      const sRes = await fetchWithTimeout(searchUrl, {}, 12000);
+      if (!sRes.ok) throw new Error(`Search HTTP ${sRes.status}`);
+      const sData = await sRes.json();
+      results = sData.results || sData.data || sData || [];
+      if (Array.isArray(results) && results.length > 0) {
+        try { sessionStorage.setItem(searchCacheKey, JSON.stringify(results)); } catch (_) {}
+      }
+    }
+
+    if (!Array.isArray(results) || results.length === 0) {
+      throw new Error("No matching anime on provider");
+    }
 
     const bestMatch = results[0];
     const providerAnimeId = bestMatch.id || bestMatch.slug || bestMatch.url;
     statusText.textContent = `Fetching Episode ${currentEpisode} from ${srv.name}...`;
 
-    const epUrl = `${ANIVEXA_API_URL}/api/episodes?provider=${srv.provider}&id=${encodeURIComponent(providerAnimeId)}`;
-    const eRes = await fetch(epUrl);
-    if (!eRes.ok) throw new Error(`Episodes HTTP ${eRes.status}`);
-    const eData = await eRes.json();
-    const episodes = eData.episodes || eData.data || eData || [];
+    const epCacheKey = `vexin_api_eps_${srv.provider}_${providerAnimeId}`;
+    let episodes = null;
+    try {
+      const cachedEps = sessionStorage.getItem(epCacheKey);
+      if (cachedEps) episodes = JSON.parse(cachedEps);
+    } catch (_) {}
+
+    if (!episodes) {
+      const epUrl = `${ANIVEXA_API_URL}/api/episodes?provider=${srv.provider}&id=${encodeURIComponent(providerAnimeId)}`;
+      const eRes = await fetchWithTimeout(epUrl, {}, 11000);
+      if (!eRes.ok) throw new Error(`Episodes HTTP ${eRes.status}`);
+      const eData = await eRes.json();
+      episodes = eData.episodes || eData.data || eData || [];
+      if (Array.isArray(episodes) && episodes.length > 0) {
+        try { sessionStorage.setItem(epCacheKey, JSON.stringify(episodes)); } catch (_) {}
+      }
+    }
+
     const targetEp = episodes.find((e) => Number(e.number || e.episode) === currentEpisode) || episodes[currentEpisode - 1];
     if (!targetEp) throw new Error(`Episode ${currentEpisode} not found`);
 
     const epId = targetEp.id || targetEp.episodeId || targetEp.url;
-    statusText.textContent = `Extracting video stream...`;
-    const streamUrl = `${ANIVEXA_API_URL}/api/stream?provider=${srv.provider}&id=${encodeURIComponent(epId)}&lang=${srv.lang}`;
-    const stRes = await fetch(streamUrl);
+    statusText.textContent = `Extracting adaptive stream (${preferredQuality === "auto" ? "Auto" : preferredQuality + "p"})...`;
+
+    const streamUrl = `${ANIVEXA_API_URL}/api/stream?provider=${srv.provider}&id=${encodeURIComponent(epId)}&lang=${srv.lang}&codec=${encodeURIComponent(preferredCodec)}`;
+    const stRes = await fetchWithTimeout(streamUrl, {}, 11000);
     if (!stRes.ok) throw new Error(`Stream HTTP ${stRes.status}`);
     const stData = await stRes.json();
 
@@ -1619,15 +2108,49 @@ async function loadApiServer(index) {
     saveWatchHistory(currentAnime, currentEpisode);
   } catch (err) {
     logDebug(`API Error (${srv.name}): ${err.message}`);
-    statusText.textContent = `⚠️ ${srv.name} unavailable (${err.message}). Try another server or switch back to Vidnest.`;
+    // Automatic failover to next API server up to 2 times so user isn't stuck on a spinning wheel
+    if (retryCount < 2 && index + 1 < API_SERVERS.length) {
+      statusText.textContent = `⚠️ ${srv.name} slow/unavailable — auto-switching to ${API_SERVERS[index + 1].name}...`;
+      setTimeout(() => loadApiServer(index + 1, retryCount + 1), 600);
+      return;
+    }
+    statusText.innerHTML = `⚠️ ${escapeHtml(srv.name)} unavailable (${escapeHtml(err.message)}).<br/>Click <strong>⚡ Next Server</strong> or select <strong>Vidnest / VidLink Pro</strong> above.`;
   }
 }
 
+function buildHlsLowLatencyConfig() {
+  const isUltraLow = networkMode === "ultralow" || preferredQuality === "144" || preferredQuality === "240";
+  const isBalanced = networkMode === "balanced" || preferredQuality === "360" || preferredQuality === "480";
+
+  return {
+    // Start on the lowest rendition first so playback begins in <1s even on slow internet,
+    // then let ABR step up smoothly (unless capped by Quality / Network Mode)
+    startLevel: 0,
+    testBandwidth: !isUltraLow,
+    abrEwmaDefaultEstimate: isUltraLow ? 180000 : (isBalanced ? 450000 : 850000),
+    abrBandWidthFactor: isUltraLow ? 0.7 : 0.85,
+    abrBandWidthUpFactor: isUltraLow ? 0.5 : 0.7,
+    capLevelToPlayerSize: true,
+    maxBufferLength: isUltraLow ? 10 : (isBalanced ? 18 : 28),
+    maxMaxBufferLength: isUltraLow ? 20 : (isBalanced ? 36 : 55),
+    maxBufferHole: 0.5,
+    nudgeOffset: 0.1,
+    nudgeMaxRetry: 5,
+    fragLoadingTimeOut: 12000,
+    manifestLoadingTimeOut: 10000,
+    levelLoadingTimeOut: 10000
+  };
+}
+
 function attachHlsStream(video, streamUrl) {
+  activeStreamUrl = streamUrl;
   const savedHist = watchHistory.find((h) => h && h.id === currentAnime.id && h.ep === currentEpisode);
   const resumeAt = savedHist && savedHist.timestamp > 5 ? savedHist.timestamp : 0;
 
+  video.playbackRate = playbackSpeed;
+
   const onReady = () => {
+    video.playbackRate = playbackSpeed;
     if (resumeAt > 0 && video.duration && resumeAt < video.duration - 15) {
       video.currentTime = resumeAt;
       logDebug(`Resumed Episode ${currentEpisode} at ${formatSeconds(resumeAt)}`);
@@ -1635,14 +2158,46 @@ function attachHlsStream(video, streamUrl) {
     video.play().catch(() => {});
   };
 
-  if (Hls.isSupported() && streamUrl.includes(".m3u8")) {
-    hlsInstance = new Hls();
+  if (window.Hls && Hls.isSupported() && streamUrl.includes(".m3u8")) {
+    hlsInstance = new Hls(buildHlsLowLatencyConfig());
     hlsInstance.loadSource(streamUrl);
     hlsInstance.attachMedia(video);
-    hlsInstance.on(Hls.Events.MANIFEST_PARSED, onReady);
+
+    hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => {
+      populateDynamicHlsQualityOptions();
+      applyHlsQualityAndCodec();
+      updateStreamTechBadge();
+      onReady();
+    });
+
+    hlsInstance.on(Hls.Events.LEVEL_SWITCHED, () => {
+      updateStreamTechBadge();
+    });
+
+    hlsInstance.on(Hls.Events.ERROR, (_event, data) => {
+      if (!data || !data.fatal) return;
+      if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+        logDebug("HLS network stall — attempting fast recovery...");
+        hlsInstance.startLoad();
+      } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+        logDebug("HLS media decode error — recovering...");
+        hlsInstance.recoverMediaError();
+      } else {
+        destroyHls();
+        const statusBox = document.getElementById("hls-status");
+        const statusText = document.getElementById("hls-status-text");
+        if (statusBox && statusText) {
+          statusBox.style.display = "flex";
+          statusText.textContent = "⚠️ Stream interrupted. Click ⚡ Next Server to continue.";
+        }
+      }
+    });
   } else {
     video.src = streamUrl;
-    video.onloadedmetadata = onReady;
+    video.onloadedmetadata = () => {
+      updateStreamTechBadge();
+      onReady();
+    };
   }
 
   let lastSavedSec = 0;
@@ -1680,6 +2235,7 @@ function destroyHls() {
     hlsInstance.destroy();
     hlsInstance = null;
   }
+  activeStreamUrl = "";
   const video = document.getElementById("hls-video");
   video.ontimeupdate = null;
   video.onended = null;
@@ -1706,6 +2262,12 @@ document.addEventListener("keydown", (e) => {
   } else if (e.key === "n" || e.key === "N") {
     e.preventDefault();
     changeEpisode(1, true);
+  } else if (e.key === "]") {
+    e.preventDefault();
+    setPlaybackSpeed(Math.min(2, +(playbackSpeed + 0.25).toFixed(2)));
+  } else if (e.key === "[") {
+    e.preventDefault();
+    setPlaybackSpeed(Math.max(0.5, +(playbackSpeed - 0.25).toFixed(2)));
   }
 });
 
@@ -1863,6 +2425,7 @@ function switchTab(tab) {
     document.getElementById("content-layout").style.display = "none";
     document.getElementById("schedule-section").style.display = "none";
     document.getElementById("leaderboard-section").style.display = "block";
+    ensureLeaderboardSearchUI();
     loadLeaderboard();
     return;
   }
@@ -2121,7 +2684,7 @@ function disconnectAniList() {
 }
 
 // ==========================================================================
-// Profile & Level-Gated Cosmetics Modal
+// Own Profile & Level-Gated Cosmetics Modal
 // ==========================================================================
 async function openProfileModal() {
   if (!supabaseUser) {
@@ -2230,7 +2793,10 @@ function renderProfileModal() {
             <div class="pc-stats">Level ${level} • ${xp.toLocaleString()} XP • ${p.episodes_watched || 0} Episodes Watched</div>
           </div>
         </div>
-        <button type="button" class="secondary" style="font-size:0.78rem; padding:0.42rem 0.78rem;" onclick="closeProfileModal(); switchTab('LEADERBOARD');">🏆 Leaderboard</button>
+        <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+          <button type="button" class="secondary" style="font-size:0.78rem; padding:0.42rem 0.72rem;" onclick="copyUserProfileLink('${escapeHtml(supabaseUser.id)}')">🔗 Share Profile</button>
+          <button type="button" class="secondary" style="font-size:0.78rem; padding:0.42rem 0.78rem;" onclick="closeProfileModal(); switchTab('LEADERBOARD');">🏆 Leaderboard</button>
+        </div>
       </div>
       <div class="xp-bar-box">
         <div class="xp-bar-labels">
@@ -2251,8 +2817,8 @@ function renderProfileModal() {
 
     <div class="setting-row">
       <div>
-        <div class="setting-label">🌐 Public Leaderboard Visibility</div>
-        <div class="setting-sub">Show your rank, level &amp; cosmetics on the Global Leaderboard</div>
+        <div class="setting-label">🌐 Public Profile &amp; Leaderboard Visibility</div>
+        <div class="setting-sub">Allow other viewers to view your profile card and rank</div>
       </div>
       <button type="button" class="secondary" onclick="toggleProfilePublic()">${p.is_public !== false ? "Public: ON" : "Public: OFF"}</button>
     </div>
@@ -2330,7 +2896,7 @@ async function toggleProfilePublic() {
   }
   supabaseProfile = data;
   renderProfileModal();
-  pushToast(nextVal ? "🌐 Profile is now visible on the Leaderboard." : "🔒 Profile hidden from the Leaderboard.");
+  pushToast(nextVal ? "🌐 Profile is now public!" : "🔒 Profile set to private.");
 }
 
 async function equipCosmeticItem(category, itemId) {
@@ -2361,6 +2927,172 @@ async function equipCosmeticItem(category, itemId) {
   updateAuthUI();
   renderProfileModal();
   if (currentTab === "LEADERBOARD") loadLeaderboard();
+}
+
+// ==========================================================================
+// Public User Profile Viewer (View Other People's Profiles)
+// ==========================================================================
+function copyUserProfileLink(userId) {
+  const url = new URL(window.location.origin + window.location.pathname);
+  url.searchParams.set("user", userId);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url.toString())
+      .then(() => pushToast("🔗 <strong>Profile link copied to clipboard!</strong>"))
+      .catch(() => pushToast("Profile link: " + escapeHtml(url.toString())));
+  } else {
+    pushToast("Profile link: " + escapeHtml(url.toString()));
+  }
+}
+
+async function viewPublicProfile(userId, knownRank = null) {
+  if (!userId) return;
+
+  // If clicking your own row, offer quick view or open your own customization modal
+  if (supabaseUser && supabaseUser.id === userId) {
+    openProfileModal();
+    return;
+  }
+
+  ensurePublicProfileModal();
+  const modal = document.getElementById("public-profile-modal");
+  const body = document.getElementById("public-profile-body");
+  const heading = document.getElementById("pub-profile-heading");
+
+  modal.style.display = "flex";
+  body.innerHTML = `<div class="loader">Loading viewer profile...</div>`;
+
+  // Check cached leaderboard row first for instant render while fetching fresh data
+  let p = leaderboardCache.find((row) => row.id === userId) || null;
+  if (p) {
+    renderPublicProfileCard(p, knownRank);
+  }
+
+  if (!supabaseClient) {
+    if (!p) body.innerHTML = `<div class="loader">Cloud profiles are not configured yet.</div>`;
+    return;
+  }
+
+  try {
+    const { data, error } = await supabaseClient
+      .from("profiles")
+      .select("id, display_name, avatar_url, xp, level, episodes_watched, equipped_title, equipped_name_color, equipped_name_effect, equipped_avatar_frame, equipped_banner, custom_title, custom_name_color, updated_at")
+      .eq("id", userId)
+      .eq("is_public", true)
+      .maybeSingle();
+
+    if (error) throw error;
+    if (!data) {
+      heading.textContent = "👤 Private or Unknown Profile";
+      body.innerHTML = `<div class="loader">This profile is private or does not exist.</div>`;
+      return;
+    }
+
+    const rankIdx = leaderboardCache.findIndex((r) => r.id === data.id);
+    const resolvedRank = knownRank || (rankIdx !== -1 ? rankIdx + 1 : null);
+    renderPublicProfileCard(data, resolvedRank);
+  } catch (err) {
+    if (!p) {
+      body.innerHTML = `<div class="loader">Unable to load profile: ${escapeHtml(err.message)}</div>`;
+    }
+  }
+}
+
+function renderPublicProfileCard(p, rank = null) {
+  const body = document.getElementById("public-profile-body");
+  const heading = document.getElementById("pub-profile-heading");
+  if (!body) return;
+
+  const xp = Number(p.xp) || 0;
+  const level = levelFromXp(xp);
+  const curFloor = xpForLevel(level);
+  const nextFloor = xpForLevel(level + 1);
+  const progressPct = Math.min(100, Math.max(0, Math.round(((xp - curFloor) / Math.max(1, nextFloor - curFloor)) * 100)));
+
+  const name = p.display_name || "Viewer";
+  if (heading) heading.textContent = `👤 ${name}'s Profile`;
+
+  const initial = escapeHtml(name.charAt(0).toUpperCase());
+  const bannerCss = cosmeticCss("banners", p.equipped_banner);
+  const frameCss = cosmeticCss("avatarFrames", p.equipped_avatar_frame);
+  const nameVis = getCustomNameVisuals(p);
+  const effectCss = cosmeticCss("nameEffects", p.equipped_name_effect);
+
+  const titleObj = cosmeticLabel("titles", p.equipped_title);
+  const colorObj = cosmeticLabel("nameColors", p.equipped_name_color);
+  const effectObj = cosmeticLabel("nameEffects", p.equipped_name_effect);
+  const frameObj = cosmeticLabel("avatarFrames", p.equipped_avatar_frame);
+  const bannerObj = cosmeticLabel("banners", p.equipped_banner);
+
+  const activeTitleDisplay = (p.custom_title && p.custom_title.trim())
+    ? p.custom_title.trim()
+    : (titleObj ? `${titleObj.icon || ""} ${titleObj.label}` : "Newcomer");
+
+  const activeColorDisplay = (p.custom_name_color && p.custom_name_color.trim())
+    ? "Custom Owner Palette"
+    : (colorObj ? colorObj.label : "Default");
+
+  body.innerHTML = `
+    <div class="profile-card-preview">
+      <div class="profile-banner-bg ${bannerCss}"></div>
+      <div class="profile-card-main">
+        <div class="profile-identity">
+          <div class="profile-avatar-wrap ${frameCss}">
+            ${p.avatar_url ? `<img src="${escapeHtml(p.avatar_url)}" alt="${escapeHtml(name)}" />` : initial}
+          </div>
+          <div class="profile-name-block">
+            <div class="profile-name-row">
+              <div class="pc-name ${nameVis.css} ${effectCss}" style="${nameVis.style}">${escapeHtml(name)}</div>
+              ${renderTitleBadge(p, "pc-title-pill")}
+              ${rank ? `<span class="pc-title-pill" style="color:#fbbf24; border-color:rgba(251,191,36,0.4);">🏆 Rank #${rank}</span>` : ""}
+            </div>
+            <div class="pc-stats">Level ${level} • ${xp.toLocaleString()} XP • ${p.episodes_watched || 0} Episodes Watched</div>
+          </div>
+        </div>
+        <button type="button" class="secondary" style="font-size:0.78rem; padding:0.42rem 0.78rem;" onclick="copyUserProfileLink('${escapeHtml(p.id)}')">🔗 Share Link</button>
+      </div>
+      <div class="xp-bar-box">
+        <div class="xp-bar-labels">
+          <span>Level ${level}</span>
+          <span>${(xp - curFloor).toLocaleString()} / ${(nextFloor - curFloor).toLocaleString()} XP to Lv ${level + 1}</span>
+        </div>
+        <div class="xp-bar-track"><div class="xp-bar-fill" style="width:${progressPct}%"></div></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="label-sm" style="margin-bottom:0.55rem;">✨ Equipped Loadout</div>
+      <div class="pub-loadout-grid">
+        <div class="pub-loadout-card">
+          <span class="pub-loadout-k">Title</span>
+          <span class="pub-loadout-v">${escapeHtml(activeTitleDisplay)}</span>
+        </div>
+        <div class="pub-loadout-card">
+          <span class="pub-loadout-k">Name Color</span>
+          <span class="pub-loadout-v ${nameVis.css}" style="${nameVis.style}">${escapeHtml(activeColorDisplay)}</span>
+        </div>
+        <div class="pub-loadout-card">
+          <span class="pub-loadout-k">Name Effect</span>
+          <span class="pub-loadout-v">${escapeHtml(effectObj ? effectObj.label : "None")}</span>
+        </div>
+        <div class="pub-loadout-card">
+          <span class="pub-loadout-k">Avatar Frame</span>
+          <span class="pub-loadout-v">${escapeHtml(frameObj ? frameObj.label : "None")}</span>
+        </div>
+        <div class="pub-loadout-card" style="grid-column: 1 / -1;">
+          <span class="pub-loadout-k">Profile Banner</span>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem; margin-top:0.2rem;">
+            <span class="pub-loadout-v">${escapeHtml(bannerObj ? bannerObj.label : "Sunset Drift")}</span>
+            <span class="cos-banner-swatch ${bannerCss}" style="width:120px; height:18px; margin:0;"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function closePublicProfileModal() {
+  const modal = document.getElementById("public-profile-modal");
+  if (modal) modal.style.display = "none";
 }
 
 // ==========================================================================
@@ -2455,7 +3187,7 @@ async function saveDevProfile() {
 }
 
 // ==========================================================================
-// Global Leaderboard
+// Global Leaderboard & Player Search
 // ==========================================================================
 function leaderboardRowHtml(p, rank, isMe) {
   const xp = Number(p.xp) || 0;
@@ -2469,7 +3201,7 @@ function leaderboardRowHtml(p, rank, isMe) {
   const rankLabel = rank === 1 ? "🥇 #1" : (rank === 2 ? "🥈 #2" : (rank === 3 ? "🥉 #3" : `#${rank}`));
 
   return `
-    <div class="lb-row ${isMe ? "is-me" : ""}">
+    <div class="lb-row clickable ${isMe ? "is-me" : ""}" onclick="viewPublicProfile('${escapeHtml(p.id)}', ${rank})" title="Click to view ${escapeHtml(name)}'s profile">
       <div class="lb-rank ${rankCls}">${rankLabel}</div>
       <div class="lb-avatar ${frameCss}">
         ${p.avatar_url ? `<img src="${escapeHtml(p.avatar_url)}" alt="" />` : initial}
@@ -2480,7 +3212,7 @@ function leaderboardRowHtml(p, rank, isMe) {
           ${renderTitleBadge(p, "lb-title-pill")}
           ${isMe ? `<span class="lb-title-pill" style="color:var(--accent); border-color:var(--accent);">You</span>` : ""}
         </div>
-        <div class="lb-sub">${p.episodes_watched || 0} episodes watched</div>
+        <div class="lb-sub">${p.episodes_watched || 0} episodes watched • <span class="lb-view-hint">View Profile →</span></div>
       </div>
       <div class="lb-xp-col">
         <div class="lb-lvl-badge">Lv ${level}</div>
@@ -2490,10 +3222,20 @@ function leaderboardRowHtml(p, rank, isMe) {
   `;
 }
 
-async function loadLeaderboard() {
+function handleLeaderboardPlayerSearch(queryStr) {
+  if (lbSearchTimer) clearTimeout(lbSearchTimer);
+  const term = (queryStr || "").trim();
+  lbSearchTimer = setTimeout(() => {
+    loadLeaderboard(term);
+  }, 280);
+}
+
+async function loadLeaderboard(searchFilter = "") {
   const listEl = document.getElementById("lb-list");
   const meSlot = document.getElementById("lb-me-slot");
   if (!listEl) return;
+
+  ensureLeaderboardSearchUI();
 
   if (!isSupabaseConfigured() || !supabaseClient) {
     meSlot.innerHTML = "";
@@ -2501,9 +3243,9 @@ async function loadLeaderboard() {
     return;
   }
 
-  listEl.innerHTML = `<div class="loader">Loading global rankings...</div>`;
+  listEl.innerHTML = `<div class="loader">${searchFilter ? `Searching players matching "${escapeHtml(searchFilter)}"...` : "Loading global rankings..."}</div>`;
   try {
-    const { data, error } = await supabaseClient
+    let query = supabaseClient
       .from("profiles")
       .select("id, display_name, avatar_url, xp, level, episodes_watched, equipped_title, equipped_name_color, equipped_name_effect, equipped_avatar_frame, equipped_banner, custom_title, custom_name_color")
       .eq("is_public", true)
@@ -2511,11 +3253,19 @@ async function loadLeaderboard() {
       .order("updated_at", { ascending: true })
       .limit(50);
 
+    if (searchFilter) {
+      query = query.ilike("display_name", `%${searchFilter}%`);
+    }
+
+    const { data, error } = await query;
     if (error) throw error;
     const rows = data || [];
+    if (!searchFilter) {
+      leaderboardCache = rows;
+    }
 
     if (supabaseUser && supabaseProfile) {
-      const idx = rows.findIndex((r) => r.id === supabaseUser.id);
+      const idx = leaderboardCache.findIndex((r) => r.id === supabaseUser.id);
       const myRank = idx !== -1 ? `#${idx + 1}` : "Unranked";
       meSlot.innerHTML = `
         <div class="lb-me-card">
@@ -2535,12 +3285,18 @@ async function loadLeaderboard() {
     }
 
     if (rows.length === 0) {
-      listEl.innerHTML = `<div class="loader">No public profiles ranked yet — watch an episode to claim #1!</div>`;
+      listEl.innerHTML = searchFilter
+        ? `<div class="loader">No public players found matching "${escapeHtml(searchFilter)}".</div>`
+        : `<div class="loader">No public profiles ranked yet — watch an episode to claim #1!</div>`;
       return;
     }
 
     listEl.innerHTML = rows
-      .map((row, i) => leaderboardRowHtml(row, i + 1, Boolean(supabaseUser && row.id === supabaseUser.id)))
+      .map((row, i) => {
+        const globalIdx = leaderboardCache.findIndex((r) => r.id === row.id);
+        const rank = globalIdx !== -1 ? globalIdx + 1 : i + 1;
+        return leaderboardRowHtml(row, rank, Boolean(supabaseUser && row.id === supabaseUser.id));
+      })
       .join("");
   } catch (err) {
     listEl.innerHTML = `<div class="loader">Unable to load leaderboard: ${escapeHtml(err.message)}</div>`;
@@ -2551,7 +3307,11 @@ async function loadLeaderboard() {
 // Bootstrap Application
 // ==========================================================================
 (async function init() {
+  prewarmApiServer();
+  detectSupportedCodecs();
   await loadCatalogConfig();
+  ensureEnhancedPlayerControls();
+  ensurePublicProfileModal();
   applySavedAppearance();
   initMaturityPrompt();
   initFilterDropdowns();
