@@ -150,6 +150,24 @@ let anilistToken = localStorage.getItem("vexin_anilist_token") || "";
 let anilistUser = JSON.parse(localStorage.getItem("vexin_anilist_user") || "null");
 
 // ==========================================================================
+// Safe Image & Data Helpers
+// ==========================================================================
+function getCoverImage(anime) {
+  if (!anime) return "";
+  if (anime.coverImage && typeof anime.coverImage === "object") {
+    return (
+      anime.coverImage.large ||
+      anime.coverImage.extraLarge ||
+      anime.coverImage.medium ||
+      anime.bannerImage ||
+      ""
+    );
+  }
+  if (typeof anime.coverImage === "string") return anime.coverImage;
+  return anime.image || anime.bannerImage || "";
+}
+
+// ==========================================================================
 // Catalog Loader & Server Builder
 // ==========================================================================
 async function loadCatalogConfig() {
@@ -492,8 +510,10 @@ function updateMaturityUI() {
 }
 
 function filterAnimeByMaturity(list) {
-  return (list || []).filter((anime) => {
-    const genres = anime.genres || [];
+  if (!Array.isArray(list)) return [];
+  return list.filter((anime) => {
+    if (!anime || typeof anime !== "object" || !anime.id) return false;
+    const genres = Array.isArray(anime.genres) ? anime.genres : [];
     if (maturityMode === "SFW") {
       return !anime.isAdult && !genres.includes("Ecchi") && !genres.includes("Hentai");
     }
@@ -597,6 +617,7 @@ function closeSettingsModal() {
 
 function getDisplayTitle(anime) {
   if (!anime || !anime.title) return "Unknown Title";
+  if (typeof anime.title === "string") return anime.title;
   if (titleLang === "ROMAJI") {
     return anime.title.romaji || anime.title.english || anime.title.native || "Unknown Title";
   }
@@ -608,7 +629,7 @@ function getDisplayTitle(anime) {
 }
 
 function getSecondaryTitle(anime) {
-  if (!anime || !anime.title) return "";
+  if (!anime || !anime.title || typeof anime.title === "string") return "";
   const primary = getDisplayTitle(anime);
   const alt = titleLang === "ROMAJI" ? anime.title.english : anime.title.romaji;
   return alt && alt !== primary ? alt : "";
@@ -636,7 +657,7 @@ function updatePageMetadata(anime, ep) {
   const title = getDisplayTitle(anime);
   const pageTitle = `Watch ${title} Episode ${ep} — VexinStream`;
   const cleanDesc = (anime.description || defaultDesc).replace(/<[^>]+>/g, "").slice(0, 180);
-  const img = anime.bannerImage || (anime.coverImage && anime.coverImage.extraLarge) || defaultImg;
+  const img = anime.bannerImage || getCoverImage(anime) || defaultImg;
 
   document.title = pageTitle;
   const setMeta = (id, val) => { const el = document.getElementById(id); if (el) el.setAttribute("content", val); };
@@ -857,7 +878,7 @@ function buildFilterVariables(baseVars = {}) {
 // Full-Bleed Hero Spotlight Carousel
 // ==========================================================================
 function setupHeroCarousel(animeList) {
-  const candidates = (animeList || []).filter((a) => a.bannerImage || (a.coverImage && a.coverImage.extraLarge)).slice(0, 6);
+  const candidates = (animeList || []).filter((a) => a.bannerImage || getCoverImage(a)).slice(0, 6);
   if (candidates.length === 0) {
     document.getElementById("hero-banner").style.display = "none";
     return;
@@ -898,7 +919,7 @@ function renderHeroSlide(idx) {
   const anime = heroSlides[idx];
   const hero = document.getElementById("hero-banner");
   const backdrop = document.getElementById("hero-backdrop");
-  const bgUrl = anime.bannerImage || (anime.coverImage && anime.coverImage.extraLarge) || "";
+  const bgUrl = anime.bannerImage || getCoverImage(anime) || "";
 
   backdrop.style.backgroundImage = bgUrl ? `url('${bgUrl}')` : "none";
   document.getElementById("hero-title").textContent = getDisplayTitle(anime);
@@ -920,11 +941,11 @@ function renderHeroSlide(idx) {
   document.getElementById("hero-watch-btn").onclick = () => openAnime(anime, 1);
 
   const listBtn = document.getElementById("hero-list-btn");
-  const isSaved = watchlist.some((item) => item.id === anime.id);
+  const isSaved = watchlist.some((item) => item && item.id === anime.id);
   listBtn.textContent = isSaved ? "✓ IN MY LIST" : "+ MY LIST";
   listBtn.onclick = () => {
-    const exists = watchlist.some((item) => item.id === anime.id);
-    if (exists) watchlist = watchlist.filter((item) => item.id !== anime.id);
+    const exists = watchlist.some((item) => item && item.id === anime.id);
+    if (exists) watchlist = watchlist.filter((item) => item && item.id !== anime.id);
     else watchlist.unshift(anime);
     localStorage.setItem("vexin_watchlist", JSON.stringify(watchlist));
     renderHeroSlide(heroSlideIndex);
@@ -983,7 +1004,8 @@ async function loadSidebarTrending(mode = "TRENDING") {
     if (mode === "AIRING") vars.status = "RELEASING";
 
     const data = await fetchAniList(query, vars);
-    const items = filterAnimeByMaturity(data.Page.media).slice(0, 10);
+    const mediaList = (data && data.Page && data.Page.media) || [];
+    const items = filterAnimeByMaturity(mediaList).slice(0, 10);
 
     listEl.innerHTML = "";
     items.forEach((anime, index) => {
@@ -993,13 +1015,14 @@ async function loadSidebarTrending(mode = "TRENDING") {
       const epText = anime.nextAiringEpisode
         ? `Ep ${anime.nextAiringEpisode.episode - 1}`
         : (anime.episodes ? `${anime.episodes} Eps` : "Movie");
+      const cover = getCoverImage(anime);
 
       const row = document.createElement("div");
       row.className = "ts-item";
       row.onclick = () => openAnime(anime, 1);
       row.innerHTML = `
         <div class="ts-rank ${rankCls}">${rank}</div>
-        <img class="ts-thumb" src="${anime.coverImage.large}" alt="${escapeHtml(getDisplayTitle(anime))}" loading="lazy" />
+        <img class="ts-thumb" src="${escapeHtml(cover)}" alt="${escapeHtml(getDisplayTitle(anime))}" loading="lazy" />
         <div class="ts-info">
           <div class="ts-title">${escapeHtml(getDisplayTitle(anime))}</div>
           <div class="ts-meta">
@@ -1065,7 +1088,8 @@ async function loadCatalog(category = "TRENDING") {
 
   try {
     const data = await fetchAniList(query, variables);
-    const list = filterAnimeByMaturity(data.Page.media);
+    const mediaList = (data && data.Page && data.Page.media) || [];
+    const list = filterAnimeByMaturity(mediaList);
     renderGrid(list);
 
     if (category === "TRENDING" && !hasActiveFilters() && list.length > 0) {
@@ -1121,7 +1145,8 @@ async function runSearchQuery(term) {
 
   try {
     const data = await fetchAniList(query, buildFilterVariables({ search: term }));
-    renderGrid(filterAnimeByMaturity(data.Page.media));
+    const mediaList = (data && data.Page && data.Page.media) || [];
+    renderGrid(filterAnimeByMaturity(mediaList));
   } catch (err) {
     grid.innerHTML = `<div class="loader">Search failed: ${escapeHtml(err.message)}</div>`;
   }
@@ -1150,7 +1175,8 @@ async function playRandomAnime() {
       page: randomPage,
       isAdult: maturityMode === "MATURE" ? undefined : false
     });
-    const list = filterAnimeByMaturity(data.Page.media);
+    const mediaList = (data && data.Page && data.Page.media) || [];
+    const list = filterAnimeByMaturity(mediaList);
     if (list.length > 0) {
       const pick = list[Math.floor(Math.random() * list.length)];
       openAnime(pick, 1);
@@ -1178,6 +1204,7 @@ function renderGrid(animeList) {
     const score = anime.averageScore ? (anime.averageScore / 10).toFixed(1) : "N/A";
     const eps = anime.episodes ? `${anime.episodes} Eps` : (anime.status === "RELEASING" ? "Airing" : "Movie");
     const isEcchi = (anime.genres || []).includes("Ecchi");
+    const cover = getCoverImage(anime);
 
     const card = document.createElement("div");
     card.className = "card";
@@ -1187,7 +1214,7 @@ function renderGrid(animeList) {
         <div class="card-format-badge">${escapeHtml(anime.format || "TV")}</div>
         <div class="card-ep-pill">${escapeHtml(eps)}</div>
         ${isEcchi ? '<div class="card-ecchi-badge">ECCHI</div>' : ""}
-        <img class="card-cover" src="${anime.coverImage.large}" alt="${escapeHtml(title)}" loading="lazy" />
+        <img class="card-cover" src="${escapeHtml(cover)}" alt="${escapeHtml(title)}" loading="lazy" />
         <div class="card-play-overlay">
           <div class="card-play-circle">▶</div>
         </div>
@@ -1198,7 +1225,7 @@ function renderGrid(animeList) {
       </div>
     `;
     card.onclick = () => {
-      const saved = watchHistory.find((h) => h.id === anime.id);
+      const saved = watchHistory.find((h) => h && h.id === anime.id);
       openAnime(anime, saved ? saved.ep : 1);
     };
     grid.appendChild(card);
@@ -1265,7 +1292,7 @@ async function loadScheduleByDate(dateStr) {
 
   try {
     const data = await fetchAniList(query, { start: startSec, end: endSec });
-    const rawSchedules = data.Page.airingSchedules || [];
+    const rawSchedules = (data && data.Page && data.Page.airingSchedules) || [];
     const allowedIds = new Set(filterAnimeByMaturity(rawSchedules.map((s) => s.media)).map((m) => m.id));
     const schedules = rawSchedules.filter((s) => s.media && allowedIds.has(s.media.id));
 
@@ -1281,12 +1308,13 @@ async function loadScheduleByDate(dateStr) {
       const airDate = new Date(item.airingAt * 1000);
       const timeStr = airDate.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
       const aired = item.airingAt <= nowSec;
+      const cover = getCoverImage(m);
 
       const row = document.createElement("div");
       row.className = "sched-item";
       row.innerHTML = `
         <div class="sched-time">${timeStr}</div>
-        <img src="${m.coverImage.large}" alt="${escapeHtml(getDisplayTitle(m))}" loading="lazy" />
+        <img src="${escapeHtml(cover)}" alt="${escapeHtml(getDisplayTitle(m))}" loading="lazy" />
         <div class="sched-info">
           <div class="sched-title">${escapeHtml(getDisplayTitle(m))}</div>
           <div class="sched-meta">Episode ${item.episode} • ${m.format || "TV"} • ${(m.genres || []).slice(0, 3).join(", ")}</div>
@@ -1434,7 +1462,7 @@ function renderEpisodeButtons() {
   const grid = document.getElementById("episode-grid");
   grid.innerHTML = "";
   const total = getReleasedEpisodeCount(currentAnime);
-  const histEntry = watchHistory.find((h) => h.id === currentAnime.id);
+  const histEntry = watchHistory.find((h) => h && h.id === currentAnime.id);
   const maxWatchedEp = histEntry ? histEntry.ep : 0;
 
   for (let ep = 1; ep <= total; ep++) {
@@ -1596,7 +1624,7 @@ async function loadApiServer(index) {
 }
 
 function attachHlsStream(video, streamUrl) {
-  const savedHist = watchHistory.find((h) => h.id === currentAnime.id && h.ep === currentEpisode);
+  const savedHist = watchHistory.find((h) => h && h.id === currentAnime.id && h.ep === currentEpisode);
   const resumeAt = savedHist && savedHist.timestamp > 5 ? savedHist.timestamp : 0;
 
   const onReady = () => {
@@ -1692,11 +1720,12 @@ function formatSeconds(sec) {
 }
 
 function saveWatchHistory(anime, ep, timestamp = 0, duration = 0) {
-  const existing = watchHistory.find((h) => h.id === anime.id);
+  if (!anime || !anime.id) return;
+  const existing = watchHistory.find((h) => h && h.id === anime.id);
   const keepTime = timestamp > 0 ? timestamp : (existing && existing.ep === ep ? existing.timestamp : 0);
   const keepDur = duration > 0 ? duration : (existing && existing.ep === ep ? existing.duration : 0);
 
-  watchHistory = watchHistory.filter((h) => h.id !== anime.id);
+  watchHistory = watchHistory.filter((h) => h && h.id !== anime.id);
   watchHistory.unshift({
     id: anime.id,
     idMal: anime.idMal,
@@ -1725,7 +1754,7 @@ function saveWatchHistory(anime, ep, timestamp = 0, duration = 0) {
 
 function removeHistoryItem(e, animeId) {
   e.stopPropagation();
-  watchHistory = watchHistory.filter((h) => h.id !== animeId);
+  watchHistory = watchHistory.filter((h) => h && h.id !== animeId);
   localStorage.setItem("vexin_history", JSON.stringify(watchHistory));
   renderContinueWatching();
 }
@@ -1733,6 +1762,8 @@ function removeHistoryItem(e, animeId) {
 function renderContinueWatching() {
   const section = document.getElementById("continue-section");
   const strip = document.getElementById("continue-strip");
+  if (!section || !strip) return;
+
   const filtered = filterAnimeByMaturity(watchHistory);
 
   if (filtered.length === 0) {
@@ -1747,20 +1778,21 @@ function renderContinueWatching() {
     const timeLabel = item.timestamp > 5 && item.duration > 0
       ? `${formatSeconds(item.timestamp)} / ${formatSeconds(item.duration)}`
       : "Resume episode";
+    const cover = getCoverImage(item);
 
     const card = document.createElement("div");
     card.className = "cw-card";
     card.innerHTML = `
       <button class="cw-remove" title="Remove" onclick="removeHistoryItem(event, ${item.id})">✕</button>
-      <img src="${item.coverImage.large}" alt="${escapeHtml(getDisplayTitle(item))}" />
+      <img src="${escapeHtml(cover)}" alt="${escapeHtml(getDisplayTitle(item))}" loading="lazy" />
       <div class="cw-info">
         <div class="cw-title">${escapeHtml(getDisplayTitle(item))}</div>
-        <div class="cw-ep">Episode ${item.ep}</div>
+        <div class="cw-ep">Episode ${item.ep || 1}</div>
         <div class="cw-time">${timeLabel}</div>
         <div class="cw-progress-track"><div class="cw-progress-fill" style="width:${pct}%"></div></div>
       </div>
     `;
-    card.onclick = () => openAnime(item, item.ep);
+    card.onclick = () => openAnime(item, item.ep || 1);
     strip.appendChild(card);
   });
 }
@@ -1773,9 +1805,9 @@ function clearHistory() {
 
 function toggleWatchlist() {
   if (!currentAnime) return;
-  const exists = watchlist.some((item) => item.id === currentAnime.id);
+  const exists = watchlist.some((item) => item && item.id === currentAnime.id);
   if (exists) {
-    watchlist = watchlist.filter((item) => item.id !== currentAnime.id);
+    watchlist = watchlist.filter((item) => item && item.id !== currentAnime.id);
   } else {
     watchlist.unshift(currentAnime);
   }
@@ -1787,7 +1819,7 @@ function toggleWatchlist() {
 function updateWatchlistButton() {
   const btn = document.getElementById("watchlist-toggle-btn");
   if (!currentAnime) return;
-  const exists = watchlist.some((item) => item.id === currentAnime.id);
+  const exists = watchlist.some((item) => item && item.id === currentAnime.id);
   btn.textContent = exists ? "✓ In My List" : "+ My List";
 }
 
@@ -2174,7 +2206,7 @@ function renderProfileModal() {
         class="cos-item ${equipped ? "equipped" : ""} ${unlocked ? "" : "locked"}"
         ${unlocked ? `onclick="equipCosmeticItem('${profileCosmeticTab}', '${item.id}')"` : "disabled"}>
         <div class="cos-item-top">
-          <span class="${previewCls}">${item.icon ? item.icon + " " : ""}${escapeHtml(item.label)}</span>
+          <span class="cos-item-label ${previewCls}">${item.icon ? item.icon + " " : ""}${escapeHtml(item.label)}</span>
           <span class="cos-item-tag">${equipped ? "Equipped" : (unlocked ? "Equip" : `🔒 Lv ${item.requiredLevel}`)}</span>
         </div>
         ${bannerPreview}
@@ -2198,7 +2230,7 @@ function renderProfileModal() {
             <div class="pc-stats">Level ${level} • ${xp.toLocaleString()} XP • ${p.episodes_watched || 0} Episodes Watched</div>
           </div>
         </div>
-        <button type="button" class="secondary" style="font-size:0.75rem; padding:0.35rem 0.65rem;" onclick="closeProfileModal(); switchTab('LEADERBOARD');">🏆 Leaderboard</button>
+        <button type="button" class="secondary" style="font-size:0.78rem; padding:0.42rem 0.78rem;" onclick="closeProfileModal(); switchTab('LEADERBOARD');">🏆 Leaderboard</button>
       </div>
       <div class="xp-bar-box">
         <div class="xp-bar-labels">
@@ -2225,17 +2257,17 @@ function renderProfileModal() {
       <button type="button" class="secondary" onclick="toggleProfilePublic()">${p.is_public !== false ? "Public: ON" : "Public: OFF"}</button>
     </div>
 
-    <div>
+    <div class="cosmetic-section">
       <div class="cosmetic-tabs">
         ${tabs.map((t) => `<button type="button" class="cos-tab ${profileCosmeticTab === t.key ? "active" : ""}" onclick="switchProfileCosmeticTab('${t.key}')">${t.label}</button>`).join("")}
       </div>
-      <div class="cosmetic-grid" style="margin-top:0.65rem;">
+      <div class="cosmetic-grid">
         ${itemsHtml}
       </div>
     </div>
 
     <div class="setting-row" style="flex-direction:column; align-items:stretch;">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem;">
         <div>
           <div class="setting-label">🔗 AniList Auto-Sync (Optional)</div>
           <div class="setting-sub">${anilistUser ? `Connected as ${escapeHtml(anilistUser.name)} — syncs at 82% watched` : "Connect AniList to auto-update episode progress"}</div>
@@ -2243,14 +2275,14 @@ function renderProfileModal() {
         ${anilistUser ? `<button type="button" class="secondary" onclick="disconnectAniList()">Disconnect</button>` : ""}
       </div>
       ${!anilistUser ? `
-        <div style="display:flex; gap:0.45rem; margin-top:0.5rem;">
+        <div class="profile-inline-row">
           <input type="text" id="anilist-client-id-input" placeholder="AniList OAuth Client ID" value="${escapeHtml(ANILIST_CLIENT_ID)}" />
           <button type="button" onclick="startAniListOAuth()">Connect</button>
         </div>
       ` : ""}
     </div>
 
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+    <div class="profile-footer-actions">
       ${p.is_dev ? `<button type="button" class="secondary" onclick="closeProfileModal(); openDevModal();">🛠️ Open Dev Panel</button>` : `<span></span>`}
       <button type="button" class="secondary" onclick="signOutSupabase()">Sign Out</button>
     </div>
