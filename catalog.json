@@ -1,78 +1,338 @@
 {
-  "version": "8.2",
+  "version": "8.0",
   "xpPerEpisode": 50,
-  "baseGenres": ["Action","Adventure","Comedy","Drama","Fantasy","Horror","Mecha","Music","Mystery","Psychological","Romance","Sci-Fi","Slice of Life","Sports","Supernatural","Thriller"],
-  "accentHex": {"purple":"7c5cff","cyan":"06b6d4","crimson":"ef4444","emerald":"10b981","amber":"f59e0b","pink":"ec4899"},
+  "baseGenres": [
+    "Action",
+    "Adventure",
+    "Comedy",
+    "Drama",
+    "Fantasy",
+    "Horror",
+    "Mecha",
+    "Music",
+    "Mystery",
+    "Psychological",
+    "Romance",
+    "Sci-Fi",
+    "Slice of Life",
+    "Sports",
+    "Supernatural",
+    "Thriller"
+  ],
+  "accentHex": {
+    "purple": "7c5cff",
+    "cyan": "06b6d4",
+    "crimson": "ef4444",
+    "emerald": "10b981",
+    "amber": "f59e0b",
+    "pink": "ec4899"
+  },
   "embedServers": [
-    {"key":"vidnest-sub","name":"Vidnest (Sub)","lang":"sub","defaultSandbox":true,"template":"https://vidnest.fun/anime/{id}/{ep}/sub"},
-    {"key":"vidnest-dub","name":"Vidnest (Dub)","lang":"dub","defaultSandbox":true,"template":"https://vidnest.fun/anime/{id}/{ep}/dub"},
-    {"key":"vidlink-sub","name":"VidLink Pro (Sub)","lang":"sub","defaultSandbox":false,"template":"https://vidlink.pro/anime/{idMal}/{ep}/sub?primaryColor={accent}&fallback=true"},
-    {"key":"vidlink-dub","name":"VidLink Pro (Dub)","lang":"dub","defaultSandbox":false,"template":"https://vidlink.pro/anime/{idMal}/{ep}/dub?primaryColor={accent}&fallback=true"},
-    {"key":"autoembed-sub","name":"AutoEmbed (Sub)","lang":"sub","defaultSandbox":false,"template":"https://player.autoembed.cc/embed/anime/{idMal}/{ep}"},
-    {"key":"vidsrc-cc-sub","name":"VidSrc CC (Sub)","lang":"sub","defaultSandbox":false,"template":"https://vidsrc.cc/v2/embed/anime/ani{id}/{ep}/sub"},
-    {"key":"vidsrc-cc-dub","name":"VidSrc CC (Dub)","lang":"dub","defaultSandbox":false,"template":"https://vidsrc.cc/v2/embed/anime/ani{id}/{ep}/dub"},
-    {"key":"megaplay-mal-sub","name":"MegaPlay (Sub)","lang":"sub","defaultSandbox":false,"template":"https://megaplay.buzz/stream/mal/{idMal}/{ep}/sub"},
-    {"key":"megaplay-mal-dub","name":"MegaPlay (Dub)","lang":"dub","defaultSandbox":false,"template":"https://megaplay.buzz/stream/mal/{idMal}/{ep}/dub"},
-    {"key":"vidnest-pahe-sub","name":"AnimePahe Embed (Sub)","lang":"sub","defaultSandbox":true,"template":"https://vidnest.fun/animepahe/{id}/{ep}/sub"},
-    {"key":"vidnest-pahe-dub","name":"AnimePahe Embed (Dub)","lang":"dub","defaultSandbox":true,"template":"https://vidnest.fun/animepahe/{id}/{ep}/dub"},
-    {"key":"rivestream-sub","name":"RiveStream (Sub)","lang":"sub","defaultSandbox":false,"template":"https://rivestream.org/embed?type=anime&id={id}&episode={ep}"},
-    {"key":"2embed-anime-sub","name":"2Embed Anime (Sub)","lang":"sub","defaultSandbox":false,"template":"https://www.2embed.cc/embedanime/{idMal}-episode-{ep}"},
-    {"key":"zoko-sub","name":"ZokoAnime (Sub)","lang":"sub","defaultSandbox":true,"template":"https://zokoanime.video/stream/ani/{id}/{ep}/sub"},
-    {"key":"zoko-dub","name":"ZokoAnime (Dub)","lang":"dub","defaultSandbox":true,"template":"https://zokoanime.video/stream/ani/{id}/{ep}/dub"},
-    {"key":"videasy-sub","name":"Videasy Backup (Sub)","lang":"sub","defaultSandbox":true,"template":"https://player.videasy.net/anime/{id}/{ep}?color={accent}&overlay=true"},
-    {"key":"videasy-dub","name":"Videasy Backup (Dub)","lang":"dub","defaultSandbox":true,"template":"https://player.videasy.net/anime/{id}/{ep}?dub=true&color={accent}&overlay=true"}
+    {
+      "key": "vidnest-sub",
+      "name": "Vidnest (Sub)",
+      "lang": "sub",
+      "defaultSandbox": true,
+      "template": "https://vidnest.fun/anime/{id}/{ep}/sub"
+    },
+    {
+      "key": "vidnest-dub",
+      "name": "Vidnest (Dub)",
+      "lang": "dub",
+      "defaultSandbox": true,
+      "template": "https://vidnest.fun/anime/{id}/{ep}/dub"
+    },
+    {
+      "key": "videasy-sub",
+      "name": "Videasy (Sub)",
+      "lang": "sub",
+      "defaultSandbox": true,
+      "template": "https://player.videasy.net/anime/{id}/{ep}?color={accent}&overlay=true"
+    },
+    {
+      "key": "videasy-dub",
+      "name": "Videasy (Dub)",
+      "lang": "dub",
+      "defaultSandbox": true,
+      "template": "https://player.videasy.net/anime/{id}/{ep}?dub=true&color={accent}&overlay=true"
+    },
+    {
+      "key": "vidnest-pahe-sub",
+      "name": "AnimePahe Embed (Sub)",
+      "lang": "sub",
+      "defaultSandbox": true,
+      "template": "https://vidnest.fun/animepahe/{id}/{ep}/sub"
+    },
+    {
+      "key": "vidnest-pahe-dub",
+      "name": "AnimePahe Embed (Dub)",
+      "lang": "dub",
+      "defaultSandbox": true,
+      "template": "https://vidnest.fun/animepahe/{id}/{ep}/dub"
+    },
+    {
+      "key": "megaplay-mal-sub",
+      "name": "MegaPlay (Sub)",
+      "lang": "sub",
+      "defaultSandbox": false,
+      "template": "https://megaplay.buzz/stream/mal/{idMal}/{ep}/sub"
+    },
+    {
+      "key": "megaplay-mal-dub",
+      "name": "MegaPlay (Dub)",
+      "lang": "dub",
+      "defaultSandbox": false,
+      "template": "https://megaplay.buzz/stream/mal/{idMal}/{ep}/dub"
+    },
+    {
+      "key": "zoko-sub",
+      "name": "ZokoAnime (Sub)",
+      "lang": "sub",
+      "defaultSandbox": true,
+      "template": "https://zokoanime.video/stream/ani/{id}/{ep}/sub"
+    },
+    {
+      "key": "zoko-dub",
+      "name": "ZokoAnime (Dub)",
+      "lang": "dub",
+      "defaultSandbox": true,
+      "template": "https://zokoanime.video/stream/ani/{id}/{ep}/dub"
+    }
   ],
   "apiServers": [
-    {"key":"anizone-sub","name":"AniZone (HLS • Low Data)","provider":"anizone","lang":"sub"},
-    {"key":"animepahe-sub","name":"AnimePahe (HLS • Fast)","provider":"animepahe","lang":"sub"},
-    {"key":"anikoto-sub","name":"Anikoto (Sub)","provider":"anikoto","lang":"sub"},
-    {"key":"anikoto-dub","name":"Anikoto (Dub)","provider":"anikoto","lang":"dub"},
-    {"key":"anineko-sub","name":"AniNeko (HLS)","provider":"anineko","lang":"sub"},
-    {"key":"reanime-sub","name":"Re:ANIME (Sub)","provider":"reanime","lang":"sub"},
-    {"key":"allmanga-sub","name":"AllManga (HLS)","provider":"allmanga","lang":"sub"},
-    {"key":"animegg-sub","name":"AnimeGG (Sub)","provider":"animegg","lang":"sub"}
+    {
+      "key": "anizone-sub",
+      "name": "AniZone (HLS)",
+      "provider": "anizone",
+      "lang": "sub"
+    },
+    {
+      "key": "animepahe-sub",
+      "name": "AnimePahe (HLS)",
+      "provider": "animepahe",
+      "lang": "sub"
+    },
+    {
+      "key": "anikoto-sub",
+      "name": "Anikoto (Sub)",
+      "provider": "anikoto",
+      "lang": "sub"
+    },
+    {
+      "key": "anikoto-dub",
+      "name": "Anikoto (Dub)",
+      "provider": "anikoto",
+      "lang": "dub"
+    },
+    {
+      "key": "reanime-sub",
+      "name": "Re:ANIME (Sub)",
+      "provider": "reanime",
+      "lang": "sub"
+    },
+    {
+      "key": "allmanga-sub",
+      "name": "AllManga (HLS)",
+      "provider": "allmanga",
+      "lang": "sub"
+    }
   ],
   "cosmetics": {
     "titles": [
-      {"id":"newcomer","label":"Newcomer","icon":"🌱","requiredLevel":1},
-      {"id":"sub-enjoyer","label":"Sub Enjoyer","icon":"📺","requiredLevel":2},
-      {"id":"binge-watcher","label":"Binge Watcher","icon":"🍿","requiredLevel":4},
-      {"id":"night-owl","label":"Night Owl","icon":"🌙","requiredLevel":6},
-      {"id":"sakuga-hunter","label":"Sakuga Hunter","icon":"✨","requiredLevel":9},
-      {"id":"vexin-vanguard","label":"Vexin Vanguard","icon":"🛡️","requiredLevel":12},
-      {"id":"anime-archivist","label":"Anime Archivist","icon":"📚","requiredLevel":16},
-      {"id":"venix-elite","label":"Venix Elite","icon":"👑","requiredLevel":20}
+      {
+        "id": "newcomer",
+        "label": "Newcomer",
+        "icon": "\ud83c\udf31",
+        "requiredLevel": 1
+      },
+      {
+        "id": "sub-enjoyer",
+        "label": "Sub Enjoyer",
+        "icon": "\ud83d\udcfa",
+        "requiredLevel": 2
+      },
+      {
+        "id": "binge-watcher",
+        "label": "Binge Watcher",
+        "icon": "\ud83c\udf7f",
+        "requiredLevel": 4
+      },
+      {
+        "id": "night-owl",
+        "label": "Night Owl",
+        "icon": "\ud83c\udf19",
+        "requiredLevel": 6
+      },
+      {
+        "id": "sakuga-hunter",
+        "label": "Sakuga Hunter",
+        "icon": "\u2728",
+        "requiredLevel": 9
+      },
+      {
+        "id": "vexin-vanguard",
+        "label": "Vexin Vanguard",
+        "icon": "\ud83d\udee1\ufe0f",
+        "requiredLevel": 12
+      },
+      {
+        "id": "anime-archivist",
+        "label": "Anime Archivist",
+        "icon": "\ud83d\udcda",
+        "requiredLevel": 16
+      },
+      {
+        "id": "venix-elite",
+        "label": "Venix Elite",
+        "icon": "\ud83d\udc51",
+        "requiredLevel": 20
+      }
     ],
     "nameColors": [
-      {"id":"default","label":"Default","css":"nc-default","requiredLevel":1},
-      {"id":"cyber-cyan","label":"Cyber Cyan","css":"nc-cyber-cyan","requiredLevel":2},
-      {"id":"sakura-pink","label":"Sakura Pink","css":"nc-sakura-pink","requiredLevel":3},
-      {"id":"emerald-mint","label":"Emerald Mint","css":"nc-emerald-mint","requiredLevel":5},
-      {"id":"royal-gold","label":"Royal Gold","css":"nc-royal-gold","requiredLevel":7},
-      {"id":"sunset-gradient","label":"Sunset Gradient","css":"nc-sunset-gradient","requiredLevel":10},
-      {"id":"nebula-gradient","label":"Nebula Gradient","css":"nc-nebula-gradient","requiredLevel":13},
-      {"id":"prismatic-rgb","label":"Prismatic RGB","css":"nc-prismatic-rgb","requiredLevel":18}
+      {
+        "id": "default",
+        "label": "Default",
+        "css": "nc-default",
+        "requiredLevel": 1
+      },
+      {
+        "id": "cyber-cyan",
+        "label": "Cyber Cyan",
+        "css": "nc-cyber-cyan",
+        "requiredLevel": 2
+      },
+      {
+        "id": "sakura-pink",
+        "label": "Sakura Pink",
+        "css": "nc-sakura-pink",
+        "requiredLevel": 3
+      },
+      {
+        "id": "emerald-mint",
+        "label": "Emerald Mint",
+        "css": "nc-emerald-mint",
+        "requiredLevel": 5
+      },
+      {
+        "id": "royal-gold",
+        "label": "Royal Gold",
+        "css": "nc-royal-gold",
+        "requiredLevel": 7
+      },
+      {
+        "id": "sunset-gradient",
+        "label": "Sunset Gradient",
+        "css": "nc-sunset-gradient",
+        "requiredLevel": 10
+      },
+      {
+        "id": "nebula-gradient",
+        "label": "Nebula Gradient",
+        "css": "nc-nebula-gradient",
+        "requiredLevel": 13
+      },
+      {
+        "id": "prismatic-rgb",
+        "label": "Prismatic RGB",
+        "css": "nc-prismatic-rgb",
+        "requiredLevel": 18
+      }
     ],
     "nameEffects": [
-      {"id":"none","label":"None","css":"","requiredLevel":1},
-      {"id":"soft-glow","label":"Soft Glow","css":"ne-soft-glow","requiredLevel":6},
-      {"id":"neon-pulse","label":"Neon Pulse","css":"ne-neon-pulse","requiredLevel":11},
-      {"id":"shimmer-sweep","label":"Shimmer Sweep","css":"ne-shimmer-sweep","requiredLevel":15},
-      {"id":"chromatic-wave","label":"Chromatic Wave","css":"ne-chromatic-wave","requiredLevel":20}
+      {
+        "id": "none",
+        "label": "None",
+        "css": "",
+        "requiredLevel": 1
+      },
+      {
+        "id": "soft-glow",
+        "label": "Soft Glow",
+        "css": "ne-soft-glow",
+        "requiredLevel": 6
+      },
+      {
+        "id": "neon-pulse",
+        "label": "Neon Pulse",
+        "css": "ne-neon-pulse",
+        "requiredLevel": 11
+      },
+      {
+        "id": "shimmer-sweep",
+        "label": "Shimmer Sweep",
+        "css": "ne-shimmer-sweep",
+        "requiredLevel": 15
+      },
+      {
+        "id": "chromatic-wave",
+        "label": "Chromatic Wave",
+        "css": "ne-chromatic-wave",
+        "requiredLevel": 20
+      }
     ],
     "avatarFrames": [
-      {"id":"none","label":"None","css":"","requiredLevel":1},
-      {"id":"accent-ring","label":"Accent Ring","css":"af-accent-ring","requiredLevel":3},
-      {"id":"gold-crest","label":"Gold Crest","css":"af-gold-crest","requiredLevel":8},
-      {"id":"cyber-pulse","label":"Cyber Pulse","css":"af-cyber-pulse","requiredLevel":14},
-      {"id":"legendary-aura","label":"Legendary Aura","css":"af-legendary-aura","requiredLevel":20}
+      {
+        "id": "none",
+        "label": "None",
+        "css": "",
+        "requiredLevel": 1
+      },
+      {
+        "id": "accent-ring",
+        "label": "Accent Ring",
+        "css": "af-accent-ring",
+        "requiredLevel": 3
+      },
+      {
+        "id": "gold-crest",
+        "label": "Gold Crest",
+        "css": "af-gold-crest",
+        "requiredLevel": 8
+      },
+      {
+        "id": "cyber-pulse",
+        "label": "Cyber Pulse",
+        "css": "af-cyber-pulse",
+        "requiredLevel": 14
+      },
+      {
+        "id": "legendary-aura",
+        "label": "Legendary Aura",
+        "css": "af-legendary-aura",
+        "requiredLevel": 20
+      }
     ],
     "banners": [
-      {"id":"sunset-drift","label":"Sunset Drift","css":"pbn-sunset-drift","requiredLevel":1},
-      {"id":"sakura-night","label":"Sakura Night","css":"pbn-sakura-night","requiredLevel":4},
-      {"id":"neon-city","label":"Neon City","css":"pbn-neon-city","requiredLevel":8},
-      {"id":"aurora-sky","label":"Aurora Sky","css":"pbn-aurora-sky","requiredLevel":12},
-      {"id":"starlight-void","label":"Starlight Void","css":"pbn-starlight-void","requiredLevel":17}
+      {
+        "id": "sunset-drift",
+        "label": "Sunset Drift",
+        "css": "pbn-sunset-drift",
+        "requiredLevel": 1
+      },
+      {
+        "id": "sakura-night",
+        "label": "Sakura Night",
+        "css": "pbn-sakura-night",
+        "requiredLevel": 4
+      },
+      {
+        "id": "neon-city",
+        "label": "Neon City",
+        "css": "pbn-neon-city",
+        "requiredLevel": 8
+      },
+      {
+        "id": "aurora-sky",
+        "label": "Aurora Sky",
+        "css": "pbn-aurora-sky",
+        "requiredLevel": 12
+      },
+      {
+        "id": "starlight-void",
+        "label": "Starlight Void",
+        "css": "pbn-starlight-void",
+        "requiredLevel": 17
+      }
     ]
   }
 }
