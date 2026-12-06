@@ -6,6 +6,11 @@ const SUPABASE_URL = "https://vcluslrajxsgwkporcqq.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_rw52jeNwyNvzLkb-zVXBLQ_NYENSgWS";
 const DEV_SECRET_CODE = "venixdev";
 
+const VALID_ANIVEXA_PROVIDERS = new Set([
+  "mkissa", "reanime", "anikoto", "animegg", "animenosub",
+  "anizone", "aniwaves", "senshi", "kaa", "animedunya", "animeonsen", "anipm"
+]);
+
 const MEDIA_FIELDS = `
   id idMal isAdult title { romaji english native } synonyms
   coverImage { extraLarge large color } bannerImage
@@ -44,14 +49,21 @@ const DEFAULT_CATALOG = {
     { key: "zoko-dub", name: "ZokoAnime (Dub)", lang: "dub", defaultSandbox: false, template: "https://zokoanime.video/stream/ani/{id}/{ep}/dub" }
   ],
   apiServers: [
-    { key: "anizone-sub", name: "AniZone (HLS • Low Data)", provider: "anizone", lang: "sub" },
-    { key: "animepahe-sub", name: "AnimePahe (HLS • Fast)", provider: "animepahe", lang: "sub" },
-    { key: "anikoto-sub", name: "Anikoto (Sub)", provider: "anikoto", lang: "sub" },
-    { key: "anikoto-dub", name: "Anikoto (Dub)", provider: "anikoto", lang: "dub" },
-    { key: "anineko-sub", name: "AniNeko (HLS)", provider: "anineko", lang: "sub" },
-    { key: "reanime-sub", name: "Re:ANIME (Sub)", provider: "reanime", lang: "sub" },
-    { key: "allmanga-sub", name: "AllManga (HLS)", provider: "allmanga", lang: "sub" },
-    { key: "animegg-sub", name: "AnimeGG (Sub)", provider: "animegg", lang: "sub" }
+    { key: "senshi-sub", name: "Senshi (HLS • Sub)", provider: "senshi", lang: "sub" },
+    { key: "senshi-dub", name: "Senshi (HLS • Dub)", provider: "senshi", lang: "dub" },
+    { key: "reanime-sub", name: "Reanime (HLS • Sub)", provider: "reanime", lang: "sub" },
+    { key: "reanime-dub", name: "Reanime (HLS • Dub)", provider: "reanime", lang: "dub" },
+    { key: "aniwaves-sub", name: "AniWaves (HLS • Sub)", provider: "aniwaves", lang: "sub" },
+    { key: "aniwaves-dub", name: "AniWaves (HLS • Dub)", provider: "aniwaves", lang: "dub" },
+    { key: "animedunya-sub", name: "AnimeDunya (HLS • Sub)", provider: "animedunya", lang: "sub" },
+    { key: "anizone-sub", name: "AniZone (HLS • Sub)", provider: "anizone", lang: "sub" },
+    { key: "anipm-sub", name: "Ani.pm (HLS • Sub)", provider: "anipm", lang: "sub" },
+    { key: "mkissa-sub", name: "MKissa (HLS • Sub)", provider: "mkissa", lang: "sub" },
+    { key: "anikoto-sub", name: "Anikoto (HLS • Sub)", provider: "anikoto", lang: "sub" },
+    { key: "anikoto-dub", name: "Anikoto (HLS • Dub)", provider: "anikoto", lang: "dub" },
+    { key: "animegg-sub", name: "AnimeGG (HLS • Sub)", provider: "animegg", lang: "sub" },
+    { key: "animenosub-sub", name: "AnimeNoSub (Raw)", provider: "animenosub", lang: "sub" },
+    { key: "kaa-sub", name: "KickAssAnime (HLS)", provider: "kaa", lang: "sub" }
   ],
   cosmetics: {
     titles: [
@@ -221,8 +233,10 @@ async function loadCatalogConfig() {
       .replace(/\{ep\}/g, encodeURIComponent(ep))
       .replace(/\{accent\}/g, encodeURIComponent(ACCENT_HEX[accentColor] || "7c5cff"))
   }));
-  API_SERVERS = (CATALOG.apiServers || DEFAULT_CATALOG.apiServers).map((s) => ({
+  const validApi = (CATALOG.apiServers || []).filter((s) => VALID_ANIVEXA_PROVIDERS.has(String(s.provider || "").toLowerCase()));
+  API_SERVERS = (validApi.length ? validApi : DEFAULT_CATALOG.apiServers).map((s) => ({
     ...s,
+    provider: String(s.provider).toLowerCase(),
     lang: s.lang || "sub"
   }));
 }
@@ -449,6 +463,14 @@ function setBannerCropZoom(val) {
   updateBannerCropTransform();
 }
 
+function recenterBannerCrop() {
+  bannerCropState.zoom = 1;
+  bannerCropState.x = 0;
+  bannerCropState.y = 0;
+  if ($("banner-zoom-range")) $("banner-zoom-range").value = "1";
+  updateBannerCropTransform();
+}
+
 function updateBannerCropTransform() {
   const stage = $("banner-crop-stage");
   const img = $("banner-crop-img");
@@ -508,6 +530,7 @@ async function saveCustomBanner() {
       ext = "webp";
       contentType = "image/webp";
     }
+    const oldPath = (supabaseProfile?.custom_banner_path || "").trim();
     const path = `${supabaseUser.id}/banner_${Date.now()}.${ext}`;
     let bucketUsed = "banners";
     let up = await supabaseClient.storage.from("banners").upload(path, uploadBlob, { upsert: true, contentType });
@@ -521,22 +544,33 @@ async function saveCustomBanner() {
     const publicUrl = pub?.publicUrl;
     if (!publicUrl) throw new Error("Could not resolve public banner URL.");
 
-    let { data, error } = await supabaseClient
-      .from("profiles")
-      .update({ custom_banner_url: publicUrl, equipped_banner: "custom" })
-      .eq("id", supabaseUser.id)
-      .select("*")
-      .single();
-    if (error && /custom_banner_url/i.test(error.message)) {
-      ({ data, error } = await supabaseClient
+    let savedRow = null;
+    let rpcRes = await supabaseClient.rpc("save_custom_banner", { p_banner_url: publicUrl, p_banner_path: finalPath });
+    if (rpcRes.error && /Could not find the function|parameter|p_banner_url/i.test(rpcRes.error.message)) {
+      rpcRes = await supabaseClient.rpc("save_custom_banner", { p_url: publicUrl, p_path: finalPath });
+    }
+    if (rpcRes.error && /Could not find the function|parameter|p_url/i.test(rpcRes.error.message)) {
+      rpcRes = await supabaseClient.rpc("save_custom_banner", { p_custom_banner_url: publicUrl, p_custom_banner_path: finalPath });
+    }
+    if (!rpcRes.error) {
+      savedRow = rpcRes.data && typeof rpcRes.data === "object" && rpcRes.data.id ? rpcRes.data : null;
+    } else {
+      const upd = await supabaseClient
         .from("profiles")
-        .update({ custom_banner: publicUrl, equipped_banner: "custom" })
+        .update({ custom_banner_url: publicUrl, custom_banner_path: finalPath, equipped_banner: "custom" })
         .eq("id", supabaseUser.id)
         .select("*")
-        .single());
+        .single();
+      if (upd.error) throw new Error(rpcRes.error.message || upd.error.message);
+      savedRow = upd.data;
     }
-    if (error) throw error;
-    supabaseProfile = data;
+
+    if (oldPath && oldPath !== finalPath) {
+      const oldBucket = oldPath.startsWith("banners/") ? "avatars" : "banners";
+      supabaseClient.storage.from(oldBucket).remove([oldPath]).catch(() => {});
+    }
+
+    supabaseProfile = savedRow || await loadOrCreateSupabaseProfile();
     resetBannerCropState();
     renderProfileModal();
     if (currentTab === "LEADERBOARD") loadLeaderboard();
@@ -553,14 +587,17 @@ async function saveCustomBanner() {
 
 async function equipCustomBanner() {
   if (!supabaseClient || !supabaseUser || !getCustomBannerUrl(supabaseProfile)) return;
-  const { data, error } = await supabaseClient
-    .from("profiles")
-    .update({ equipped_banner: "custom" })
-    .eq("id", supabaseUser.id)
-    .select("*")
-    .single();
-  if (error) return pushToast("⚠️ " + escapeHtml(error.message));
-  supabaseProfile = data;
+  let res = await supabaseClient.rpc("equip_cosmetic", { p_category: "banner", p_value: "custom" });
+  if (res.error) {
+    res = await supabaseClient
+      .from("profiles")
+      .update({ equipped_banner: "custom" })
+      .eq("id", supabaseUser.id)
+      .select("*")
+      .single();
+  }
+  if (res.error) return pushToast("⚠️ " + escapeHtml(res.error.message));
+  supabaseProfile = (res.data && res.data.id) ? res.data : await loadOrCreateSupabaseProfile();
   renderProfileModal();
   if (currentTab === "LEADERBOARD") loadLeaderboard();
 }
@@ -582,10 +619,10 @@ function renderCustomBannerStudio(lvl, p) {
   if (bannerCropState.objectUrl) {
     if (bannerCropState.isAnimated) {
       const mediaTag = bannerCropState.isVideo
-        ? `<video class="anim-preview" src="${escapeHtml(bannerCropState.objectUrl)}" autoplay loop muted playsinline></video>`
-        : `<img class="anim-preview" src="${escapeHtml(bannerCropState.objectUrl)}" alt="Animated Banner Preview"/>`;
+        ? `<video class="anim-preview" src="${escapeHtml(bannerCropState.objectUrl)}" autoplay loop muted playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;"></video>`
+        : `<img class="anim-preview" src="${escapeHtml(bannerCropState.objectUrl)}" alt="Animated Banner Preview" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;"/>`;
       editorHtml = [
-        `<div class="banner-crop-stage" id="banner-crop-stage">${mediaTag}</div>`,
+        `<div class="banner-crop-stage" id="banner-crop-stage" style="position:relative;width:100%;height:112px;max-height:112px;overflow:hidden;border-radius:10px;background:#06070b;border:1px solid var(--accent);">${mediaTag}</div>`,
         `<div class="banner-crop-hint">✨ Animated ${bannerCropState.isVideo ? "video" : "GIF"} ready — loops automatically on your profile</div>`,
         `<div class="custom-banner-actions">`,
         `<button type="button" id="save-custom-banner-btn" onclick="saveCustomBanner()" style="flex:1;">💾 Save Custom Banner</button>`,
@@ -594,13 +631,14 @@ function renderCustomBannerStudio(lvl, p) {
       ].join("");
     } else {
       editorHtml = [
-        `<div class="banner-crop-stage draggable" id="banner-crop-stage">`,
-        `<img class="crop-target" id="banner-crop-img" src="${escapeHtml(bannerCropState.objectUrl)}" onload="onBannerCropImgLoad(this)" alt="Crop Preview"/>`,
+        `<div class="banner-crop-stage draggable" id="banner-crop-stage" style="position:relative;width:100%;height:112px;max-height:112px;overflow:hidden;border-radius:10px;background:#06070b;border:1px solid var(--accent);">`,
+        `<img class="crop-target" id="banner-crop-img" src="${escapeHtml(bannerCropState.objectUrl)}" onload="onBannerCropImgLoad(this)" alt="Crop Preview" style="position:absolute;left:50%;top:50%;max-width:none;"/>`,
         `</div>`,
-        `<div class="banner-crop-hint">Drag image to reposition • Use slider to zoom</div>`,
+        `<div class="banner-crop-hint">Drag inside the 112px banner strip to reposition • Use slider to zoom</div>`,
         `<div class="banner-crop-controls">`,
         `<label for="banner-zoom-range">Zoom</label>`,
         `<input type="range" id="banner-zoom-range" min="1" max="3" step="0.02" value="${bannerCropState.zoom}" oninput="setBannerCropZoom(this.value)"/>`,
+        `<button type="button" class="secondary" style="padding:.28rem .55rem;font-size:.72rem;" onclick="recenterBannerCrop()">Reset</button>`,
         `</div>`,
         `<div class="custom-banner-actions">`,
         `<button type="button" id="save-custom-banner-btn" onclick="saveCustomBanner()" style="flex:1;">💾 Save Custom Banner</button>`,
@@ -1007,6 +1045,10 @@ function setAudioPreference(pref) {
   audioPreference = pref;
   document.querySelectorAll("#audio-filter-pills .audio-pill").forEach((b) => b.classList.toggle("active", b.dataset.audio === pref));
   if (currentAnime && (pref === "SUB" || pref === "DUB")) {
+    if (currentServerType === "api") {
+      const ai = API_SERVERS.findIndex((s) => s.lang === pref.toLowerCase());
+      if (ai !== -1) return loadApiServer(ai);
+    }
     const i = EMBED_SERVERS.findIndex((s) => s.lang === pref.toLowerCase());
     if (i !== -1) loadEmbedServer(i);
   }
@@ -1518,6 +1560,29 @@ function changeEpisode(d, markCur = false) {
   if (n >= 1 && n <= getReleasedEpisodeCount(currentAnime)) selectEpisode(n, markCur && d > 0);
 }
 
+function mountEmbedIframe(url, sandboxEnabled, labelText) {
+  clearTimeout(embedWatchdogTimer);
+  const nf = document.createElement("iframe");
+  nf.id = "video-frame";
+  nf.allowFullscreen = true;
+  nf.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
+  nf.referrerPolicy = "origin";
+  nf.style.display = "block";
+  if (sandboxEnabled) nf.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-presentation allow-encrypted-media");
+  let loaded = false;
+  nf.onload = () => {
+    loaded = true;
+    clearTimeout(embedWatchdogTimer);
+  };
+  nf.src = url;
+  $("video-frame").replaceWith(nf);
+  embedWatchdogTimer = setTimeout(() => {
+    if (!loaded && currentAnime) {
+      $("shield-notice-text").innerHTML = `<strong>⏳ ${escapeHtml(labelText)} is taking a while:</strong> Tap <strong>⚡ Next Server</strong> or pick another source below.`;
+    }
+  }, 10000);
+}
+
 function loadEmbedServer(idx) {
   clearTimeout(embedWatchdogTimer);
   destroyHls();
@@ -1530,31 +1595,46 @@ function loadEmbedServer(idx) {
   $("hls-status").style.display = $("hls-video").style.display = $("hls-hotkey-bar").style.display = "none";
   updateAdShieldUI(srv);
   updateStreamTechBadge();
-  const nf = document.createElement("iframe");
-  nf.id = "video-frame";
-  nf.allowFullscreen = true;
-  nf.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
-  nf.referrerPolicy = "origin";
-  nf.style.display = "block";
-  if (sb) nf.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-presentation allow-encrypted-media");
-  let loaded = false;
-  nf.onload = () => {
-    loaded = true;
-    clearTimeout(embedWatchdogTimer);
-  };
-  nf.src = url;
-  $("video-frame").replaceWith(nf);
-  embedWatchdogTimer = setTimeout(() => {
-    if (!loaded && currentAnime && currentServerType === "embed") {
-      $("shield-notice-text").innerHTML = `<strong>⏳ ${escapeHtml(srv.name)} is taking a while:</strong> Tap <strong>⚡ Next Server</strong> or pick a <strong>Direct HLS</strong> server below.`;
-    }
-  }, 10000);
+  mountEmbedIframe(url, sb, srv.name);
   $("now-playing-meta").textContent = `Episode ${currentEpisode} • Server: ${srv.name}`;
   updatePageMetadata(currentAnime, currentEpisode);
   saveWatchHistory(currentAnime, currentEpisode);
   logDebug(`Loaded embed [${srv.name}] sandbox=${sb}: ${url}`);
 }
 const switchToPrimaryServer = () => loadEmbedServer(0);
+
+function rankAnivexaStreams(streams) {
+  return [...streams]
+    .filter((s) => s && typeof s.url === "string" && s.url.startsWith("http"))
+    .sort((a, b) => {
+      const aType = (a.type || (a.url.includes(".m3u8") ? "hls" : (a.url.includes(".mp4") ? "mp4" : "embed"))).toLowerCase();
+      const bType = (b.type || (b.url.includes(".m3u8") ? "hls" : (b.url.includes(".mp4") ? "mp4" : "embed"))).toLowerCase();
+      const typeScore = (t) => t === "hls" ? 30 : (t === "mp4" ? 20 : 10);
+      if (typeScore(bType) !== typeScore(aType)) return typeScore(bType) - typeScore(aType);
+      const aNoRef = !(a.referer || a.headers?.Referer || a.headers?.referer) ? 5 : 0;
+      const bNoRef = !(b.referer || b.headers?.Referer || b.headers?.referer) ? 5 : 0;
+      if (bNoRef !== aNoRef) return bNoRef - aNoRef;
+      if (Boolean(b.isActive) !== Boolean(a.isActive)) return b.isActive ? 1 : -1;
+      if (a.subtitleType === "softsub" && b.subtitleType !== "softsub") return -1;
+      if (b.subtitleType === "softsub" && a.subtitleType !== "softsub") return 1;
+      return (Number(b.priority) || 0) - (Number(a.priority) || 0);
+    });
+}
+
+function attachSubtitleTracks(video, subtitles) {
+  video.querySelectorAll("track").forEach((t) => t.remove());
+  if (!Array.isArray(subtitles)) return;
+  subtitles.forEach((sub, i) => {
+    if (!sub?.url) return;
+    const tr = document.createElement("track");
+    tr.kind = "subtitles";
+    tr.src = sub.url;
+    tr.label = sub.label || sub.lang || `Subtitle ${i + 1}`;
+    tr.srclang = sub.srclang || sub.lang || "en";
+    if (sub.default || i === 0) tr.default = true;
+    video.appendChild(tr);
+  });
+}
 
 async function loadApiServer(idx, retry = 0) {
   clearTimeout(embedWatchdogTimer);
@@ -1571,69 +1651,64 @@ async function loadApiServer(idx, retry = 0) {
   frame.style.display = video.style.display = "none";
   frame.src = "about:blank";
   box.style.display = "flex";
-  txt.textContent = `Connecting to ${srv.name} (Waking stream engine)...`;
+  txt.textContent = `Connecting to ${srv.name} via Anivexa v2.3...`;
   $("now-playing-meta").textContent = `Episode ${currentEpisode} • Server: ${srv.name}`;
   updatePageMetadata(currentAnime, currentEpisode);
 
   try {
-    const q = currentAnime.title.romaji || currentAnime.title.english;
-    const sKey = `vexin_api_s_${srv.provider}_${q}`;
-    let results = JSON.parse(sessionStorage.getItem(sKey) || "null");
-    if (!results) {
-      const r = await fetchWithTimeout(`${ANIVEXA_API_URL}/api/search?provider=${srv.provider}&q=${encodeURIComponent(q)}`, {}, 22000);
-      if (!r.ok) throw new Error(`Search HTTP ${r.status}`);
-      const d = await r.json();
-      results = d.results || d.data || d || [];
-      if (Array.isArray(results) && results.length) {
-        try { sessionStorage.setItem(sKey, JSON.stringify(results)); } catch {}
+    const anilistId = currentAnime.id;
+    const ep = currentEpisode;
+    const cacheKey = `vexin_anivexa_${srv.provider}_${anilistId}_${srv.lang}_${ep}`;
+    let sd = JSON.parse(sessionStorage.getItem(cacheKey) || "null");
+
+    if (!sd) {
+      const watchUrl = `${ANIVEXA_API_URL}/watch/${encodeURIComponent(srv.provider)}/${encodeURIComponent(anilistId)}/${encodeURIComponent(srv.lang)}/${encodeURIComponent(srv.provider)}-${encodeURIComponent(ep)}`;
+      logDebug(`Fetching Anivexa stream: ${watchUrl}`);
+      const r = await fetchWithTimeout(watchUrl, { headers: { Accept: "application/json" } }, 25000);
+      if (!r.ok) {
+        const errBody = await r.json().catch(() => ({}));
+        throw new Error(errBody.error || errBody.message || `Anivexa HTTP ${r.status}`);
+      }
+      sd = await r.json();
+      if (Array.isArray(sd?.streams) && sd.streams.length) {
+        try { sessionStorage.setItem(cacheKey, JSON.stringify(sd)); } catch {}
       }
     }
-    if (!Array.isArray(results) || !results.length) throw new Error("No matching anime on provider");
 
-    const aid = results[0].id || results[0].slug || results[0].url;
-    const eKey = `vexin_api_e_${srv.provider}_${aid}`;
-    txt.textContent = `Fetching Episode ${currentEpisode} from ${srv.name}...`;
-    let eps = JSON.parse(sessionStorage.getItem(eKey) || "null");
-    if (!eps) {
-      const r = await fetchWithTimeout(`${ANIVEXA_API_URL}/api/episodes?provider=${srv.provider}&id=${encodeURIComponent(aid)}`, {}, 15000);
-      if (!r.ok) throw new Error(`Episodes HTTP ${r.status}`);
-      const d = await r.json();
-      eps = d.episodes || d.data || d || [];
-      if (Array.isArray(eps) && eps.length) {
-        try { sessionStorage.setItem(eKey, JSON.stringify(eps)); } catch {}
-      }
+    const rawStreams = Array.isArray(sd?.streams) ? sd.streams : (Array.isArray(sd?.sources) ? sd.sources : []);
+    const ranked = rankAnivexaStreams(rawStreams);
+    if (!ranked.length) throw new Error("No streams returned for this episode");
+
+    const playableDirect = ranked.filter((s) => (s.type || "").toLowerCase() !== "embed");
+    if (!playableDirect.length) {
+      const emb = ranked[0];
+      box.style.display = "none";
+      $("hls-hotkey-bar").style.display = "none";
+      mountEmbedIframe(emb.url, true, `${srv.name} (${emb.server || "Embed"})`);
+      $("now-playing-meta").textContent = `Episode ${currentEpisode} • ${srv.name} (${emb.server || "Embed Fallback"})`;
+      saveWatchHistory(currentAnime, currentEpisode);
+      logDebug(`Anivexa embed fallback [${srv.name}]: ${emb.url}`);
+      return;
     }
-    const target = eps.find((e) => Number(e.number || e.episode) === currentEpisode) || eps[currentEpisode - 1];
-    if (!target) throw new Error(`Episode ${currentEpisode} not found`);
-
-    txt.textContent = `Extracting adaptive stream (${preferredQuality === "auto" ? "Auto" : preferredQuality + "p"})...`;
-    const r = await fetchWithTimeout(
-      `${ANIVEXA_API_URL}/api/stream?provider=${srv.provider}&id=${encodeURIComponent(target.id || target.episodeId || target.url)}&lang=${srv.lang}&codec=${encodeURIComponent(preferredCodec)}`,
-      {},
-      15000
-    );
-    if (!r.ok) throw new Error(`Stream HTTP ${r.status}`);
-    const sd = await r.json();
-    const srcs = sd.sources || sd.data?.sources || [];
-    const finalUrl = (srcs.find((s) => (s.url || "").includes(".m3u8")) || srcs[0])?.url || sd.url || sd.stream;
-    if (!finalUrl) throw new Error("No playable stream URL returned");
 
     box.style.display = "none";
     video.style.display = "block";
     $("hls-hotkey-bar").style.display = "block";
-    attachHlsStream(video, finalUrl);
+    attachSubtitleTracks(video, playableDirect[0].subtitles || sd.subtitles);
+    attachHlsStream(video, playableDirect[0].url, playableDirect.slice(1), sd.subtitles);
     saveWatchHistory(currentAnime, currentEpisode);
+    logDebug(`Anivexa HLS ready [${srv.name} / ${playableDirect[0].server || "Direct"}]: ${playableDirect[0].url}`);
   } catch (err) {
-    logDebug(`API Error (${srv.name}): ${err.message}`);
-    if (retry < 2 && idx + 1 < API_SERVERS.length) {
-      txt.textContent = `⚠️ ${srv.name} unavailable — auto-switching to ${API_SERVERS[idx + 1].name}...`;
-      return setTimeout(() => loadApiServer(idx + 1, retry + 1), 600);
+    logDebug(`Anivexa Error (${srv.name}): ${err.message}`);
+    if (retry < 3 && idx + 1 < API_SERVERS.length) {
+      txt.textContent = `⚠️ ${srv.name} unavailable (${err.message}) — switching to ${API_SERVERS[idx + 1].name}...`;
+      return setTimeout(() => loadApiServer(idx + 1, retry + 1), 450);
     }
-    txt.innerHTML = `⚠️ ${escapeHtml(srv.name)} unavailable (${escapeHtml(err.message)}).<br/>Tap <strong>⚡ Next Server</strong> or select <strong>VidLink Pro / Vidnest</strong> above.`;
+    txt.innerHTML = `⚠️ ${escapeHtml(srv.name)} unavailable (${escapeHtml(err.message)}).<br/>Tap <strong>⚡ Next Server</strong> or pick another Direct HLS / Embed source above.`;
   }
 }
 
-function attachHlsStream(video, streamUrl) {
+function attachHlsStream(video, streamUrl, fallbackStreams = [], topSubtitles = []) {
   activeStreamUrl = streamUrl;
   const saved = watchHistory.find((h) => h?.id === currentAnime.id && h.ep === currentEpisode);
   const resumeAt = saved?.timestamp > 5 ? saved.timestamp : 0;
@@ -1642,6 +1717,30 @@ function attachHlsStream(video, streamUrl) {
     video.playbackRate = playbackSpeed;
     if (resumeAt > 0 && video.duration && resumeAt < video.duration - 15) video.currentTime = resumeAt;
     video.play().catch(() => {});
+  };
+
+  const tryNextCandidate = () => {
+    if (fallbackStreams.length) {
+      const next = fallbackStreams[0];
+      logDebug(`Switching to alternate stream candidate (${next.server || next.type}): ${next.url}`);
+      if ((next.type || "").toLowerCase() === "embed") {
+        destroyHls();
+        video.style.display = "none";
+        $("hls-hotkey-bar").style.display = "none";
+        mountEmbedIframe(next.url, true, next.server || "Embed");
+        return;
+      }
+      if (hlsInstance) {
+        hlsInstance.destroy();
+        hlsInstance = null;
+      }
+      attachSubtitleTracks(video, next.subtitles || topSubtitles);
+      attachHlsStream(video, next.url, fallbackStreams.slice(1), topSubtitles);
+      return;
+    }
+    destroyHls();
+    $("hls-status").style.display = "flex";
+    $("hls-status-text").innerHTML = "⚠️ Stream blocked or offline. Tap <strong>⚡ Next Server</strong> to switch providers.";
   };
 
   if (window.Hls && Hls.isSupported() && streamUrl.includes(".m3u8")) {
@@ -1660,13 +1759,13 @@ function attachHlsStream(video, streamUrl) {
       maxBufferLength: low ? 12 : (bal ? 20 : 28),
       maxMaxBufferLength: low ? 24 : (bal ? 40 : 60),
       maxBufferHole: 0.5,
-      nudgeMaxRetry: 6,
-      fragLoadingMaxRetry: 6,
-      manifestLoadingMaxRetry: 4,
-      levelLoadingMaxRetry: 4,
-      fragLoadingTimeOut: 14000,
-      manifestLoadingTimeOut: 12000,
-      levelLoadingTimeOut: 12000
+      nudgeMaxRetry: 4,
+      fragLoadingMaxRetry: 3,
+      manifestLoadingMaxRetry: 2,
+      levelLoadingMaxRetry: 2,
+      fragLoadingTimeOut: 12000,
+      manifestLoadingTimeOut: 10000,
+      levelLoadingTimeOut: 10000
     });
     hlsInstance.loadSource(streamUrl);
     hlsInstance.attachMedia(video);
@@ -1677,18 +1776,21 @@ function attachHlsStream(video, streamUrl) {
       onReady();
     });
     hlsInstance.on(Hls.Events.LEVEL_SWITCHED, updateStreamTechBadge);
+    let netRetries = 0;
     hlsInstance.on(Hls.Events.ERROR, (_e, d) => {
       if (!d?.fatal) return;
-      if (d.type === Hls.ErrorTypes.NETWORK_ERROR) hlsInstance.startLoad();
-      else if (d.type === Hls.ErrorTypes.MEDIA_ERROR) hlsInstance.recoverMediaError();
-      else {
-        destroyHls();
-        $("hls-status").style.display = "flex";
-        $("hls-status-text").textContent = "⚠️ Stream interrupted. Tap ⚡ Next Server to continue.";
+      if (d.type === Hls.ErrorTypes.NETWORK_ERROR && netRetries < 1) {
+        netRetries++;
+        hlsInstance.startLoad();
+      } else if (d.type === Hls.ErrorTypes.MEDIA_ERROR) {
+        hlsInstance.recoverMediaError();
+      } else {
+        tryNextCandidate();
       }
     });
   } else {
     video.src = streamUrl;
+    video.onerror = () => tryNextCandidate();
     video.onloadedmetadata = () => {
       updateStreamTechBadge();
       onReady();
@@ -1755,7 +1857,7 @@ function destroyHls() {
   }
   activeStreamUrl = "";
   const v = $("hls-video");
-  v.ontimeupdate = v.onended = null;
+  v.ontimeupdate = v.onended = v.onerror = null;
   v.pause();
   v.removeAttribute("src");
   v.load();

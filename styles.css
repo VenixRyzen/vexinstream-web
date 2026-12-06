@@ -261,7 +261,7 @@ footer{border-top:1px solid var(--border);padding:1.5rem 1.25rem;text-align:cent
 .profile-modal-head h3{margin:0;font-size:1.05rem}
 .profile-modal-head .icon-btn{width:34px;height:34px;padding:0;border-radius:9px}
 .profile-modal-body{padding:1.25rem 1.35rem 1.5rem;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:1.15rem}
-.profile-card-preview{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--border);background:var(--surface-2)}
+.profile-card-preview{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--border);background:var(--surface-2);flex-shrink:0}
 .profile-banner-bg{height:112px;width:100%;position:relative;overflow:hidden;background:var(--surface-3)}
 .profile-banner-bg img,.profile-banner-bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 .profile-card-main{padding:0 1.15rem 1.05rem;margin-top:-32px;position:relative;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:.8rem}
@@ -397,16 +397,16 @@ footer{border-top:1px solid var(--border);padding:1.5rem 1.25rem;text-align:cent
 }
 
 /* Custom & Animated Profile Banner Studio (Lv. 30+) */
-.custom-banner-box{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:.85rem;display:flex;flex-direction:column;gap:.65rem;margin-top:.25rem}
+.custom-banner-box{width:100%;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:.85rem;display:flex;flex-direction:column;gap:.65rem;margin-top:.25rem;overflow:hidden}
 .custom-banner-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap}
 .custom-banner-title{font-size:.84rem;font-weight:800;display:flex;align-items:center;gap:.4rem}
 .custom-banner-sub{font-size:.73rem;color:var(--muted)}
 .custom-banner-file-label{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;background:var(--surface);color:var(--text);border:1px dashed var(--accent);border-radius:9px;padding:.55rem .85rem;font-size:.78rem;font-weight:700;cursor:pointer;transition:.16s;text-align:center}
 .custom-banner-file-label:hover{background:var(--accent-soft);color:var(--accent)}
-.banner-crop-stage{position:relative;width:100%;height:112px;border-radius:10px;overflow:hidden;background:#06070b;border:1px solid var(--accent);touch-action:none;user-select:none}
+.banner-crop-stage{position:relative;width:100%;height:112px;min-height:112px;max-height:112px;flex-shrink:0;border-radius:10px;overflow:hidden;background:#06070b;border:1px solid var(--accent);touch-action:none;user-select:none}
 .banner-crop-stage.draggable{cursor:grab}
 .banner-crop-stage.draggable:active{cursor:grabbing}
-.banner-crop-stage img.crop-target{position:absolute;left:50%;top:50%;max-width:none;pointer-events:none;will-change:transform}
+.banner-crop-stage img.crop-target{position:absolute;left:50%;top:50%;max-width:none;max-height:none;display:block;pointer-events:none;will-change:transform}
 .banner-crop-stage img.anim-preview,.banner-crop-stage video.anim-preview{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .banner-crop-hint{font-size:.71rem;color:var(--muted);text-align:center}
 .banner-crop-controls{display:flex;align-items:center;gap:.65rem}
