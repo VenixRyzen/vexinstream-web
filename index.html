@@ -527,56 +527,5 @@
   <div id="toast-stack" aria-live="polite"></div>
   <script src="./app.js"></script>
 
-<div id="profileBannerPreview" class="profile-banner-box">
-  <img id="profileBannerImg" class="profile-banner-media hidden" alt="Custom Banner" />
-  <video id="profileBannerVideo" class="profile-banner-media hidden" autoplay loop muted playsinline></video>
-</div>
-
-<div id="customBannerSection" class="custom-banner-card">
-  <div class="custom-banner-header">
-    <div>
-      <strong>Custom & Animated Banner</strong>
-      <p class="muted-text">Upload PNG, JPG, WebP (with crop) or animated GIF / MP4 / WebM.</p>
-    </div>
-    <span id="customBannerLockBadge" class="badge-locked">🔒 Unlocks at Lv. 30</span>
-  </div>
-
-  <div id="customBannerControls" class="hidden">
-    <label class="btn-secondary file-upload-btn">
-      Choose Photo, GIF, or Video
-      <input
-        type="file"
-        id="customBannerInput"
-        accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm"
-        hidden
-      />
-    </label>
-
-    <!-- Interactive Crop & Adjust Area (Shown for PNG/JPG/WebP) -->
-    <div id="bannerCropContainer" class="hidden">
-      <p class="crop-hint">Drag image to reposition • Use slider to zoom</p>
-      <div id="bannerCropViewport" class="banner-crop-viewport">
-        <img id="bannerCropImage" alt="Crop preview" draggable="false" />
-      </div>
-      <div class="crop-controls-row">
-        <label for="bannerZoomSlider">Zoom</label>
-        <input type="range" id="bannerZoomSlider" min="1" max="3" step="0.05" value="1" />
-      </div>
-    </div>
-
-    <!-- Animated Preview Area (Shown for GIF/MP4/WebM) -->
-    <div id="bannerAnimatedPreviewBox" class="banner-crop-viewport hidden">
-      <img id="bannerGifPreview" class="profile-banner-media hidden" alt="GIF preview" />
-      <video id="bannerVideoPreview" class="profile-banner-media hidden" autoplay loop muted playsinline></video>
-    </div>
-
-    <p id="customBannerError" class="error-text hidden"></p>
-
-    <button id="saveCustomBannerBtn" class="btn-primary hidden" type="button">
-      Save Custom Banner
-    </button>
-  </div>
-</div>
-
 </body>
 </html>
