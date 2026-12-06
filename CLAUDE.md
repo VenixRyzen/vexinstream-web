@@ -21,6 +21,7 @@
   - Static images (PNG/JPG/WebP) cropped/zoomed client-side on an HTML5 `<canvas>` before upload.
   - Animated banners (GIF, MP4, WebM) uploaded directly and rendered via `<img>` or `<video autoplay loop muted playsinline>`.
   - Automatic Storage cleanup: whenever a user uploads a new banner, the old file in Supabase Storage (`custom_banner_path`) is deleted immediately after saving the new URL.
+-Anivexa API is "https://anivexa-api-55v6.onrender.com"
 
 ## Hard Constraints
 1. **Zero-Build Static Setup (Render):** Do NOT introduce bundlers (Webpack, Vite, Parcel), React/Vue/Next.js, Node build steps, or TypeScript compilation. Everything must run directly in the browser from `index.html` with linked `styles.css`, `app.js`, and `catalog.json`.
@@ -29,7 +30,7 @@
 4. **Database Security:** `authenticated` users do NOT have direct `UPDATE` rights on cosmetic/level columns in `public.profiles`—all cosmetic equips, XP awards, dev edits, and custom banner saves must go through `SECURITY DEFINER` RPC functions.
 5. **Compact Patch-Only Replies:** When editing existing code files, output targeted `FIND -> REPLACE` blocks unless full step-by-step explanations are requested.
 // FIND:
-- `sw.js` — Service worker (`vexinstream-shell-v8.1`) caching app-shell assets while bypassing cross-origin APIs (AniList, Anivexa, Supabase) and video streams.
+- `sw.js` — Service worker (`vexinstream-shell-v9.0`) caching app-shell assets while bypassing cross-origin APIs (AniList, Anivexa, Supabase) and video streams.
 
 // REPLACE WITH:
 - `sw.js` — Service worker (`vexin-v6`) caching app-shell assets while bypassing cross-origin APIs (AniList, Anivexa, Supabase) and video streams.

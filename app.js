@@ -1,6 +1,6 @@
 const ANILIST_API = "https://graphql.anilist.co";
 const JIKAN_API = "https://api.jikan.moe/v4";
-const ANIVEXA_API_URL = "https://anivexa-api.onrender.com";
+const ANIVEXA_API_URL = "https://anivexa-api-55v6.onrender.com";
 const ANILIST_CLIENT_ID = localStorage.getItem("vexin_anilist_client_id") || "";
 const SUPABASE_URL = "https://vcluslrajxsgwkporcqq.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_rw52jeNwyNvzLkb-zVXBLQ_NYENSgWS";
@@ -355,6 +355,274 @@ const levelFromXp = (xp) => Math.floor(Math.sqrt(Math.max(0, Math.floor(Number(x
 const xpForLevel = (lvl) => Math.pow(Math.max(1, Math.floor(Number(lvl) || 1)) - 1, 2) * 100;
 const cosmeticCss = (cat, id) => ((COSMETICS_CATALOG[cat] || []).find((x) => x.id === id) || (COSMETICS_CATALOG[cat] || [])[0])?.css || "";
 const cosmeticLabel = (cat, id) => (COSMETICS_CATALOG[cat] || []).find((x) => x.id === id) || (COSMETICS_CATALOG[cat] || [])[0] || null;
+
+const getCustomBannerUrl = (p) => (p?.custom_banner_url || p?.custom_banner || "").trim();
+const isVideoBannerUrl = (url) => /\.(mp4|webm|mov)(\?|$)/i.test(url || "");
+
+function renderProfileBannerBg(p) {
+  const customUrl = getCustomBannerUrl(p);
+  if (p?.equipped_banner === "custom" && customUrl) {
+    return isVideoBannerUrl(customUrl)
+      ? `<div class="profile-banner-bg"><video src="${escapeHtml(customUrl)}" autoplay loop muted playsinline></video></div>`
+      : `<div class="profile-banner-bg"><img src="${escapeHtml(customUrl)}" alt="Profile Banner" loading="lazy"/></div>`;
+  }
+  return `<div class="profile-banner-bg ${cosmeticCss("banners", p?.equipped_banner)}"></div>`;
+}
+
+let bannerCropState = {
+  file: null,
+  objectUrl: "",
+  isAnimated: false,
+  isVideo: false,
+  zoom: 1,
+  x: 0,
+  y: 0,
+  imgW: 0,
+  imgH: 0
+};
+
+function resetBannerCropState() {
+  if (bannerCropState.objectUrl) {
+    try { URL.revokeObjectURL(bannerCropState.objectUrl); } catch {}
+  }
+  bannerCropState = { file: null, objectUrl: "", isAnimated: false, isVideo: false, zoom: 1, x: 0, y: 0, imgW: 0, imgH: 0 };
+}
+
+function handleCustomBannerFile(input) {
+  const file = input?.files?.[0];
+  if (!file) return;
+  const allowed = ["image/png", "image/jpeg", "image/webp", "image/gif", "video/mp4", "video/webm"];
+  if (!allowed.includes(file.type)) {
+    input.value = "";
+    return pushToast("⚠️ Supported formats: PNG, JPG, WebP, GIF, MP4, or WebM.");
+  }
+  if (file.size > 15 * 1024 * 1024) {
+    input.value = "";
+    return pushToast("⚠️ File too large (max 15 MB).");
+  }
+  resetBannerCropState();
+  const isVideo = file.type.startsWith("video/");
+  const isAnimated = isVideo || file.type === "image/gif";
+  bannerCropState = {
+    file,
+    objectUrl: URL.createObjectURL(file),
+    isAnimated,
+    isVideo,
+    zoom: 1,
+    x: 0,
+    y: 0,
+    imgW: 0,
+    imgH: 0
+  };
+  renderProfileModal();
+}
+
+function onBannerCropImgLoad(img) {
+  bannerCropState.imgW = img.naturalWidth || 1200;
+  bannerCropState.imgH = img.naturalHeight || 320;
+  updateBannerCropTransform();
+  const stage = $("banner-crop-stage");
+  if (!stage || stage.dataset.dragBound) return;
+  stage.dataset.dragBound = "1";
+  let dragging = false;
+  let startX = 0;
+  let startY = 0;
+  stage.addEventListener("pointerdown", (e) => {
+    dragging = true;
+    startX = e.clientX - bannerCropState.x;
+    startY = e.clientY - bannerCropState.y;
+    stage.setPointerCapture?.(e.pointerId);
+  });
+  stage.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    bannerCropState.x = e.clientX - startX;
+    bannerCropState.y = e.clientY - startY;
+    updateBannerCropTransform();
+  });
+  const stopDrag = () => { dragging = false; };
+  stage.addEventListener("pointerup", stopDrag);
+  stage.addEventListener("pointercancel", stopDrag);
+}
+
+function setBannerCropZoom(val) {
+  bannerCropState.zoom = Math.min(3, Math.max(1, parseFloat(val) || 1));
+  updateBannerCropTransform();
+}
+
+function updateBannerCropTransform() {
+  const stage = $("banner-crop-stage");
+  const img = $("banner-crop-img");
+  if (!stage || !img || !bannerCropState.imgW) return;
+  const stageW = stage.clientWidth || 520;
+  const stageH = stage.clientHeight || 112;
+  const baseScale = Math.max(stageW / bannerCropState.imgW, stageH / bannerCropState.imgH);
+  const scale = baseScale * bannerCropState.zoom;
+  const dispW = bannerCropState.imgW * scale;
+  const dispH = bannerCropState.imgH * scale;
+  const maxX = Math.max(0, (dispW - stageW) / 2);
+  const maxY = Math.max(0, (dispH - stageH) / 2);
+  bannerCropState.x = Math.min(maxX, Math.max(-maxX, bannerCropState.x));
+  bannerCropState.y = Math.min(maxY, Math.max(-maxY, bannerCropState.y));
+  img.style.width = `${dispW}px`;
+  img.style.height = `${dispH}px`;
+  img.style.transform = `translate(calc(-50% + ${bannerCropState.x}px), calc(-50% + ${bannerCropState.y}px))`;
+}
+
+function renderCroppedBannerBlob() {
+  return new Promise((resolve, reject) => {
+    const stage = $("banner-crop-stage");
+    const img = $("banner-crop-img");
+    if (!stage || !img || !bannerCropState.imgW) return reject(new Error("Crop preview not ready."));
+    const stageW = stage.clientWidth || 520;
+    const stageH = stage.clientHeight || 112;
+    const baseScale = Math.max(stageW / bannerCropState.imgW, stageH / bannerCropState.imgH);
+    const scale = baseScale * bannerCropState.zoom;
+    const dispW = bannerCropState.imgW * scale;
+    const dispH = bannerCropState.imgH * scale;
+    const srcX = ((dispW / 2) - (stageW / 2) - bannerCropState.x) / scale;
+    const srcY = ((dispH / 2) - (stageH / 2) - bannerCropState.y) / scale;
+    const srcW = stageW / scale;
+    const srcH = stageH / scale;
+    const canvas = document.createElement("canvas");
+    canvas.width = 1200;
+    canvas.height = Math.max(240, Math.round(1200 * (stageH / stageW)));
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(img, srcX, srcY, srcW, srcH, 0, 0, canvas.width, canvas.height);
+    canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("Failed to encode banner image.")), "image/webp", 0.9);
+  });
+}
+
+async function saveCustomBanner() {
+  if (!supabaseClient || !supabaseUser || !bannerCropState.file) return;
+  const btn = $("save-custom-banner-btn");
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "Uploading...";
+  }
+  try {
+    let uploadBlob = bannerCropState.file;
+    let ext = (bannerCropState.file.name.split(".").pop() || "png").toLowerCase().replace(/[^a-z0-9]/g, "");
+    let contentType = bannerCropState.file.type;
+    if (!bannerCropState.isAnimated) {
+      uploadBlob = await renderCroppedBannerBlob();
+      ext = "webp";
+      contentType = "image/webp";
+    }
+    const path = `${supabaseUser.id}/banner_${Date.now()}.${ext}`;
+    let bucketUsed = "banners";
+    let up = await supabaseClient.storage.from("banners").upload(path, uploadBlob, { upsert: true, contentType });
+    if (up.error) {
+      bucketUsed = "avatars";
+      up = await supabaseClient.storage.from("avatars").upload(`banners/${path}`, uploadBlob, { upsert: true, contentType });
+      if (up.error) throw up.error;
+    }
+    const finalPath = bucketUsed === "banners" ? path : `banners/${path}`;
+    const { data: pub } = supabaseClient.storage.from(bucketUsed).getPublicUrl(finalPath);
+    const publicUrl = pub?.publicUrl;
+    if (!publicUrl) throw new Error("Could not resolve public banner URL.");
+
+    let { data, error } = await supabaseClient
+      .from("profiles")
+      .update({ custom_banner_url: publicUrl, equipped_banner: "custom" })
+      .eq("id", supabaseUser.id)
+      .select("*")
+      .single();
+    if (error && /custom_banner_url/i.test(error.message)) {
+      ({ data, error } = await supabaseClient
+        .from("profiles")
+        .update({ custom_banner: publicUrl, equipped_banner: "custom" })
+        .eq("id", supabaseUser.id)
+        .select("*")
+        .single());
+    }
+    if (error) throw error;
+    supabaseProfile = data;
+    resetBannerCropState();
+    renderProfileModal();
+    if (currentTab === "LEADERBOARD") loadLeaderboard();
+    pushToast("🌌 <strong>Custom Banner saved &amp; equipped!</strong>");
+  } catch (err) {
+    pushToast(`⚠️ Banner upload failed: ${escapeHtml(err.message)}`);
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = "💾 Save Custom Banner";
+    }
+  }
+}
+
+async function equipCustomBanner() {
+  if (!supabaseClient || !supabaseUser || !getCustomBannerUrl(supabaseProfile)) return;
+  const { data, error } = await supabaseClient
+    .from("profiles")
+    .update({ equipped_banner: "custom" })
+    .eq("id", supabaseUser.id)
+    .select("*")
+    .single();
+  if (error) return pushToast("⚠️ " + escapeHtml(error.message));
+  supabaseProfile = data;
+  renderProfileModal();
+  if (currentTab === "LEADERBOARD") loadLeaderboard();
+}
+
+function renderCustomBannerStudio(lvl, p) {
+  const unlocked = lvl >= 30 || Boolean(p?.is_dev);
+  if (!unlocked) {
+    return [
+      `<div class="custom-banner-box" style="opacity:.72;">`,
+      `<div class="custom-banner-head">`,
+      `<span class="custom-banner-title">🌌 Custom &amp; Animated Banner</span>`,
+      `<span class="cos-item-tag">🔒 Unlocks at Lv. 30</span></div>`,
+      `<div class="custom-banner-sub">Reach Level 30 to upload PNG, JPG, WebP (with crop) or animated GIF / MP4 / WebM banners.</div>`,
+      `</div>`
+    ].join("");
+  }
+
+  let editorHtml = "";
+  if (bannerCropState.objectUrl) {
+    if (bannerCropState.isAnimated) {
+      const mediaTag = bannerCropState.isVideo
+        ? `<video class="anim-preview" src="${escapeHtml(bannerCropState.objectUrl)}" autoplay loop muted playsinline></video>`
+        : `<img class="anim-preview" src="${escapeHtml(bannerCropState.objectUrl)}" alt="Animated Banner Preview"/>`;
+      editorHtml = [
+        `<div class="banner-crop-stage" id="banner-crop-stage">${mediaTag}</div>`,
+        `<div class="banner-crop-hint">✨ Animated ${bannerCropState.isVideo ? "video" : "GIF"} ready — loops automatically on your profile</div>`,
+        `<div class="custom-banner-actions">`,
+        `<button type="button" id="save-custom-banner-btn" onclick="saveCustomBanner()" style="flex:1;">💾 Save Custom Banner</button>`,
+        `<button type="button" class="secondary" onclick="resetBannerCropState();renderProfileModal();">Cancel</button>`,
+        `</div>`
+      ].join("");
+    } else {
+      editorHtml = [
+        `<div class="banner-crop-stage draggable" id="banner-crop-stage">`,
+        `<img class="crop-target" id="banner-crop-img" src="${escapeHtml(bannerCropState.objectUrl)}" onload="onBannerCropImgLoad(this)" alt="Crop Preview"/>`,
+        `</div>`,
+        `<div class="banner-crop-hint">Drag image to reposition • Use slider to zoom</div>`,
+        `<div class="banner-crop-controls">`,
+        `<label for="banner-zoom-range">Zoom</label>`,
+        `<input type="range" id="banner-zoom-range" min="1" max="3" step="0.02" value="${bannerCropState.zoom}" oninput="setBannerCropZoom(this.value)"/>`,
+        `</div>`,
+        `<div class="custom-banner-actions">`,
+        `<button type="button" id="save-custom-banner-btn" onclick="saveCustomBanner()" style="flex:1;">💾 Save Custom Banner</button>`,
+        `<button type="button" class="secondary" onclick="resetBannerCropState();renderProfileModal();">Cancel</button>`,
+        `</div>`
+      ].join("");
+    }
+  }
+
+  return [
+    `<div class="custom-banner-box">`,
+    `<div class="custom-banner-head">`,
+    `<span class="custom-banner-title">🌌 Custom &amp; Animated Banner</span>`,
+    `<span class="cos-item-tag" style="color:#34d399;border-color:rgba(52,211,153,.35);">✓ Lv. 30 Unlocked</span></div>`,
+    `<div class="custom-banner-sub">Upload PNG, JPG, WebP (with crop) or animated GIF / MP4 / WebM (max 15 MB).</div>`,
+    `<label class="custom-banner-file-label">📁 Choose Photo, GIF, or Video`,
+    `<input type="file" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm" style="display:none;" onchange="handleCustomBannerFile(this)"/>`,
+    `</label>`,
+    editorHtml,
+    `</div>`
+  ].join("");
+}
 
 function renderTitleBadge(p, cls) {
   if (p?.custom_title?.trim()) return `<span class="${cls}">${escapeHtml(p.custom_title.trim())}</span>`;
@@ -1814,7 +2082,10 @@ async function openProfileModal() {
   renderProfileModal();
   $("profile-modal").style.display = "flex";
 }
-const closeProfileModal = () => { $("profile-modal").style.display = "none"; };
+const closeProfileModal = () => {
+  resetBannerCropState();
+  $("profile-modal").style.display = "none";
+};
 const switchProfileCosmeticTab = (c) => {
   profileCosmeticTab = c;
   renderProfileModal();
@@ -1856,7 +2127,16 @@ function renderProfileModal() {
     avatarFrames: p.equipped_avatar_frame,
     banners: p.equipped_banner
   };
-  const itemsHtml = (COSMETICS_CATALOG[profileCosmeticTab] || []).map((it) => {
+
+  const customBannerUrl = getCustomBannerUrl(p);
+  const customBannerCardHtml = (profileCosmeticTab === "banners" && customBannerUrl) ? [
+    `<button type="button" class="cos-item ${p.equipped_banner === "custom" ? "equipped" : ""}" onclick="equipCustomBanner()">`,
+    `<div class="cos-item-top"><span class="cos-item-label">✨ Custom Upload</span>`,
+    `<span class="cos-item-tag">${p.equipped_banner === "custom" ? "Equipped" : "Equip"}</span></div>`,
+    `<div class="cos-banner-swatch" style="background:linear-gradient(90deg,var(--accent),#ec4899);"></div></button>`
+  ].join("") : "";
+
+  const itemsHtml = customBannerCardHtml + (COSMETICS_CATALOG[profileCosmeticTab] || []).map((it) => {
     const unl = lvl >= it.requiredLevel;
     const eq = it.id === eqMap[profileCosmeticTab];
     const pCls = (profileCosmeticTab === "nameColors" || profileCosmeticTab === "nameEffects") ? it.css : "";
@@ -1870,6 +2150,8 @@ function renderProfileModal() {
     ].join("");
   }).join("");
 
+  const customBannerStudioHtml = profileCosmeticTab === "banners" ? renderCustomBannerStudio(lvl, p) : "";
+
   const avatarHtml = p.avatar_url ? `<img src="${escapeHtml(p.avatar_url)}" alt=""/>` : escapeHtml(name[0].toUpperCase());
   const anilistRowHtml = !anilistUser
     ? `<div class="profile-inline-row"><input type="text" id="anilist-client-id-input" placeholder="AniList OAuth Client ID" value="${escapeHtml(ANILIST_CLIENT_ID)}"/><button type="button" onclick="startAniListOAuth()">Connect</button></div>`
@@ -1877,7 +2159,7 @@ function renderProfileModal() {
 
   body.innerHTML = [
     `<div class="profile-card-preview">`,
-    `<div class="profile-banner-bg ${cosmeticCss("banners", p.equipped_banner)}"></div>`,
+    renderProfileBannerBg(p),
     `<div class="profile-card-main"><div class="profile-identity">`,
     `<div class="profile-avatar-wrap ${cosmeticCss("avatarFrames", p.equipped_avatar_frame)}">${avatarHtml}</div>`,
     `<div class="profile-name-block"><div class="profile-name-row">`,
@@ -1900,7 +2182,7 @@ function renderProfileModal() {
     `<button type="button" class="secondary" onclick="toggleProfilePublic()">${p.is_public !== false ? "Public: ON" : "Public: OFF"}</button></div>`,
     `<div class="cosmetic-section"><div class="cosmetic-tabs">`,
     tabs.map(([k, l]) => `<button type="button" class="cos-tab ${profileCosmeticTab === k ? "active" : ""}" onclick="switchProfileCosmeticTab('${k}')">${l}</button>`).join(""),
-    `</div><div class="cosmetic-grid">${itemsHtml}</div></div>`,
+    `</div><div class="cosmetic-grid">${itemsHtml}</div>${customBannerStudioHtml}</div>`,
     `<div class="setting-row" style="flex-direction:column;align-items:stretch;">`,
     `<div style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;">`,
     `<div><div class="setting-label">🔗 AniList Auto-Sync (Optional)</div>`,
@@ -1993,9 +2275,10 @@ function renderPublicProfileCard(p, rank) {
   const fObj = cosmeticLabel("avatarFrames", p.equipped_avatar_frame);
   const bObj = cosmeticLabel("banners", p.equipped_banner);
   const avatarHtml = p.avatar_url ? `<img src="${escapeHtml(p.avatar_url)}" alt=""/>` : escapeHtml(name[0].toUpperCase());
+  const hasCustomBanner = p.equipped_banner === "custom" && Boolean(getCustomBannerUrl(p));
 
   $("public-profile-body").innerHTML = [
-    `<div class="profile-card-preview"><div class="profile-banner-bg ${bCss}"></div>`,
+    `<div class="profile-card-preview">${renderProfileBannerBg(p)}`,
     `<div class="profile-card-main"><div class="profile-identity">`,
     `<div class="profile-avatar-wrap ${cosmeticCss("avatarFrames", p.equipped_avatar_frame)}">${avatarHtml}</div>`,
     `<div class="profile-name-block"><div class="profile-name-row">`,
@@ -2015,8 +2298,8 @@ function renderPublicProfileCard(p, rank) {
     `<div class="pub-loadout-card"><span class="pub-loadout-k">Avatar Frame</span><span class="pub-loadout-v">${escapeHtml(fObj?.label || "None")}</span></div>`,
     `<div class="pub-loadout-card" style="grid-column:1/-1;"><span class="pub-loadout-k">Profile Banner</span>`,
     `<div style="display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-top:.2rem;">`,
-    `<span class="pub-loadout-v">${escapeHtml(bObj?.label || "Sunset Drift")}</span>`,
-    `<span class="cos-banner-swatch ${bCss}" style="width:120px;height:18px;margin:0;"></span></div></div>`,
+    `<span class="pub-loadout-v">${escapeHtml(hasCustomBanner ? "✨ Custom Banner" : (bObj?.label || "Sunset Drift"))}</span>`,
+    `<span class="cos-banner-swatch ${hasCustomBanner ? "" : bCss}" style="width:120px;height:18px;margin:0;${hasCustomBanner ? "background:linear-gradient(90deg,var(--accent),#ec4899);" : ""}"></span></div></div>`,
     `</div></div>`
   ].join("");
 }
