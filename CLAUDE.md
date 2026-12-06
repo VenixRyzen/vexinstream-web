@@ -16,3 +16,4 @@
 1. **Zero-Build Setup:** Do NOT introduce bundlers (Webpack, Vite, Parcel), Node dependencies, or TypeScript compilation. Everything must run directly in the browser from `index.html` with linked `styles.css`, `app.js`, and `catalog.json`.
 2. **Per-Server Sandbox Memory:** Never apply a blanket `sandbox` attribute blindly to all embed servers—preserve per-server toggle memory (`localStorage["vexin_sandbox_prefs"]`) so Ad-Shield stays ON for compatible servers and can be toggled OFF individually if a specific embed refuses to play.
 3. **Cache Busting:** Whenever modifying `index.html`, `styles.css`, `app.js`, or `catalog.json`, increment `CACHE_NAME` in `sw.js`.
+4. **Compact Patch-Only Replies:** Never re-output full files when making edits. Output only targeted `FIND -> REPLACE` blocks for modified sections so responses stay fast and lag-free on the client.
