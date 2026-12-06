@@ -23,14 +23,29 @@
     {"key":"zoko-dub","name":"ZokoAnime (Dub)","lang":"dub","defaultSandbox":false,"template":"https://zokoanime.video/stream/ani/{id}/{ep}/dub"}
   ],
   "apiServers": [
-    {"key":"anizone-sub","name":"AniZone (HLS • Low Data)","provider":"anizone","lang":"sub"},
-    {"key":"animepahe-sub","name":"AnimePahe (HLS • Fast)","provider":"animepahe","lang":"sub"},
-    {"key":"anikoto-sub","name":"Anikoto (Sub)","provider":"anikoto","lang":"sub"},
-    {"key":"anikoto-dub","name":"Anikoto (Dub)","provider":"anikoto","lang":"dub"},
-    {"key":"anineko-sub","name":"AniNeko (HLS)","provider":"anineko","lang":"sub"},
-    {"key":"reanime-sub","name":"Re:ANIME (Sub)","provider":"reanime","lang":"sub"},
-    {"key":"allmanga-sub","name":"AllManga (HLS)","provider":"allmanga","lang":"sub"},
-    {"key":"animegg-sub","name":"AnimeGG (Sub)","provider":"animegg","lang":"sub"}
+    { "key": "senshi-sub", "name": "Senshi (HLS • Sub)", "provider": "senshi", "lang": "sub" },
+    { "key": "senshi-dub", "name": "Senshi (HLS • Dub)", "provider": "senshi", "lang": "dub" },
+    { "key": "reanime-sub", "name": "Reanime (HLS • Sub)", "provider": "reanime", "lang": "sub" },
+    { "key": "reanime-dub", "name": "Reanime (HLS • Dub)", "provider": "reanime", "lang": "dub" },
+    { "key": "aniwaves-sub", "name": "AniWaves (HLS • Sub)", "provider": "aniwaves", "lang": "sub" },
+    { "key": "aniwaves-dub", "name": "AniWaves (HLS • Dub)", "provider": "aniwaves", "lang": "dub" },
+    { "key": "kaa-sub", "name": "KickAssAnime (HLS • Sub)", "provider": "kaa", "lang": "sub" },
+    { "key": "kaa-dub", "name": "KickAssAnime (HLS • Dub)", "provider": "kaa", "lang": "dub" },
+    { "key": "mkissa-sub", "name": "MKissa (HLS • Sub)", "provider": "mkissa", "lang": "sub" },
+    { "key": "mkissa-dub", "name": "MKissa (HLS • Dub)", "provider": "mkissa", "lang": "dub" },
+    { "key": "anipm-sub", "name": "Ani.pm (HLS • Sub)", "provider": "anipm", "lang": "sub" },
+    { "key": "anipm-dub", "name": "Ani.pm (HLS • Dub)", "provider": "anipm", "lang": "dub" },
+    { "key": "animedunya-sub", "name": "AnimeDunya (HLS • Sub)", "provider": "animedunya", "lang": "sub" },
+    { "key": "animedunya-dub", "name": "AnimeDunya (HLS • Dub)", "provider": "animedunya", "lang": "dub" },
+    { "key": "anizone-sub", "name": "AniZone (HLS • Sub)", "provider": "anizone", "lang": "sub" },
+    { "key": "anizone-dub", "name": "AniZone (HLS • Dub)", "provider": "anizone", "lang": "dub" },
+    { "key": "anikoto-sub", "name": "Anikoto (HLS • Sub)", "provider": "anikoto", "lang": "sub" },
+    { "key": "anikoto-dub", "name": "Anikoto (HLS • Dub)", "provider": "anikoto", "lang": "dub" },
+    { "key": "animegg-sub", "name": "AnimeGG (HLS • Sub)", "provider": "animegg", "lang": "sub" },
+    { "key": "animegg-dub", "name": "AnimeGG (HLS • Dub)", "provider": "animegg", "lang": "dub" },
+    { "key": "animenosub-sub", "name": "AnimeNoSub (Raw • Sub)", "provider": "animenosub", "lang": "sub" },
+    { "key": "animenosub-dub", "name": "AnimeNoSub (Raw • Dub)", "provider": "animenosub", "lang": "dub" },
+    { "key": "animeonsen-sub", "name": "AnimeOnsen (DASH • Sub)", "provider": "animeonsen", "lang": "sub" }
   ],
   "cosmetics": {
     "titles": [

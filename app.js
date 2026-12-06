@@ -48,22 +48,30 @@ const DEFAULT_CATALOG = {
     { key: "zoko-sub", name: "ZokoAnime (Sub)", lang: "sub", defaultSandbox: false, template: "https://zokoanime.video/stream/ani/{id}/{ep}/sub" },
     { key: "zoko-dub", name: "ZokoAnime (Dub)", lang: "dub", defaultSandbox: false, template: "https://zokoanime.video/stream/ani/{id}/{ep}/dub" }
   ],
-  apiServers: [
+apiServers: [
     { key: "senshi-sub", name: "Senshi (HLS • Sub)", provider: "senshi", lang: "sub" },
     { key: "senshi-dub", name: "Senshi (HLS • Dub)", provider: "senshi", lang: "dub" },
     { key: "reanime-sub", name: "Reanime (HLS • Sub)", provider: "reanime", lang: "sub" },
     { key: "reanime-dub", name: "Reanime (HLS • Dub)", provider: "reanime", lang: "dub" },
     { key: "aniwaves-sub", name: "AniWaves (HLS • Sub)", provider: "aniwaves", lang: "sub" },
     { key: "aniwaves-dub", name: "AniWaves (HLS • Dub)", provider: "aniwaves", lang: "dub" },
-    { key: "animedunya-sub", name: "AnimeDunya (HLS • Sub)", provider: "animedunya", lang: "sub" },
-    { key: "anizone-sub", name: "AniZone (HLS • Sub)", provider: "anizone", lang: "sub" },
-    { key: "anipm-sub", name: "Ani.pm (HLS • Sub)", provider: "anipm", lang: "sub" },
+    { key: "kaa-sub", name: "KickAssAnime (HLS • Sub)", provider: "kaa", lang: "sub" },
+    { key: "kaa-dub", name: "KickAssAnime (HLS • Dub)", provider: "kaa", lang: "dub" },
     { key: "mkissa-sub", name: "MKissa (HLS • Sub)", provider: "mkissa", lang: "sub" },
+    { key: "mkissa-dub", name: "MKissa (HLS • Dub)", provider: "mkissa", lang: "dub" },
+    { key: "anipm-sub", name: "Ani.pm (HLS • Sub)", provider: "anipm", lang: "sub" },
+    { key: "anipm-dub", name: "Ani.pm (HLS • Dub)", provider: "anipm", lang: "dub" },
+    { key: "animedunya-sub", name: "AnimeDunya (HLS • Sub)", provider: "animedunya", lang: "sub" },
+    { key: "animedunya-dub", name: "AnimeDunya (HLS • Dub)", provider: "animedunya", lang: "dub" },
+    { key: "anizone-sub", name: "AniZone (HLS • Sub)", provider: "anizone", lang: "sub" },
+    { key: "anizone-dub", name: "AniZone (HLS • Dub)", provider: "anizone", lang: "dub" },
     { key: "anikoto-sub", name: "Anikoto (HLS • Sub)", provider: "anikoto", lang: "sub" },
-    { key: "anikoto-dub", name: "Anikoto (HLS • Dub)", provider: "anikoto", lang: "dub" },
+    { key: "anikoto-dub", "name": "Anikoto (HLS • Dub)", provider: "anikoto", lang: "dub" },
     { key: "animegg-sub", name: "AnimeGG (HLS • Sub)", provider: "animegg", lang: "sub" },
-    { key: "animenosub-sub", name: "AnimeNoSub (Raw)", provider: "animenosub", lang: "sub" },
-    { key: "kaa-sub", name: "KickAssAnime (HLS)", provider: "kaa", lang: "sub" }
+    { key: "animegg-dub", name: "AnimeGG (HLS • Dub)", provider: "animegg", lang: "dub" },
+    { key: "animenosub-sub", name: "AnimeNoSub (Raw • Sub)", provider: "animenosub", lang: "sub" },
+    { key: "animenosub-dub", name: "AnimeNoSub (Raw • Dub)", provider: "animenosub", lang: "dub" },
+    { key: "animeonsen-sub", name: "AnimeOnsen (DASH • Sub)", provider: "animeonsen", lang: "sub" }
   ],
   cosmetics: {
     titles: [
@@ -131,6 +139,7 @@ let currentEpisode = 1;
 let currentServerType = "embed";
 let currentServerIndex = 0;
 let hlsInstance = null;
+let dashInstance = null;
 let activeStreamUrl = "";
 let anilistSyncedThisEp = false;
 let xpAwardedThisEp = false;
@@ -1603,17 +1612,41 @@ function loadEmbedServer(idx) {
 }
 const switchToPrimaryServer = () => loadEmbedServer(0);
 
+function getStreamType(s) {
+  const raw = (s?.type || "").toLowerCase();
+  if (raw) return raw;
+  const u = (s?.url || "").toLowerCase();
+  if (u.includes(".mpd")) return "dash";
+  if (u.includes(".m3u8")) return "hls";
+  if (u.includes(".mp4")) return "mp4";
+  return "embed";
+}
+
+function getStreamReferer(s) {
+  return s?.referer || s?.headers?.Referer || s?.headers?.referer || "";
+}
+
+function buildProxiedStreamUrl(rawUrl, referer) {
+  const proxy = (localStorage.getItem("vexin_hls_proxy") || "").trim();
+  if (!proxy || !referer) return rawUrl;
+  const sep = proxy.includes("?") ? "&" : "?";
+  return `${proxy}${sep}url=${encodeURIComponent(rawUrl)}&referer=${encodeURIComponent(referer)}`;
+}
+
 function rankAnivexaStreams(streams) {
+  const hasProxy = Boolean((localStorage.getItem("vexin_hls_proxy") || "").trim());
   return [...streams]
     .filter((s) => s && typeof s.url === "string" && s.url.startsWith("http"))
     .sort((a, b) => {
-      const aType = (a.type || (a.url.includes(".m3u8") ? "hls" : (a.url.includes(".mp4") ? "mp4" : "embed"))).toLowerCase();
-      const bType = (b.type || (b.url.includes(".m3u8") ? "hls" : (b.url.includes(".mp4") ? "mp4" : "embed"))).toLowerCase();
-      const typeScore = (t) => t === "hls" ? 30 : (t === "mp4" ? 20 : 10);
-      if (typeScore(bType) !== typeScore(aType)) return typeScore(bType) - typeScore(aType);
-      const aNoRef = !(a.referer || a.headers?.Referer || a.headers?.referer) ? 5 : 0;
-      const bNoRef = !(b.referer || b.headers?.Referer || b.headers?.referer) ? 5 : 0;
-      if (bNoRef !== aNoRef) return bNoRef - aNoRef;
+      const typeScore = (t) => t === "hls" ? 30 : (t === "dash" ? 26 : (t === "mp4" ? 20 : 10));
+      const aT = typeScore(getStreamType(a));
+      const bT = typeScore(getStreamType(b));
+      if (bT !== aT) return bT - aT;
+      if (!hasProxy) {
+        const aNoRef = !getStreamReferer(a) ? 8 : 0;
+        const bNoRef = !getStreamReferer(b) ? 8 : 0;
+        if (bNoRef !== aNoRef) return bNoRef - aNoRef;
+      }
       if (Boolean(b.isActive) !== Boolean(a.isActive)) return b.isActive ? 1 : -1;
       if (a.subtitleType === "softsub" && b.subtitleType !== "softsub") return -1;
       if (b.subtitleType === "softsub" && a.subtitleType !== "softsub") return 1;
@@ -1634,6 +1667,43 @@ function attachSubtitleTracks(video, subtitles) {
     if (sub.default || i === 0) tr.default = true;
     video.appendChild(tr);
   });
+}
+
+async function resolveAnivexaWatchPayload(srv, anilistId, ep) {
+  const watchPath = `/watch/${encodeURIComponent(srv.provider)}/${encodeURIComponent(anilistId)}/${encodeURIComponent(srv.lang)}/${encodeURIComponent(srv.provider)}-${encodeURIComponent(ep)}`;
+  const tryFetchJson = async (path, timeout = 25000) => {
+    const url = path.startsWith("http") ? path : `${ANIVEXA_API_URL}${path.startsWith("/") ? "" : "/"}${path}`;
+    logDebug(`Fetching Anivexa: ${url}`);
+    const r = await fetchWithTimeout(url, { headers: { Accept: "application/json" }, referrerPolicy: "no-referrer" }, timeout);
+    if (!r.ok) {
+      const errBody = await r.json().catch(() => ({}));
+      throw new Error(errBody.error || errBody.message || `HTTP ${r.status}`);
+    }
+    return await r.json();
+  };
+
+  try {
+    const data = await tryFetchJson(watchPath);
+    const list = Array.isArray(data?.streams) ? data.streams : (Array.isArray(data?.sources) ? data.sources : []);
+    if (list.length) return data;
+  } catch (primaryErr) {
+    logDebug(`Primary watch route failed for ${srv.provider}: ${primaryErr.message}`);
+  }
+
+  if (srv.provider === "reanime") {
+    try {
+      const direct = await tryFetchJson(`/stream/reanime/${encodeURIComponent(anilistId)}/${encodeURIComponent(srv.lang)}/${encodeURIComponent(ep)}`, 20000);
+      const list = Array.isArray(direct?.streams) ? direct.streams : (Array.isArray(direct?.sources) ? direct.sources : []);
+      if (list.length) return direct;
+    } catch {}
+  }
+
+  const epData = await tryFetchJson(`/episodes/${encodeURIComponent(srv.provider)}/${encodeURIComponent(anilistId)}?map=false`, 20000);
+  const provBlock = epData?.[srv.provider] || epData;
+  const epList = provBlock?.episodes?.[srv.lang] || [];
+  const match = epList.find((x) => Number(x.number) === Number(ep)) || epList[ep - 1];
+  if (!match?.id) throw new Error(`Episode ${ep} not available on ${srv.name}`);
+  return await tryFetchJson(match.id, 25000);
 }
 
 async function loadApiServer(idx, retry = 0) {
@@ -1662,15 +1732,9 @@ async function loadApiServer(idx, retry = 0) {
     let sd = JSON.parse(sessionStorage.getItem(cacheKey) || "null");
 
     if (!sd) {
-      const watchUrl = `${ANIVEXA_API_URL}/watch/${encodeURIComponent(srv.provider)}/${encodeURIComponent(anilistId)}/${encodeURIComponent(srv.lang)}/${encodeURIComponent(srv.provider)}-${encodeURIComponent(ep)}`;
-      logDebug(`Fetching Anivexa stream: ${watchUrl}`);
-      const r = await fetchWithTimeout(watchUrl, { headers: { Accept: "application/json" } }, 25000);
-      if (!r.ok) {
-        const errBody = await r.json().catch(() => ({}));
-        throw new Error(errBody.error || errBody.message || `Anivexa HTTP ${r.status}`);
-      }
-      sd = await r.json();
-      if (Array.isArray(sd?.streams) && sd.streams.length) {
+      sd = await resolveAnivexaWatchPayload(srv, anilistId, ep);
+      const list = Array.isArray(sd?.streams) ? sd.streams : (Array.isArray(sd?.sources) ? sd.sources : []);
+      if (list.length) {
         try { sessionStorage.setItem(cacheKey, JSON.stringify(sd)); } catch {}
       }
     }
@@ -1679,7 +1743,7 @@ async function loadApiServer(idx, retry = 0) {
     const ranked = rankAnivexaStreams(rawStreams);
     if (!ranked.length) throw new Error("No streams returned for this episode");
 
-    const playableDirect = ranked.filter((s) => (s.type || "").toLowerCase() !== "embed");
+    const playableDirect = ranked.filter((s) => getStreamType(s) !== "embed");
     if (!playableDirect.length) {
       const emb = ranked[0];
       box.style.display = "none";
@@ -1695,21 +1759,27 @@ async function loadApiServer(idx, retry = 0) {
     video.style.display = "block";
     $("hls-hotkey-bar").style.display = "block";
     attachSubtitleTracks(video, playableDirect[0].subtitles || sd.subtitles);
-    attachHlsStream(video, playableDirect[0].url, playableDirect.slice(1), sd.subtitles);
+    attachHlsStream(video, playableDirect[0], playableDirect.slice(1), sd.subtitles);
     saveWatchHistory(currentAnime, currentEpisode);
-    logDebug(`Anivexa HLS ready [${srv.name} / ${playableDirect[0].server || "Direct"}]: ${playableDirect[0].url}`);
+    logDebug(`Anivexa stream ready [${srv.name} / ${playableDirect[0].server || "Direct"}]: ${playableDirect[0].url}`);
   } catch (err) {
     logDebug(`Anivexa Error (${srv.name}): ${err.message}`);
-    if (retry < 3 && idx + 1 < API_SERVERS.length) {
+    if (retry < 4 && idx + 1 < API_SERVERS.length) {
       txt.textContent = `⚠️ ${srv.name} unavailable (${err.message}) — switching to ${API_SERVERS[idx + 1].name}...`;
-      return setTimeout(() => loadApiServer(idx + 1, retry + 1), 450);
+      return setTimeout(() => loadApiServer(idx + 1, retry + 1), 400);
     }
     txt.innerHTML = `⚠️ ${escapeHtml(srv.name)} unavailable (${escapeHtml(err.message)}).<br/>Tap <strong>⚡ Next Server</strong> or pick another Direct HLS / Embed source above.`;
   }
 }
 
-function attachHlsStream(video, streamUrl, fallbackStreams = [], topSubtitles = []) {
+function attachHlsStream(video, streamObj, fallbackStreams = [], topSubtitles = []) {
+  const sObj = typeof streamObj === "string" ? { url: streamObj } : streamObj;
+  const referer = getStreamReferer(sObj);
+  const streamUrl = buildProxiedStreamUrl(sObj.url, referer);
+  const streamType = getStreamType(sObj);
+  const extraHeaders = sObj.headers && typeof sObj.headers === "object" ? sObj.headers : {};
   activeStreamUrl = streamUrl;
+
   const saved = watchHistory.find((h) => h?.id === currentAnime.id && h.ep === currentEpisode);
   const resumeAt = saved?.timestamp > 5 ? saved.timestamp : 0;
   video.playbackRate = playbackSpeed;
@@ -1719,31 +1789,54 @@ function attachHlsStream(video, streamUrl, fallbackStreams = [], topSubtitles = 
     video.play().catch(() => {});
   };
 
-  const tryNextCandidate = () => {
+  const tryNextCandidate = (reason = "") => {
     if (fallbackStreams.length) {
       const next = fallbackStreams[0];
-      logDebug(`Switching to alternate stream candidate (${next.server || next.type}): ${next.url}`);
-      if ((next.type || "").toLowerCase() === "embed") {
+      logDebug(`Switching to alternate stream (${next.server || getStreamType(next)}) ${reason ? `[${reason}]` : ""}: ${next.url}`);
+      if (getStreamType(next) === "embed") {
         destroyHls();
         video.style.display = "none";
         $("hls-hotkey-bar").style.display = "none";
         mountEmbedIframe(next.url, true, next.server || "Embed");
         return;
       }
-      if (hlsInstance) {
-        hlsInstance.destroy();
-        hlsInstance = null;
-      }
+      if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
+      if (dashInstance) { try { dashInstance.reset(); } catch {} dashInstance = null; }
       attachSubtitleTracks(video, next.subtitles || topSubtitles);
-      attachHlsStream(video, next.url, fallbackStreams.slice(1), topSubtitles);
+      attachHlsStream(video, next, fallbackStreams.slice(1), topSubtitles);
       return;
     }
     destroyHls();
+    if (currentServerIndex + 1 < API_SERVERS.length) {
+      loadApiServer(currentServerIndex + 1, 1);
+      return;
+    }
     $("hls-status").style.display = "flex";
-    $("hls-status-text").innerHTML = "⚠️ Stream blocked or offline. Tap <strong>⚡ Next Server</strong> to switch providers.";
+    $("hls-status-text").innerHTML = "⚠️ Stream returned 403 or is offline. Tap <strong>⚡ Next Server</strong> to switch providers.";
   };
 
-  if (window.Hls && Hls.isSupported() && streamUrl.includes(".m3u8")) {
+  const applyCustomXhrHeaders = (xhr) => {
+    Object.entries(extraHeaders).forEach(([k, v]) => {
+      if (!v || /^(referer|origin|host|user-agent|cookie)$/i.test(k)) return;
+      try { xhr.setRequestHeader(k, String(v)); } catch {}
+    });
+  };
+
+  if (streamType === "dash" && window.dashjs) {
+    dashInstance = window.dashjs.MediaPlayer().create();
+    dashInstance.extend("RequestModifier", () => ({
+      modifyRequestHeader: (xhr) => {
+        applyCustomXhrHeaders(xhr);
+        return xhr;
+      }
+    }), true);
+    dashInstance.initialize(video, streamUrl, true);
+    dashInstance.on(window.dashjs.MediaPlayer.events.ERROR, () => tryNextCandidate("DASH error"));
+    video.onloadedmetadata = () => {
+      updateStreamTechBadge();
+      onReady();
+    };
+  } else if (window.Hls && Hls.isSupported() && (streamType === "hls" || streamUrl.includes(".m3u8"))) {
     const low = networkMode === "ultralow" || preferredQuality === "144" || preferredQuality === "240";
     const bal = networkMode === "balanced" || preferredQuality === "360" || preferredQuality === "480";
     hlsInstance = new Hls({
@@ -1760,12 +1853,16 @@ function attachHlsStream(video, streamUrl, fallbackStreams = [], topSubtitles = 
       maxMaxBufferLength: low ? 24 : (bal ? 40 : 60),
       maxBufferHole: 0.5,
       nudgeMaxRetry: 4,
-      fragLoadingMaxRetry: 3,
-      manifestLoadingMaxRetry: 2,
-      levelLoadingMaxRetry: 2,
+      fragLoadingMaxRetry: 2,
+      manifestLoadingMaxRetry: 1,
+      levelLoadingMaxRetry: 1,
       fragLoadingTimeOut: 12000,
       manifestLoadingTimeOut: 10000,
-      levelLoadingTimeOut: 10000
+      levelLoadingTimeOut: 10000,
+      xhrSetup: (xhr) => {
+        xhr.withCredentials = false;
+        applyCustomXhrHeaders(xhr);
+      }
     });
     hlsInstance.loadSource(streamUrl);
     hlsInstance.attachMedia(video);
@@ -1779,18 +1876,22 @@ function attachHlsStream(video, streamUrl, fallbackStreams = [], topSubtitles = 
     let netRetries = 0;
     hlsInstance.on(Hls.Events.ERROR, (_e, d) => {
       if (!d?.fatal) return;
+      const code = d.response?.code || 0;
+      if (code === 401 || code === 403 || code === 404 || code === 410) {
+        return tryNextCandidate(`HTTP ${code}`);
+      }
       if (d.type === Hls.ErrorTypes.NETWORK_ERROR && netRetries < 1) {
         netRetries++;
         hlsInstance.startLoad();
       } else if (d.type === Hls.ErrorTypes.MEDIA_ERROR) {
         hlsInstance.recoverMediaError();
       } else {
-        tryNextCandidate();
+        tryNextCandidate(d.details || "HLS fatal");
       }
     });
   } else {
     video.src = streamUrl;
-    video.onerror = () => tryNextCandidate();
+    video.onerror = () => tryNextCandidate("Native video error");
     video.onloadedmetadata = () => {
       updateStreamTechBadge();
       onReady();
@@ -1854,6 +1955,10 @@ function destroyHls() {
   if (hlsInstance) {
     hlsInstance.destroy();
     hlsInstance = null;
+  }
+  if (dashInstance) {
+    try { dashInstance.reset(); } catch {}
+    dashInstance = null;
   }
   activeStreamUrl = "";
   const v = $("hls-video");
