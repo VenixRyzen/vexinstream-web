@@ -1,4 +1,4 @@
-const CACHE_NAME = "vexin-v7.1";
+const CACHE_NAME = "vexin-v7.2";
 const STATIC_ASSETS = ["./", "./index.html", "./styles.css", "./app.js", "./catalog.json", "./manifest.json"];
 
 self.addEventListener("install", (event) => {
