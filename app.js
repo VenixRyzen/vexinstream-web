@@ -15,86 +15,218 @@ const MEDIA_FIELDS = `
 
 const DEFAULT_CATALOG = {
   xpPerEpisode: 50,
-  baseGenres: ["Action","Adventure","Comedy","Drama","Fantasy","Horror","Mecha","Music","Mystery","Psychological","Romance","Sci-Fi","Slice of Life","Sports","Supernatural","Thriller"],
-  accentHex: { purple:"7c5cff", cyan:"06b6d4", crimson:"ef4444", emerald:"10b981", amber:"f59e0b", pink:"ec4899" },
+  baseGenres: [
+    "Action", "Adventure", "Comedy", "Drama", "Fantasy", "Horror",
+    "Mecha", "Music", "Mystery", "Psychological", "Romance", "Sci-Fi",
+    "Slice of Life", "Sports", "Supernatural", "Thriller"
+  ],
+  accentHex: {
+    purple: "7c5cff", cyan: "06b6d4", crimson: "ef4444",
+    emerald: "10b981", amber: "f59e0b", pink: "ec4899"
+  },
   embedServers: [
-    { key:"vidlink-sub", name:"VidLink Pro (Sub)", lang:"sub", defaultSandbox:false, template:"https://vidlink.pro/anime/{idMal}/{ep}/sub?primaryColor={accent}&fallback=true" },
-    { key:"vidlink-dub", name:"VidLink Pro (Dub)", lang:"dub", defaultSandbox:false, template:"https://vidlink.pro/anime/{idMal}/{ep}/dub?primaryColor={accent}&fallback=true" },
-    { key:"vidnest-sub", name:"Vidnest (Sub)", lang:"sub", defaultSandbox:false, template:"https://vidnest.fun/anime/{id}/{ep}/sub" },
-    { key:"vidnest-dub", name:"Vidnest (Dub)", lang:"dub", defaultSandbox:false, template:"https://vidnest.fun/anime/{id}/{ep}/dub" },
-    { key:"videasy-sub", name:"Videasy HD (Sub)", lang:"sub", defaultSandbox:false, template:"https://player.videasy.net/anime/{id}/{ep}?color={accent}&overlay=true" },
-    { key:"videasy-dub", name:"Videasy HD (Dub)", lang:"dub", defaultSandbox:false, template:"https://player.videasy.net/anime/{id}/{ep}?dub=true&color={accent}&overlay=true" },
-    { key:"vidsrc-cc-sub", name:"VidSrc CC (Sub)", lang:"sub", defaultSandbox:false, template:"https://vidsrc.cc/v2/embed/anime/ani{id}/{ep}/sub" },
-    { key:"vidsrc-cc-dub", name:"VidSrc CC (Dub)", lang:"dub", defaultSandbox:false, template:"https://vidsrc.cc/v2/embed/anime/ani{id}/{ep}/dub" },
-    { key:"autoembed-sub", name:"AutoEmbed (Sub)", lang:"sub", defaultSandbox:false, template:"https://player.autoembed.cc/embed/anime/{idMal}/{ep}" },
-    { key:"megaplay-mal-sub", name:"MegaPlay (Sub)", lang:"sub", defaultSandbox:false, template:"https://megaplay.buzz/stream/mal/{idMal}/{ep}/sub" },
-    { key:"megaplay-mal-dub", name:"MegaPlay (Dub)", lang:"dub", defaultSandbox:false, template:"https://megaplay.buzz/stream/mal/{idMal}/{ep}/dub" },
-    { key:"vidnest-pahe-sub", name:"AnimePahe Embed (Sub)", lang:"sub", defaultSandbox:false, template:"https://vidnest.fun/animepahe/{id}/{ep}/sub" },
-    { key:"vidnest-pahe-dub", name:"AnimePahe Embed (Dub)", lang:"dub", defaultSandbox:false, template:"https://vidnest.fun/animepahe/{id}/{ep}/dub" },
-    { key:"rivestream-sub", name:"RiveStream (Sub)", lang:"sub", defaultSandbox:false, template:"https://rivestream.org/embed?type=anime&id={id}&episode={ep}" },
-    { key:"2embed-anime-sub", name:"2Embed Anime (Sub)", lang:"sub", defaultSandbox:false, template:"https://www.2embed.cc/embedanime/{idMal}-episode-{ep}" },
-    { key:"zoko-sub", name:"ZokoAnime (Sub)", lang:"sub", defaultSandbox:false, template:"https://zokoanime.video/stream/ani/{id}/{ep}/sub" },
-    { key:"zoko-dub", name:"ZokoAnime (Dub)", lang:"dub", defaultSandbox:false, template:"https://zokoanime.video/stream/ani/{id}/{ep}/dub" }
+    { key: "vidlink-sub", name: "VidLink Pro (Sub)", lang: "sub", defaultSandbox: false, template: "https://vidlink.pro/anime/{idMal}/{ep}/sub?primaryColor={accent}&fallback=true" },
+    { key: "vidlink-dub", name: "VidLink Pro (Dub)", lang: "dub", defaultSandbox: false, template: "https://vidlink.pro/anime/{idMal}/{ep}/dub?primaryColor={accent}&fallback=true" },
+    { key: "vidnest-sub", name: "Vidnest (Sub)", lang: "sub", defaultSandbox: false, template: "https://vidnest.fun/anime/{id}/{ep}/sub" },
+    { key: "vidnest-dub", name: "Vidnest (Dub)", lang: "dub", defaultSandbox: false, template: "https://vidnest.fun/anime/{id}/{ep}/dub" },
+    { key: "videasy-sub", name: "Videasy HD (Sub)", lang: "sub", defaultSandbox: false, template: "https://player.videasy.net/anime/{id}/{ep}?color={accent}&overlay=true" },
+    { key: "videasy-dub", name: "Videasy HD (Dub)", lang: "dub", defaultSandbox: false, template: "https://player.videasy.net/anime/{id}/{ep}?dub=true&color={accent}&overlay=true" },
+    { key: "vidsrc-cc-sub", name: "VidSrc CC (Sub)", lang: "sub", defaultSandbox: false, template: "https://vidsrc.cc/v2/embed/anime/ani{id}/{ep}/sub" },
+    { key: "vidsrc-cc-dub", name: "VidSrc CC (Dub)", lang: "dub", defaultSandbox: false, template: "https://vidsrc.cc/v2/embed/anime/ani{id}/{ep}/dub" },
+    { key: "autoembed-sub", name: "AutoEmbed (Sub)", lang: "sub", defaultSandbox: false, template: "https://player.autoembed.cc/embed/anime/{idMal}/{ep}" },
+    { key: "megaplay-mal-sub", name: "MegaPlay (Sub)", lang: "sub", defaultSandbox: false, template: "https://megaplay.buzz/stream/mal/{idMal}/{ep}/sub" },
+    { key: "megaplay-mal-dub", name: "MegaPlay (Dub)", lang: "dub", defaultSandbox: false, template: "https://megaplay.buzz/stream/mal/{idMal}/{ep}/dub" },
+    { key: "vidnest-pahe-sub", name: "AnimePahe Embed (Sub)", lang: "sub", defaultSandbox: false, template: "https://vidnest.fun/animepahe/{id}/{ep}/sub" },
+    { key: "vidnest-pahe-dub", name: "AnimePahe Embed (Dub)", lang: "dub", defaultSandbox: false, template: "https://vidnest.fun/animepahe/{id}/{ep}/dub" },
+    { key: "rivestream-sub", name: "RiveStream (Sub)", lang: "sub", defaultSandbox: false, template: "https://rivestream.org/embed?type=anime&id={id}&episode={ep}" },
+    { key: "2embed-anime-sub", name: "2Embed Anime (Sub)", lang: "sub", defaultSandbox: false, template: "https://www.2embed.cc/embedanime/{idMal}-episode-{ep}" },
+    { key: "zoko-sub", name: "ZokoAnime (Sub)", lang: "sub", defaultSandbox: false, template: "https://zokoanime.video/stream/ani/{id}/{ep}/sub" },
+    { key: "zoko-dub", name: "ZokoAnime (Dub)", lang: "dub", defaultSandbox: false, template: "https://zokoanime.video/stream/ani/{id}/{ep}/dub" }
   ],
   apiServers: [
-    { key:"anizone-sub", name:"AniZone (HLS • Low Data)", provider:"anizone", lang:"sub" },
-    { key:"animepahe-sub", name:"AnimePahe (HLS • Fast)", provider:"animepahe", lang:"sub" },
-    { key:"anikoto-sub", name:"Anikoto (Sub)", provider:"anikoto", lang:"sub" },
-    { key:"anikoto-dub", name:"Anikoto (Dub)", provider:"anikoto", lang:"dub" },
-    { key:"anineko-sub", name:"AniNeko (HLS)", provider:"anineko", lang:"sub" },
-    { key:"reanime-sub", name:"Re:ANIME (Sub)", provider:"reanime", lang:"sub" },
-    { key:"allmanga-sub", name:"AllManga (HLS)", provider:"allmanga", lang:"sub" },
-    { key:"animegg-sub", name:"AnimeGG (Sub)", provider:"animegg", lang:"sub" }
+    { key: "anizone-sub", name: "AniZone (HLS • Low Data)", provider: "anizone", lang: "sub" },
+    { key: "animepahe-sub", name: "AnimePahe (HLS • Fast)", provider: "animepahe", lang: "sub" },
+    { key: "anikoto-sub", name: "Anikoto (Sub)", provider: "anikoto", lang: "sub" },
+    { key: "anikoto-dub", name: "Anikoto (Dub)", provider: "anikoto", lang: "dub" },
+    { key: "anineko-sub", name: "AniNeko (HLS)", provider: "anineko", lang: "sub" },
+    { key: "reanime-sub", name: "Re:ANIME (Sub)", provider: "reanime", lang: "sub" },
+    { key: "allmanga-sub", name: "AllManga (HLS)", provider: "allmanga", lang: "sub" },
+    { key: "animegg-sub", name: "AnimeGG (Sub)", provider: "animegg", lang: "sub" }
   ],
   cosmetics: {
-    titles: [{id:"newcomer",label:"Newcomer",icon:"🌱",requiredLevel:1},{id:"sub-enjoyer",label:"Sub Enjoyer",icon:"📺",requiredLevel:2},{id:"binge-watcher",label:"Binge Watcher",icon:"🍿",requiredLevel:4},{id:"night-owl",label:"Night Owl",icon:"🌙",requiredLevel:6},{id:"sakuga-hunter",label:"Sakuga Hunter",icon:"✨",requiredLevel:9},{id:"vexin-vanguard",label:"Vexin Vanguard",icon:"🛡️",requiredLevel:12},{id:"anime-archivist",label:"Anime Archivist",icon:"📚",requiredLevel:16},{id:"venix-elite",label:"Venix Elite",icon:"👑",requiredLevel:20}],
-    nameColors: [{id:"default",label:"Default",css:"nc-default",requiredLevel:1},{id:"cyber-cyan",label:"Cyber Cyan",css:"nc-cyber-cyan",requiredLevel:2},{id:"sakura-pink",label:"Sakura Pink",css:"nc-sakura-pink",requiredLevel:3},{id:"emerald-mint",label:"Emerald Mint",css:"nc-emerald-mint",requiredLevel:5},{id:"royal-gold",label:"Royal Gold",css:"nc-royal-gold",requiredLevel:7},{id:"sunset-gradient",label:"Sunset Gradient",css:"nc-sunset-gradient",requiredLevel:10},{id:"nebula-gradient",label:"Nebula Gradient",css:"nc-nebula-gradient",requiredLevel:13},{id:"prismatic-rgb",label:"Prismatic RGB",css:"nc-prismatic-rgb",requiredLevel:18}],
-    nameEffects: [{id:"none",label:"None",css:"",requiredLevel:1},{id:"soft-glow",label:"Soft Glow",css:"ne-soft-glow",requiredLevel:6},{id:"neon-pulse",label:"Neon Pulse",css:"ne-neon-pulse",requiredLevel:11},{id:"shimmer-sweep",label:"Shimmer Sweep",css:"ne-shimmer-sweep",requiredLevel:15},{id:"chromatic-wave",label:"Chromatic Wave",css:"ne-chromatic-wave",requiredLevel:20}],
-    avatarFrames: [{id:"none",label:"None",css:"",requiredLevel:1},{id:"accent-ring",label:"Accent Ring",css:"af-accent-ring",requiredLevel:3},{id:"gold-crest",label:"Gold Crest",css:"af-gold-crest",requiredLevel:8},{id:"cyber-pulse",label:"Cyber Pulse",css:"af-cyber-pulse",requiredLevel:14},{id:"legendary-aura",label:"Legendary Aura",css:"af-legendary-aura",requiredLevel:20}],
-    banners: [{id:"sunset-drift",label:"Sunset Drift",css":"pbn-sunset-drift",requiredLevel:1},{id:"sakura-night",label:"Sakura Night",css":"pbn-sakura-night",requiredLevel:4},{id:"neon-city",label:"Neon City",css":"pbn-neon-city",requiredLevel:8},{id:"aurora-sky",label:"Aurora Sky",css":"pbn-aurora-sky",requiredLevel:12},{id:"starlight-void",label:"Starlight Void",css":"pbn-starlight-void",requiredLevel:17}]
+    titles: [
+      { id: "newcomer", label: "Newcomer", icon: "🌱", requiredLevel: 1 },
+      { id: "sub-enjoyer", label: "Sub Enjoyer", icon: "📺", requiredLevel: 2 },
+      { id: "binge-watcher", label: "Binge Watcher", icon: "🍿", requiredLevel: 4 },
+      { id: "night-owl", label: "Night Owl", icon: "🌙", requiredLevel: 6 },
+      { id: "sakuga-hunter", label: "Sakuga Hunter", icon: "✨", requiredLevel: 9 },
+      { id: "vexin-vanguard", label: "Vexin Vanguard", icon: "🛡️", requiredLevel: 12 },
+      { id: "anime-archivist", label: "Anime Archivist", icon: "📚", requiredLevel: 16 },
+      { id: "venix-elite", label: "Venix Elite", icon: "👑", requiredLevel: 20 }
+    ],
+    nameColors: [
+      { id: "default", label: "Default", css: "nc-default", requiredLevel: 1 },
+      { id: "cyber-cyan", label: "Cyber Cyan", css: "nc-cyber-cyan", requiredLevel: 2 },
+      { id: "sakura-pink", label: "Sakura Pink", css: "nc-sakura-pink", requiredLevel: 3 },
+      { id: "emerald-mint", label: "Emerald Mint", css: "nc-emerald-mint", requiredLevel: 5 },
+      { id: "royal-gold", label: "Royal Gold", css: "nc-royal-gold", requiredLevel: 7 },
+      { id: "sunset-gradient", label: "Sunset Gradient", css: "nc-sunset-gradient", requiredLevel: 10 },
+      { id: "nebula-gradient", label: "Nebula Gradient", css: "nc-nebula-gradient", requiredLevel: 13 },
+      { id: "prismatic-rgb", label: "Prismatic RGB", css: "nc-prismatic-rgb", requiredLevel: 18 }
+    ],
+    nameEffects: [
+      { id: "none", label: "None", css: "", requiredLevel: 1 },
+      { id: "soft-glow", label: "Soft Glow", css: "ne-soft-glow", requiredLevel: 6 },
+      { id: "neon-pulse", label: "Neon Pulse", css: "ne-neon-pulse", requiredLevel: 11 },
+      { id: "shimmer-sweep", label: "Shimmer Sweep", css: "ne-shimmer-sweep", requiredLevel: 15 },
+      { id: "chromatic-wave", label: "Chromatic Wave", css: "ne-chromatic-wave", requiredLevel: 20 }
+    ],
+    avatarFrames: [
+      { id: "none", label: "None", css: "", requiredLevel: 1 },
+      { id: "accent-ring", label: "Accent Ring", css: "af-accent-ring", requiredLevel: 3 },
+      { id: "gold-crest", label: "Gold Crest", css: "af-gold-crest", requiredLevel: 8 },
+      { id: "cyber-pulse", label: "Cyber Pulse", css: "af-cyber-pulse", requiredLevel: 14 },
+      { id: "legendary-aura", label: "Legendary Aura", css: "af-legendary-aura", requiredLevel: 20 }
+    ],
+    banners: [
+      { id: "sunset-drift", label: "Sunset Drift", css: "pbn-sunset-drift", requiredLevel: 1 },
+      { id: "sakura-night", label: "Sakura Night", css: "pbn-sakura-night", requiredLevel: 4 },
+      { id: "neon-city", label: "Neon City", css: "pbn-neon-city", requiredLevel: 8 },
+      { id: "aurora-sky", label: "Aurora Sky", css: "pbn-aurora-sky", requiredLevel: 12 },
+      { id: "starlight-void", label: "Starlight Void", css: "pbn-starlight-void", requiredLevel: 17 }
+    ]
   }
 };
 
-let CATALOG = DEFAULT_CATALOG, XP_PER_EPISODE = 50, ACCENT_HEX = DEFAULT_CATALOG.accentHex, COSMETICS_CATALOG = DEFAULT_CATALOG.cosmetics, EMBED_SERVERS = [], API_SERVERS = [];
-let currentTab = "TRENDING", currentSidebarTab = "TRENDING", currentSearchTerm = "", selectedGenres = new Set(), selectedYear = "", selectedFormat = "", selectedStatus = "", audioPreference = "ALL";
-let currentAnime = null, currentEpisode = 1, currentServerType = "embed", currentServerIndex = 0, hlsInstance = null, activeStreamUrl = "", anilistSyncedThisEp = false, xpAwardedThisEp = false, activeScheduleDate = new Date(), isBraveBrowser = false, embedWatchdogTimer = null, stallWatchdogTimer = null;
-let networkMode = localStorage.getItem("vexin_net_mode") || "auto", preferredQuality = localStorage.getItem("vexin_quality") || "auto", preferredCodec = localStorage.getItem("vexin_codec") || "auto", playbackSpeed = parseFloat(localStorage.getItem("vexin_speed") || "1") || 1, supportedCodecs = { av01:false, hvc1:false, vp09:false, avc1:true };
-let heroSlides = [], heroSlideIndex = 0, heroAutoTimer = null;
-let supabaseClient = null, supabaseUser = null, supabaseProfile = null, authModalTab = "signin", profileCosmeticTab = "titles", leaderboardCache = [], lbSearchTimer = null, deferredInstallPrompt = null;
+let CATALOG = DEFAULT_CATALOG;
+let XP_PER_EPISODE = 50;
+let ACCENT_HEX = DEFAULT_CATALOG.accentHex;
+let COSMETICS_CATALOG = DEFAULT_CATALOG.cosmetics;
+let EMBED_SERVERS = [];
+let API_SERVERS = [];
+
+let currentTab = "TRENDING";
+let currentSidebarTab = "TRENDING";
+let currentSearchTerm = "";
+let selectedGenres = new Set();
+let selectedYear = "";
+let selectedFormat = "";
+let selectedStatus = "";
+let audioPreference = "ALL";
+
+let currentAnime = null;
+let currentEpisode = 1;
+let currentServerType = "embed";
+let currentServerIndex = 0;
+let hlsInstance = null;
+let activeStreamUrl = "";
+let anilistSyncedThisEp = false;
+let xpAwardedThisEp = false;
+let activeScheduleDate = new Date();
+let isBraveBrowser = false;
+let embedWatchdogTimer = null;
+let stallWatchdogTimer = null;
+
+let networkMode = localStorage.getItem("vexin_net_mode") || "auto";
+let preferredQuality = localStorage.getItem("vexin_quality") || "auto";
+let preferredCodec = localStorage.getItem("vexin_codec") || "auto";
+let playbackSpeed = parseFloat(localStorage.getItem("vexin_speed") || "1") || 1;
+let supportedCodecs = { av01: false, hvc1: false, vp09: false, avc1: true };
+
+let heroSlides = [];
+let heroSlideIndex = 0;
+let heroAutoTimer = null;
+
+let supabaseClient = null;
+let supabaseUser = null;
+let supabaseProfile = null;
+let authModalTab = "signin";
+let profileCosmeticTab = "titles";
+let leaderboardCache = [];
+let lbSearchTimer = null;
+let deferredInstallPrompt = null;
 const xpSessionAwarded = new Set();
 
-let titleLang = localStorage.getItem("vexin_title_lang") || "ENGLISH", themeMode = localStorage.getItem("vexin_theme") || "dark", accentColor = localStorage.getItem("vexin_accent") || "purple", autoNextEnabled = localStorage.getItem("vexin_autonext") !== "false", maturityMode = localStorage.getItem("vexin_maturity") || "SFW";
-let sandboxPrefs = JSON.parse(localStorage.getItem("vexin_sandbox_prefs") || "{}"), watchlist = JSON.parse(localStorage.getItem("vexin_watchlist") || "[]"), watchHistory = JSON.parse(localStorage.getItem("vexin_history") || "[]");
-let anilistToken = localStorage.getItem("vexin_anilist_token") || "", anilistUser = JSON.parse(localStorage.getItem("vexin_anilist_user") || "null");
+let titleLang = localStorage.getItem("vexin_title_lang") || "ENGLISH";
+let themeMode = localStorage.getItem("vexin_theme") || "dark";
+let accentColor = localStorage.getItem("vexin_accent") || "purple";
+let autoNextEnabled = localStorage.getItem("vexin_autonext") !== "false";
+let maturityMode = localStorage.getItem("vexin_maturity") || "SFW";
+let sandboxPrefs = JSON.parse(localStorage.getItem("vexin_sandbox_prefs") || "{}");
+let watchlist = JSON.parse(localStorage.getItem("vexin_watchlist") || "[]");
+let watchHistory = JSON.parse(localStorage.getItem("vexin_history") || "[]");
+let anilistToken = localStorage.getItem("vexin_anilist_token") || "";
+let anilistUser = JSON.parse(localStorage.getItem("vexin_anilist_user") || "null");
 
 const $ = (id) => document.getElementById(id);
-const escapeHtml = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-const getCoverImage = (a) => !a ? "" : (typeof a.coverImage === "object" && a.coverImage ? (a.coverImage.large || a.coverImage.extraLarge || a.coverImage.medium || a.bannerImage || "") : (a.coverImage || a.image || a.bannerImage || ""));
+const escapeHtml = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+}[c]));
+
+function getCoverImage(a) {
+  if (!a) return "";
+  if (typeof a.coverImage === "object" && a.coverImage) {
+    return a.coverImage.large || a.coverImage.extraLarge || a.coverImage.medium || a.bannerImage || "";
+  }
+  return a.coverImage || a.image || a.bannerImage || "";
+}
 
 async function fetchWithTimeout(url, opts = {}, ms = 12000) {
-  const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), ms);
-  try { const r = await fetch(url, { ...opts, signal: ctrl.signal }); clearTimeout(t); return r; }
-  catch (e) { clearTimeout(t); throw e.name === "AbortError" ? new Error(`Request timed out (${Math.round(ms/1000)}s)`) : e; }
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), ms);
+  try {
+    const r = await fetch(url, { ...opts, signal: ctrl.signal });
+    clearTimeout(t);
+    return r;
+  } catch (e) {
+    clearTimeout(t);
+    throw e.name === "AbortError" ? new Error(`Request timed out (${Math.round(ms / 1000)}s)`) : e;
+  }
 }
 
 function detectSupportedCodecs() {
-  const ok = (m) => { try { return (window.MediaSource && MediaSource.isTypeSupported?.(m)) || Boolean(document.createElement("video").canPlayType?.(m)); } catch { return false; } };
-  supportedCodecs = { av01: ok('video/mp4; codecs="av01.0.04M.08"'), hvc1: ok('video/mp4; codecs="hvc1.1.6.L93.B0"') || ok('video/mp4; codecs="hev1.1.6.L93.B0"'), vp09: ok('video/webm; codecs="vp09.00.10.08"'), avc1: ok('video/mp4; codecs="avc1.42E01E"') };
+  const ok = (m) => {
+    try {
+      return (window.MediaSource && MediaSource.isTypeSupported?.(m)) || Boolean(document.createElement("video").canPlayType?.(m));
+    } catch {
+      return false;
+    }
+  };
+  supportedCodecs = {
+    av01: ok('video/mp4; codecs="av01.0.04M.08"'),
+    hvc1: ok('video/mp4; codecs="hvc1.1.6.L93.B0"') || ok('video/mp4; codecs="hev1.1.6.L93.B0"'),
+    vp09: ok('video/webm; codecs="vp09.00.10.08"'),
+    avc1: ok('video/mp4; codecs="avc1.42E01E"')
+  };
 }
 
 async function loadCatalogConfig() {
-  try { const r = await fetch("./catalog.json", { cache:"no-cache" }); if (r.ok) { const p = await r.json(); if (p?.cosmetics) CATALOG = p; } } catch {}
+  try {
+    const r = await fetch("./catalog.json", { cache: "no-cache" });
+    if (r.ok) {
+      const p = await r.json();
+      if (p?.cosmetics) CATALOG = p;
+    }
+  } catch {}
   XP_PER_EPISODE = CATALOG.xpPerEpisode || 50;
   ACCENT_HEX = CATALOG.accentHex || DEFAULT_CATALOG.accentHex;
   COSMETICS_CATALOG = CATALOG.cosmetics || DEFAULT_CATALOG.cosmetics;
   EMBED_SERVERS = (CATALOG.embedServers || DEFAULT_CATALOG.embedServers).map((s) => ({
-    ...s, lang: s.lang || "sub", defaultSandbox: Boolean(s.defaultSandbox),
-    url: (id, ep, idMal) => s.template.replace(/\{id\}/g, encodeURIComponent(id)).replace(/\{idMal\}/g, encodeURIComponent(idMal || id)).replace(/\{ep\}/g, encodeURIComponent(ep)).replace(/\{accent\}/g, encodeURIComponent(ACCENT_HEX[accentColor] || "7c5cff"))
+    ...s,
+    lang: s.lang || "sub",
+    defaultSandbox: Boolean(s.defaultSandbox),
+    url: (id, ep, idMal) => s.template
+      .replace(/\{id\}/g, encodeURIComponent(id))
+      .replace(/\{idMal\}/g, encodeURIComponent(idMal || id))
+      .replace(/\{ep\}/g, encodeURIComponent(ep))
+      .replace(/\{accent\}/g, encodeURIComponent(ACCENT_HEX[accentColor] || "7c5cff"))
   }));
-  API_SERVERS = (CATALOG.apiServers || DEFAULT_CATALOG.apiServers).map((s) => ({ ...s, lang: s.lang || "sub" }));
+  API_SERVERS = (CATALOG.apiServers || DEFAULT_CATALOG.apiServers).map((s) => ({
+    ...s,
+    lang: s.lang || "sub"
+  }));
 }
 
-// Stream Optimizer (Network, Quality, Codec, Speed)
 function syncOptimizerUI() {
   if ($("net-mode-select")) $("net-mode-select").value = networkMode;
   if ($("quality-select")) $("quality-select").value = preferredQuality;
@@ -104,27 +236,45 @@ function syncOptimizerUI() {
 }
 
 function setNetworkMode(mode) {
-  networkMode = mode; localStorage.setItem("vexin_net_mode", mode);
-  const map = { ultralow:"240", balanced:"480", max:"1080" };
-  if (map[mode]) { preferredQuality = map[mode]; localStorage.setItem("vexin_quality", map[mode]); if ($("quality-select")) $("quality-select").value = map[mode]; }
+  networkMode = mode;
+  localStorage.setItem("vexin_net_mode", mode);
+  const map = { ultralow: "240", balanced: "480", max: "1080" };
+  if (map[mode]) {
+    preferredQuality = map[mode];
+    localStorage.setItem("vexin_quality", map[mode]);
+    if ($("quality-select")) $("quality-select").value = map[mode];
+  }
   if (mode === "ultralow") {
     pushToast("📶 <strong>Ultra-Low Internet Mode:</strong> Capped at 240p with fast-start buffers.");
     if (currentAnime && currentServerType === "embed" && API_SERVERS.length) return loadApiServer(0);
   }
-  applyHlsQualityAndCodec(); updateStreamTechBadge();
+  applyHlsQualityAndCodec();
+  updateStreamTechBadge();
 }
 
 function setStreamQuality(q) {
-  preferredQuality = q; localStorage.setItem("vexin_quality", q);
-  if (q === "144" || q === "240") { networkMode = "ultralow"; localStorage.setItem("vexin_net_mode", "ultralow"); if ($("net-mode-select")) $("net-mode-select").value = "ultralow"; }
-  applyHlsQualityAndCodec(); updateStreamTechBadge();
-  if (currentAnime && currentServerType === "embed" && ["144","240","360"].includes(q)) pushToast(`🎞️ <strong>${q}p Data Saver selected:</strong> Switch to a <em>Direct HLS</em> server below for strict resolution locking.`);
+  preferredQuality = q;
+  localStorage.setItem("vexin_quality", q);
+  if (q === "144" || q === "240") {
+    networkMode = "ultralow";
+    localStorage.setItem("vexin_net_mode", "ultralow");
+    if ($("net-mode-select")) $("net-mode-select").value = "ultralow";
+  }
+  applyHlsQualityAndCodec();
+  updateStreamTechBadge();
+  if (currentAnime && currentServerType === "embed" && ["144", "240", "360"].includes(q)) {
+    pushToast(`🎞️ <strong>${q}p Data Saver selected:</strong> Switch to a <em>Direct HLS</em> server below for strict resolution locking.`);
+  }
 }
 
 function setStreamCodec(codec) {
-  preferredCodec = codec; localStorage.setItem("vexin_codec", codec);
-  if (codec !== "auto" && !supportedCodecs[codec]) pushToast(`⚠️ Browser/GPU reports limited hardware support for <strong>${codec.toUpperCase()}</strong>; will auto-fallback if unavailable.`);
-  applyHlsQualityAndCodec(); updateStreamTechBadge();
+  preferredCodec = codec;
+  localStorage.setItem("vexin_codec", codec);
+  if (codec !== "auto" && !supportedCodecs[codec]) {
+    pushToast(`⚠️ Browser/GPU reports limited hardware support for <strong>${codec.toUpperCase()}</strong>; will auto-fallback if unavailable.`);
+  }
+  applyHlsQualityAndCodec();
+  updateStreamTechBadge();
 }
 
 function setPlaybackSpeed(val) {
@@ -140,30 +290,48 @@ function applyHlsQualityAndCodec() {
   const lvls = hlsInstance.levels;
   let idxList = lvls.map((_, i) => i);
   if (preferredCodec !== "auto") {
-    const tokens = { av01:["av01","av1"], hvc1:["hvc1","hev1","hevc"], vp09:["vp09","vp9"], avc1:["avc1","avc"] }[preferredCodec] || [];
+    const tokens = {
+      av01: ["av01", "av1"],
+      hvc1: ["hvc1", "hev1", "hevc"],
+      vp09: ["vp09", "vp9"],
+      avc1: ["avc1", "avc"]
+    }[preferredCodec] || [];
     const m = idxList.filter((i) => tokens.some((t) => (lvls[i].videoCodec || lvls[i].codecs || "").toLowerCase().includes(t)));
     if (m.length) idxList = m;
   }
   if (preferredQuality === "auto") {
-    hlsInstance.autoLevelCapping = networkMode === "ultralow" ? idxList.reduce((b, i) => (lvls[i].height || 9999) < (lvls[b].height || 9999) ? i : b, idxList[0]) : -1;
+    hlsInstance.autoLevelCapping = networkMode === "ultralow"
+      ? idxList.reduce((b, i) => (lvls[i].height || 9999) < (lvls[b].height || 9999) ? i : b, idxList[0])
+      : -1;
     hlsInstance.currentLevel = -1;
     return;
   }
   const target = parseInt(preferredQuality, 10);
   const best = idxList.reduce((b, i) => Math.abs((lvls[i].height || 0) - target) < Math.abs((lvls[b].height || 0) - target) ? i : b, idxList[0]);
-  hlsInstance.autoLevelCapping = best; hlsInstance.nextLevel = best;
+  hlsInstance.autoLevelCapping = best;
+  hlsInstance.nextLevel = best;
 }
 
 function populateDynamicHlsQualityOptions() {
-  const qSel = $("quality-select"); if (!qSel) return;
+  const qSel = $("quality-select");
+  if (!qSel) return;
   const heights = new Set((hlsInstance?.levels || []).map((l) => l.height).filter(Boolean));
-  const opts = [["auto","Auto (Adaptive)"],["1080","1080p Full HD"],["720","720p HD"],["480","480p SD"],["360","360p Data Saver"],["240","240p Low Data"],["144","144p Ultra-Low"]];
+  const opts = [
+    ["auto", "Auto (Adaptive)"],
+    ["1080", "1080p Full HD"],
+    ["720", "720p HD"],
+    ["480", "480p SD"],
+    ["360", "360p Data Saver"],
+    ["240", "240p Low Data"],
+    ["144", "144p Ultra-Low"]
+  ];
   qSel.innerHTML = opts.map(([v, l]) => `<option value="${v}">${l}${v !== "auto" && heights.has(+v) ? " ✓" : ""}</option>`).join("");
   qSel.value = preferredQuality;
 }
 
 function updateStreamTechBadge() {
-  const b = $("stream-tech-badge"); if (!b) return;
+  const b = $("stream-tech-badge");
+  if (!b) return;
   const codec = preferredCodec === "auto" ? (supportedCodecs.av01 ? "AV1-Ready" : "H.264") : preferredCodec.toUpperCase();
   const h = hlsInstance?.currentLevel >= 0 ? hlsInstance.levels[hlsInstance.currentLevel]?.height : null;
   const res = h ? `${h}p` : (preferredQuality === "auto" ? "Auto" : `${preferredQuality}p`);
@@ -173,11 +341,16 @@ function updateStreamTechBadge() {
 
 function cycleNextServer() {
   if (!currentAnime) return;
-  if (currentServerType === "embed") currentServerIndex + 1 < EMBED_SERVERS.length ? loadEmbedServer(currentServerIndex + 1) : (API_SERVERS.length ? loadApiServer(0) : loadEmbedServer(0));
-  else currentServerIndex + 1 < API_SERVERS.length ? loadApiServer(currentServerIndex + 1) : loadEmbedServer(0);
+  if (currentServerType === "embed") {
+    if (currentServerIndex + 1 < EMBED_SERVERS.length) loadEmbedServer(currentServerIndex + 1);
+    else if (API_SERVERS.length) loadApiServer(0);
+    else loadEmbedServer(0);
+  } else {
+    if (currentServerIndex + 1 < API_SERVERS.length) loadApiServer(currentServerIndex + 1);
+    else loadEmbedServer(0);
+  }
 }
 
-// Leveling, Cosmetics & Toasts
 const levelFromXp = (xp) => Math.floor(Math.sqrt(Math.max(0, Math.floor(Number(xp) || 0)) / 100)) + 1;
 const xpForLevel = (lvl) => Math.pow(Math.max(1, Math.floor(Number(lvl) || 1)) - 1, 2) * 100;
 const cosmeticCss = (cat, id) => ((COSMETICS_CATALOG[cat] || []).find((x) => x.id === id) || (COSMETICS_CATALOG[cat] || [])[0])?.css || "";
@@ -191,25 +364,39 @@ function renderTitleBadge(p, cls) {
 
 function getCustomNameVisuals(p) {
   const raw = (p?.custom_name_color ? String(p.custom_name_color) : "").trim();
-  if (/^#[0-9a-f]{6}$/i.test(raw)) return { css:"", style:`color:${raw};` };
-  if (/^linear-gradient\(90deg,\s*#[0-9a-f]{6},\s*#[0-9a-f]{6}\)$/i.test(raw)) return { css:"", style:`background-image:${raw};color:transparent;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;` };
-  return { css: cosmeticCss("nameColors", p?.equipped_name_color), style:"" };
+  if (/^#[0-9a-f]{6}$/i.test(raw)) return { css: "", style: `color:${raw};` };
+  if (/^linear-gradient\(90deg,\s*#[0-9a-f]{6},\s*#[0-9a-f]{6}\)$/i.test(raw)) {
+    return {
+      css: "",
+      style: `background-image:${raw};color:transparent;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;`
+    };
+  }
+  return { css: cosmeticCss("nameColors", p?.equipped_name_color), style: "" };
 }
 
 function pushToast(html, variant = "ok") {
-  const stack = $("toast-stack"); if (!stack) return;
+  const stack = $("toast-stack");
+  if (!stack) return;
   const el = document.createElement("div");
   el.className = "xp-toast" + (variant === "levelup" ? " levelup" : "");
-  el.innerHTML = html; stack.appendChild(el);
-  setTimeout(() => { el.style.opacity = "0"; el.style.transition = "opacity .25s"; setTimeout(() => el.remove(), 260); }, variant === "levelup" ? 5500 : 3600);
+  el.innerHTML = html;
+  stack.appendChild(el);
+  setTimeout(() => {
+    el.style.opacity = "0";
+    el.style.transition = "opacity .25s";
+    setTimeout(() => el.remove(), 260);
+  }, variant === "levelup" ? 5500 : 3600);
 }
 
-// Supabase Auth, Profile & XP (Lock-Free + Schema-Safe)
 const isSupabaseConfigured = () => Boolean(SUPABASE_URL?.startsWith("https://") && SUPABASE_ANON_KEY && !SUPABASE_URL.includes("YOUR_PROJECT"));
 
 async function fetchProfilesRest(queryStr) {
   const res = await fetchWithTimeout(`${SUPABASE_URL}/rest/v1/profiles?select=*&${queryStr}`, {
-    headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, Accept: "application/json" }
+    headers: {
+      apikey: SUPABASE_ANON_KEY,
+      Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+      Accept: "application/json"
+    }
   }, 9000);
   if (!res.ok) {
     const errText = await res.text().catch(() => "");
@@ -230,7 +417,8 @@ async function initSupabase() {
         lock: async (_name, _timeout, fn) => await fn()
       }
     });
-    const url = new URL(window.location.href), code = url.searchParams.get("code");
+    const url = new URL(window.location.href);
+    const code = url.searchParams.get("code");
     if (code) {
       await supabaseClient.auth.exchangeCodeForSession(code);
       url.searchParams.delete("code");
@@ -246,14 +434,20 @@ async function initSupabase() {
     }
     supabaseClient.auth.onAuthStateChange((_ev, s) => {
       supabaseUser = s?.user || null;
-      if (!supabaseUser) { supabaseProfile = null; updateAuthUI(); return; }
+      if (!supabaseUser) {
+        supabaseProfile = null;
+        updateAuthUI();
+        return;
+      }
       setTimeout(async () => {
         await loadOrCreateSupabaseProfile();
         updateAuthUI();
         if (currentTab === "LEADERBOARD") loadLeaderboard();
       }, 0);
     });
-  } catch (e) { logDebug("Supabase init warning: " + e.message); }
+  } catch (e) {
+    logDebug("Supabase init warning: " + e.message);
+  }
   updateAuthUI();
 }
 
@@ -265,69 +459,156 @@ async function loadOrCreateSupabaseProfile() {
     if (data) return (supabaseProfile = data);
     const m = supabaseUser.user_metadata || {};
     const name = m.display_name || m.full_name || m.name || supabaseUser.email?.split("@")[0] || "VexinViewer";
-    const { data: ins } = await supabaseClient.from("profiles").insert({ id: supabaseUser.id, display_name: String(name).slice(0, 28) }).select("*").single();
+    const { data: ins } = await supabaseClient
+      .from("profiles")
+      .insert({ id: supabaseUser.id, display_name: String(name).slice(0, 28) })
+      .select("*")
+      .single();
     if (ins) supabaseProfile = ins;
-  } catch (e) { logDebug("Profile load warning: " + e.message); }
+  } catch (e) {
+    logDebug("Profile load warning: " + e.message);
+  }
   return supabaseProfile;
 }
 
 async function awardWatchXp(anime, epNum) {
   if (!anime?.id) return;
-  const ep = Math.max(1, parseInt(epNum, 10) || 1), key = `${anime.id}:${ep}`;
+  const ep = Math.max(1, parseInt(epNum, 10) || 1);
+  const key = `${anime.id}:${ep}`;
   if (xpSessionAwarded.has(key)) return;
-  if (!supabaseClient || !supabaseUser) { xpSessionAwarded.add(key); return pushToast(`✨ Sign in to bank <strong>+${XP_PER_EPISODE} XP</strong> &amp; unlock cosmetics!`); }
+  if (!supabaseClient || !supabaseUser) {
+    xpSessionAwarded.add(key);
+    return pushToast(`✨ Sign in to bank <strong>+${XP_PER_EPISODE} XP</strong> &amp; unlock cosmetics!`);
+  }
   xpSessionAwarded.add(key);
   try {
     const { data, error } = await supabaseClient.rpc("award_watch_xp", { p_anime_id: Number(anime.id), p_episode_num: ep });
-    if (error) { xpSessionAwarded.delete(key); return; }
+    if (error) {
+      xpSessionAwarded.delete(key);
+      return;
+    }
     if (data?.awarded) {
       const prev = supabaseProfile ? levelFromXp(supabaseProfile.xp) : 1;
-      supabaseProfile = { ...(supabaseProfile || {}), xp: data.xp, level: data.level, episodes_watched: data.episodes_watched };
+      supabaseProfile = {
+        ...(supabaseProfile || {}),
+        xp: data.xp,
+        level: data.level,
+        episodes_watched: data.episodes_watched
+      };
       updateAuthUI();
-      pushToast(data.level > prev ? `🎉 <strong>LEVEL UP! You reached Level ${data.level}!</strong><br/>Check Profile &amp; Cosmetics for new unlocks.` : `⚡ <strong>+${data.xp_gained || XP_PER_EPISODE} XP</strong> • Lv ${data.level} (${data.xp.toLocaleString()} XP)`, data.level > prev ? "levelup" : "ok");
+      pushToast(
+        data.level > prev
+          ? `🎉 <strong>LEVEL UP! You reached Level ${data.level}!</strong><br/>Check Profile &amp; Cosmetics for new unlocks.`
+          : `⚡ <strong>+${data.xp_gained || XP_PER_EPISODE} XP</strong> • Lv ${data.level} (${data.xp.toLocaleString()} XP)`,
+        data.level > prev ? "levelup" : "ok"
+      );
       if (currentTab === "LEADERBOARD") loadLeaderboard();
     }
-  } catch { xpSessionAwarded.delete(key); }
+  } catch {
+    xpSessionAwarded.delete(key);
+  }
 }
 
-// Diagnostics, Environment, Maturity & Appearance
-function logDebug(msg) { const el = $("debug-console"); if (!el) return; const d = document.createElement("div"); d.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`; el.appendChild(d); el.scrollTop = el.scrollHeight; }
-const toggleConsole = () => { const d = $("console-drawer"); d.style.display = d.style.display === "block" ? "none" : "block"; };
+function logDebug(msg) {
+  const el = $("debug-console");
+  if (!el) return;
+  const d = document.createElement("div");
+  d.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+  el.appendChild(d);
+  el.scrollTop = el.scrollHeight;
+}
+
+function toggleConsole() {
+  const d = $("console-drawer");
+  d.style.display = d.style.display === "block" ? "none" : "block";
+}
 
 async function detectBrowserEnvironment() {
-  try { if (navigator.brave?.isBrave) isBraveBrowser = await navigator.brave.isBrave(); } catch {}
+  try {
+    if (navigator.brave?.isBrave) isBraveBrowser = await navigator.brave.isBrave();
+  } catch {}
   if ($("brave-badge")) $("brave-badge").style.display = isBraveBrowser ? "inline-block" : "none";
 }
 
-const isIosSafari = () => (/iPad|iPhone|iPod/.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) && !(window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true);
+const isIosSafari = () => (
+  (/iPad|iPhone|iPod/.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) &&
+  !(window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true)
+);
 
-function initMaturityPrompt() { if (!localStorage.getItem("vexin_maturity_chosen")) $("maturity-banner").style.display = "block"; updateMaturityUI(); }
-function chooseInitialMaturity(m) { localStorage.setItem("vexin_maturity_chosen", "1"); $("maturity-banner").style.display = "none"; updateMaturitySetting(m); }
-function updateMaturitySetting(m) { maturityMode = m; localStorage.setItem("vexin_maturity", m); localStorage.setItem("vexin_maturity_chosen", "1"); updateMaturityUI(); buildGenrePills(); refreshCurrentCatalog(); loadSidebarTrending(currentSidebarTab); }
+function initMaturityPrompt() {
+  if (!localStorage.getItem("vexin_maturity_chosen")) $("maturity-banner").style.display = "block";
+  updateMaturityUI();
+}
+
+function chooseInitialMaturity(m) {
+  localStorage.setItem("vexin_maturity_chosen", "1");
+  $("maturity-banner").style.display = "none";
+  updateMaturitySetting(m);
+}
+
+function updateMaturitySetting(m) {
+  maturityMode = m;
+  localStorage.setItem("vexin_maturity", m);
+  localStorage.setItem("vexin_maturity_chosen", "1");
+  updateMaturityUI();
+  buildGenrePills();
+  refreshCurrentCatalog();
+  loadSidebarTrending(currentSidebarTab);
+}
+
 function updateMaturityUI() {
   if ($("setting-maturity")) $("setting-maturity").value = maturityMode;
-  const p = $("maturity-pill-btn"); if (!p) return;
+  const p = $("maturity-pill-btn");
+  if (!p) return;
   p.textContent = maturityMode === "SFW" ? "🛡️ SFW" : (maturityMode === "STANDARD" ? "🎭 Standard" : "🔞 18+");
 }
-const filterAnimeByMaturity = (list) => (Array.isArray(list) ? list : []).filter((a) => a?.id && !(a.genres || []).includes("Hentai") && (maturityMode === "MATURE" || (!a.isAdult && (maturityMode !== "SFW" || !(a.genres || []).includes("Ecchi")))));
 
-function applySavedAppearance() { document.documentElement.setAttribute("data-theme", themeMode); document.documentElement.setAttribute("data-accent", accentColor); updateAppearanceUI(); }
-function toggleTheme() { themeMode = themeMode === "dark" ? "light" : "dark"; localStorage.setItem("vexin_theme", themeMode); document.documentElement.setAttribute("data-theme", themeMode); updateAppearanceUI(); }
+const filterAnimeByMaturity = (list) => (Array.isArray(list) ? list : []).filter(
+  (a) => a?.id && !(a.genres || []).includes("Hentai") && (maturityMode === "MATURE" || (!a.isAdult && (maturityMode !== "SFW" || !(a.genres || []).includes("Ecchi"))))
+);
+
+function applySavedAppearance() {
+  document.documentElement.setAttribute("data-theme", themeMode);
+  document.documentElement.setAttribute("data-accent", accentColor);
+  updateAppearanceUI();
+}
+
+function toggleTheme() {
+  themeMode = themeMode === "dark" ? "light" : "dark";
+  localStorage.setItem("vexin_theme", themeMode);
+  document.documentElement.setAttribute("data-theme", themeMode);
+  updateAppearanceUI();
+}
+
 function setAccent(c) {
-  accentColor = c; localStorage.setItem("vexin_accent", c); document.documentElement.setAttribute("data-accent", c);
+  accentColor = c;
+  localStorage.setItem("vexin_accent", c);
+  document.documentElement.setAttribute("data-accent", c);
   if ($("meta-theme-color") && ACCENT_HEX[c]) $("meta-theme-color").setAttribute("content", "#" + ACCENT_HEX[c]);
   updateAppearanceUI();
-  if (currentAnime && currentServerType === "embed" && /^(videasy|vidlink)/.test(EMBED_SERVERS[currentServerIndex].key)) loadEmbedServer(currentServerIndex);
+  if (currentAnime && currentServerType === "embed" && /^(videasy|vidlink)/.test(EMBED_SERVERS[currentServerIndex].key)) {
+    loadEmbedServer(currentServerIndex);
+  }
 }
+
 function updateTitleLang(l) {
-  titleLang = l; localStorage.setItem("vexin_title_lang", l); updateAppearanceUI(); renderContinueWatching();
+  titleLang = l;
+  localStorage.setItem("vexin_title_lang", l);
+  updateAppearanceUI();
+  renderContinueWatching();
   if (currentAnime) $("now-playing-title").textContent = getDisplayTitle(currentAnime);
   if (heroSlides.length) renderHeroSlide(heroSlideIndex);
   if (currentTab === "SCHEDULE") loadScheduleByDate($("schedule-date-picker").value);
   else if (currentTab !== "LEADERBOARD") refreshCurrentCatalog();
   loadSidebarTrending(currentSidebarTab);
 }
-function toggleAutoNext() { autoNextEnabled = !autoNextEnabled; localStorage.setItem("vexin_autonext", String(autoNextEnabled)); updateAppearanceUI(); }
+
+function toggleAutoNext() {
+  autoNextEnabled = !autoNextEnabled;
+  localStorage.setItem("vexin_autonext", String(autoNextEnabled));
+  updateAppearanceUI();
+}
+
 function updateAppearanceUI() {
   if ($("setting-theme-btn")) $("setting-theme-btn").textContent = themeMode === "dark" ? "🌙 Dark Mode" : "☀️ Light Mode";
   if ($("setting-title-lang")) $("setting-title-lang").value = titleLang;
@@ -337,92 +618,193 @@ function updateAppearanceUI() {
   if ($("autonext-btn")) $("autonext-btn").textContent = `⏭ Auto-Next: ${t}`;
   if ($("setting-autonext-btn")) $("setting-autonext-btn").textContent = t;
   document.querySelectorAll("#accent-swatches .swatch").forEach((s) => s.classList.toggle("active", s.dataset.color === accentColor));
-  if ($("sandbox-memory-count")) { const n = Object.keys(sandboxPrefs).length; $("sandbox-memory-count").textContent = n ? `${n} custom server rule(s) saved in memory` : "Using fast unlocked player defaults"; }
+  if ($("sandbox-memory-count")) {
+    const n = Object.keys(sandboxPrefs).length;
+    $("sandbox-memory-count").textContent = n ? `${n} custom server rule(s) saved in memory` : "Using fast unlocked player defaults";
+  }
 }
-const openSettingsModal = () => { updateAppearanceUI(); updateMaturityUI(); $("settings-modal").style.display = "flex"; };
+
+const openSettingsModal = () => {
+  updateAppearanceUI();
+  updateMaturityUI();
+  $("settings-modal").style.display = "flex";
+};
 const closeSettingsModal = () => { $("settings-modal").style.display = "none"; };
 
 function getDisplayTitle(a) {
   if (!a?.title) return "Unknown Title";
   if (typeof a.title === "string") return a.title;
   if (titleLang === "ROMAJI") return a.title.romaji || a.title.english || a.title.native || "Unknown Title";
-  return a.title.english || (a.synonyms || []).find((s) => /^[A-Za-z0-9\s:'"!?.,&\-()]+$/.test(s) && s.length > 2 && s.length < 75) || a.title.romaji || a.title.native || "Unknown Title";
+  const syn = (a.synonyms || []).find((s) => /^[A-Za-z0-9\s:'"!?.,&\-()]+$/.test(s) && s.length > 2 && s.length < 75);
+  return a.title.english || syn || a.title.romaji || a.title.native || "Unknown Title";
 }
-function getSecondaryTitle(a) { if (!a?.title || typeof a.title === "string") return ""; const p = getDisplayTitle(a), alt = titleLang === "ROMAJI" ? a.title.english : a.title.romaji; return alt && alt !== p ? alt : ""; }
 
-// Metadata, Deep Links & PWA
+function getSecondaryTitle(a) {
+  if (!a?.title || typeof a.title === "string") return "";
+  const p = getDisplayTitle(a);
+  const alt = titleLang === "ROMAJI" ? a.title.english : a.title.romaji;
+  return alt && alt !== p ? alt : "";
+}
+
 function updatePageMetadata(anime, ep) {
-  const defT = "VexinStream — Watch Anime Free | by VenixRyzen", defD = "Stream trending, airing, and classic anime free in HD with multi-source servers, Ad-Shield protection, and AniList sync. Created by VenixRyzen.", defI = "https://s4.anilist.co/file/anilistcdn/media/anime/banner/16498-8jpFCOcDmneX.jpg";
+  const defT = "VexinStream — Watch Anime Free | by VenixRyzen";
+  const defD = "Stream trending, airing, and classic anime free in HD with multi-source servers, Ad-Shield protection, and AniList sync. Created by VenixRyzen.";
+  const defI = "https://s4.anilist.co/file/anilistcdn/media/anime/banner/16498-8jpFCOcDmneX.jpg";
   const t = anime ? `Watch ${getDisplayTitle(anime)} Episode ${ep} — VexinStream` : defT;
   const d = anime ? (anime.description || defD).replace(/<[^>]+>/g, "").slice(0, 180) : defD;
   const img = anime ? (anime.bannerImage || getCoverImage(anime) || defI) : defI;
   document.title = t;
-  [["og-title",t],["og-description",d],["og-image",img],["twitter-title",t],["twitter-description",d],["twitter-image",img]].forEach(([id, v]) => $(id)?.setAttribute("content", v));
-  if (anime) { const u = new URL(window.location.href); u.searchParams.set("anime", anime.id); u.searchParams.set("ep", ep); window.history.replaceState({}, "", u.toString()); }
+  [
+    ["og-title", t], ["og-description", d], ["og-image", img],
+    ["twitter-title", t], ["twitter-description", d], ["twitter-image", img]
+  ].forEach(([id, v]) => $(id)?.setAttribute("content", v));
+  if (anime) {
+    const u = new URL(window.location.href);
+    u.searchParams.set("anime", anime.id);
+    u.searchParams.set("ep", ep);
+    window.history.replaceState({}, "", u.toString());
+  }
 }
 
 async function checkDeepLinkOnLoad() {
   const p = new URLSearchParams(window.location.search);
   if (p.get("user")) viewPublicProfile(p.get("user"));
-  const animeId = parseInt(p.get("anime"), 10); if (!animeId) return;
-  try { const data = await fetchAniList(`query($id:Int){Media(id:$id,type:ANIME){${MEDIA_FIELDS}}}`, { id: animeId }); if (data?.Media) openAnime(data.Media, parseInt(p.get("ep"), 10) || 1); } catch {}
+  const animeId = parseInt(p.get("anime"), 10);
+  if (!animeId) return;
+  try {
+    const data = await fetchAniList(`query($id:Int){Media(id:$id,type:ANIME){${MEDIA_FIELDS}}}`, { id: animeId });
+    if (data?.Media) openAnime(data.Media, parseInt(p.get("ep"), 10) || 1);
+  } catch {}
 }
 
-window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstallPrompt = e; $("header-install-btn").style.display = "inline-flex"; $("settings-install-row").style.display = "flex"; });
-window.addEventListener("appinstalled", () => { deferredInstallPrompt = null; $("header-install-btn").style.display = "none"; $("settings-install-row").style.display = "none"; });
-async function triggerInstallPWA() { if (deferredInstallPrompt) { deferredInstallPrompt.prompt(); const { outcome } = await deferredInstallPrompt.userChoice; if (outcome === "accepted") deferredInstallPrompt = null; } else if (isIosSafari()) $("ios-install-modal").style.display = "flex"; }
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  $("header-install-btn").style.display = "inline-flex";
+  $("settings-install-row").style.display = "flex";
+});
+
+window.addEventListener("appinstalled", () => {
+  deferredInstallPrompt = null;
+  $("header-install-btn").style.display = "none";
+  $("settings-install-row").style.display = "none";
+});
+
+async function triggerInstallPWA() {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    const { outcome } = await deferredInstallPrompt.userChoice;
+    if (outcome === "accepted") deferredInstallPrompt = null;
+  } else if (isIosSafari()) {
+    $("ios-install-modal").style.display = "flex";
+  }
+}
 const closeIosModal = () => { $("ios-install-modal").style.display = "none"; };
 
-// Filters & AniList GraphQL with Jikan Fallback
 function initFilterDropdowns() {
   const ySel = $("year-filter");
-  for (let y = new Date().getFullYear() + 1; y >= 1980; y--) ySel.add(new Option(String(y), String(y)));
+  for (let y = new Date().getFullYear() + 1; y >= 1980; y--) {
+    ySel.add(new Option(String(y), String(y)));
+  }
   buildGenrePills();
 }
+
 function buildGenrePills() {
-  const d = $("genre-pill-drawer"); if (!d) return; d.innerHTML = "";
+  const d = $("genre-pill-drawer");
+  if (!d) return;
+  d.innerHTML = "";
   const base = CATALOG.baseGenres || DEFAULT_CATALOG.baseGenres;
   const genres = maturityMode === "SFW" ? base : [...base, "Ecchi"];
   if (maturityMode === "SFW") selectedGenres.delete("Ecchi");
   genres.forEach((g) => {
-    const b = document.createElement("button"); b.type = "button"; b.className = "genre-pill" + (selectedGenres.has(g) ? " active" : ""); b.textContent = g;
-    b.onclick = () => { selectedGenres.has(g) ? selectedGenres.delete(g) : selectedGenres.add(g); buildGenrePills(); applyFilters(); };
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "genre-pill" + (selectedGenres.has(g) ? " active" : "");
+    b.textContent = g;
+    b.onclick = () => {
+      selectedGenres.has(g) ? selectedGenres.delete(g) : selectedGenres.add(g);
+      buildGenrePills();
+      applyFilters();
+    };
     d.appendChild(b);
   });
   $("genre-toggle-btn").textContent = `🏷️ Genres (${selectedGenres.size}) ▾`;
   $("clear-filters-btn").style.display = hasActiveFilters() ? "inline-block" : "none";
 }
+
 const toggleGenreDrawer = () => $("genre-pill-drawer").classList.toggle("open");
 const hasActiveFilters = () => selectedGenres.size > 0 || Boolean(selectedYear || selectedFormat || selectedStatus);
+
 function setAudioPreference(pref) {
   audioPreference = pref;
   document.querySelectorAll("#audio-filter-pills .audio-pill").forEach((b) => b.classList.toggle("active", b.dataset.audio === pref));
-  if (currentAnime && (pref === "SUB" || pref === "DUB")) { const i = EMBED_SERVERS.findIndex((s) => s.lang === pref.toLowerCase()); if (i !== -1) loadEmbedServer(i); }
+  if (currentAnime && (pref === "SUB" || pref === "DUB")) {
+    const i = EMBED_SERVERS.findIndex((s) => s.lang === pref.toLowerCase());
+    if (i !== -1) loadEmbedServer(i);
+  }
 }
-function applyFilters() { selectedYear = $("year-filter").value; selectedFormat = $("format-filter").value; selectedStatus = $("status-filter").value; buildGenrePills(); refreshCurrentCatalog(); }
-function clearFilters() { selectedGenres.clear(); selectedYear = selectedFormat = selectedStatus = ""; $("year-filter").value = $("format-filter").value = $("status-filter").value = ""; buildGenrePills(); refreshCurrentCatalog(); }
-function refreshCurrentCatalog() { if (currentTab === "SEARCH" && currentSearchTerm) runSearchQuery(currentSearchTerm); else if (currentTab === "WATCHLIST") renderWatchlist(); else if (!["SCHEDULE","LEADERBOARD"].includes(currentTab)) loadCatalog(currentTab); }
+
+function applyFilters() {
+  selectedYear = $("year-filter").value;
+  selectedFormat = $("format-filter").value;
+  selectedStatus = $("status-filter").value;
+  buildGenrePills();
+  refreshCurrentCatalog();
+}
+
+function clearFilters() {
+  selectedGenres.clear();
+  selectedYear = selectedFormat = selectedStatus = "";
+  $("year-filter").value = $("format-filter").value = $("status-filter").value = "";
+  buildGenrePills();
+  refreshCurrentCatalog();
+}
+
+function refreshCurrentCatalog() {
+  if (currentTab === "SEARCH" && currentSearchTerm) runSearchQuery(currentSearchTerm);
+  else if (currentTab === "WATCHLIST") renderWatchlist();
+  else if (!["SCHEDULE", "LEADERBOARD"].includes(currentTab)) loadCatalog(currentTab);
+}
 
 function hashQueryKey(str) {
   let h = 2166136261;
-  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
   return "vexin_gql_" + (h >>> 0).toString(36);
 }
 
 async function fetchAniList(query, variables = {}, attempt = 0) {
-  const cacheKey = !query.trim().startsWith("mutation") && !anilistToken ? hashQueryKey(query + JSON.stringify(variables)) : null;
-  if (cacheKey) { try { const c = sessionStorage.getItem(cacheKey); if (c) return JSON.parse(c); } catch {} }
-  const headers = { "Content-Type":"application/json", Accept:"application/json" };
+  const cacheKey = !query.trim().startsWith("mutation") && !anilistToken
+    ? hashQueryKey(query + JSON.stringify(variables))
+    : null;
+  if (cacheKey) {
+    try {
+      const c = sessionStorage.getItem(cacheKey);
+      if (c) return JSON.parse(c);
+    } catch {}
+  }
+  const headers = { "Content-Type": "application/json", Accept: "application/json" };
   if (anilistToken) headers.Authorization = `Bearer ${anilistToken}`;
   try {
-    const res = await fetchWithTimeout(ANILIST_API, { method:"POST", headers, body: JSON.stringify({ query, variables }) }, 12000);
+    const res = await fetchWithTimeout(ANILIST_API, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ query, variables })
+    }, 12000);
     if (!res.ok) throw new Error(`AniList HTTP ${res.status}`);
     const json = await res.json();
     if (json.errors) throw new Error(json.errors[0].message);
-    if (cacheKey && json.data) { try { sessionStorage.setItem(cacheKey, JSON.stringify(json.data)); } catch {} }
+    if (cacheKey && json.data) {
+      try { sessionStorage.setItem(cacheKey, JSON.stringify(json.data)); } catch {}
+    }
     return json.data;
   } catch (err) {
-    if (attempt < 1) { await new Promise((r) => setTimeout(r, 650)); return fetchAniList(query, variables, attempt + 1); }
+    if (attempt < 1) {
+      await new Promise((r) => setTimeout(r, 650));
+      return fetchAniList(query, variables, attempt + 1);
+    }
     throw err;
   }
 }
@@ -430,7 +812,9 @@ async function fetchAniList(query, variables = {}, attempt = 0) {
 async function fetchJikanFallback(mode = "TRENDING", search = "") {
   const endpoint = search
     ? `${JIKAN_API}/anime?q=${encodeURIComponent(search)}&limit=24&sfw=true`
-    : (mode === "AIRING" ? `${JIKAN_API}/seasons/now?limit=24&sfw=true` : (mode === "MOVIES" ? `${JIKAN_API}/top/anime?type=movie&limit=24` : `${JIKAN_API}/top/anime?filter=airing&limit=24`));
+    : (mode === "AIRING"
+      ? `${JIKAN_API}/seasons/now?limit=24&sfw=true`
+      : (mode === "MOVIES" ? `${JIKAN_API}/top/anime?type=movie&limit=24` : `${JIKAN_API}/top/anime?filter=airing&limit=24`));
   const res = await fetchWithTimeout(endpoint, {}, 10000);
   if (!res.ok) throw new Error(`Fallback HTTP ${res.status}`);
   const json = await res.json();
@@ -440,7 +824,10 @@ async function fetchJikanFallback(mode = "TRENDING", search = "") {
     isAdult: false,
     title: { romaji: m.title, english: m.title_english || m.title, native: m.title_japanese || m.title },
     synonyms: m.title_synonyms || [],
-    coverImage: { extraLarge: m.images?.jpg?.large_image_url, large: m.images?.jpg?.large_image_url || m.images?.jpg?.image_url },
+    coverImage: {
+      extraLarge: m.images?.jpg?.large_image_url,
+      large: m.images?.jpg?.large_image_url || m.images?.jpg?.image_url
+    },
     bannerImage: m.trailer?.images?.maximum_image_url || m.images?.jpg?.large_image_url,
     episodes: m.episodes || 24,
     status: m.airing ? "RELEASING" : "FINISHED",
@@ -461,45 +848,75 @@ const buildFilterVariables = (base = {}) => ({
   ...(maturityMode !== "MATURE" ? { isAdult: false } : {})
 });
 
-// Hero Carousel, Trending Sidebar & Catalog
 function setupHeroCarousel(list) {
   heroSlides = (list || []).filter((a) => a.bannerImage || getCoverImage(a)).slice(0, 6);
-  if (!heroSlides.length) { $("hero-banner").style.display = "none"; return; }
-  $("hero-dots").innerHTML = heroSlides.map((_, i) => `<button type="button" class="hero-dot${i===0?" active":""}" onclick="renderHeroSlide(${i})"></button>`).join("");
+  if (!heroSlides.length) {
+    $("hero-banner").style.display = "none";
+    return;
+  }
+  $("hero-dots").innerHTML = heroSlides
+    .map((_, i) => `<button type="button" class="hero-dot${i === 0 ? " active" : ""}" onclick="renderHeroSlide(${i})"></button>`)
+    .join("");
   renderHeroSlide(0);
   clearInterval(heroAutoTimer);
-  heroAutoTimer = setInterval(() => { if (currentTab === "TRENDING" && $("player-section").style.display !== "block") stepHeroSlide(1); }, 7500);
+  heroAutoTimer = setInterval(() => {
+    if (currentTab === "TRENDING" && $("player-section").style.display !== "block") stepHeroSlide(1);
+  }, 7500);
 }
+
 const stepHeroSlide = (d) => heroSlides.length && renderHeroSlide((heroSlideIndex + d + heroSlides.length) % heroSlides.length);
+
 function renderHeroSlide(idx) {
-  const a = heroSlides[idx]; if (!a) return; heroSlideIndex = idx;
+  const a = heroSlides[idx];
+  if (!a) return;
+  heroSlideIndex = idx;
   const bg = a.bannerImage || getCoverImage(a);
   $("hero-backdrop").style.backgroundImage = bg ? `url('${bg}')` : "none";
   $("hero-title").textContent = getDisplayTitle(a);
   $("hero-alt-title").textContent = getSecondaryTitle(a);
   const score = a.averageScore ? (a.averageScore / 10).toFixed(1) : "N/A";
-  $("hero-badges-row").innerHTML = `<span class="hero-stat-pill star">★ ${score}</span><span class="hero-stat-pill">${escapeHtml(a.format || "TV")}</span>${a.seasonYear ? `<span class="hero-stat-pill">${a.seasonYear}</span>` : ""}${a.episodes ? `<span class="hero-stat-pill">${a.episodes} Eps</span>` : ""}${(a.genres || []).slice(0, 3).map((g) => `<span class="hero-stat-pill">${escapeHtml(g)}</span>`).join("")}`;
+  $("hero-badges-row").innerHTML = [
+    `<span class="hero-stat-pill star">★ ${score}</span>`,
+    `<span class="hero-stat-pill">${escapeHtml(a.format || "TV")}</span>`,
+    a.seasonYear ? `<span class="hero-stat-pill">${a.seasonYear}</span>` : "",
+    a.episodes ? `<span class="hero-stat-pill">${a.episodes} Eps</span>` : "",
+    ...(a.genres || []).slice(0, 3).map((g) => `<span class="hero-stat-pill">${escapeHtml(g)}</span>`)
+  ].join("");
   $("hero-desc").textContent = (a.description || "Click Watch Now to stream immediately in HD.").replace(/<[^>]+>/g, "");
   $("hero-watch-btn").onclick = () => openAnime(a, 1);
-  const saved = watchlist.some((x) => x?.id === a.id), lb = $("hero-list-btn");
+  const saved = watchlist.some((x) => x?.id === a.id);
+  const lb = $("hero-list-btn");
   lb.textContent = saved ? "✓ IN MY LIST" : "+ MY LIST";
   lb.onclick = () => {
     const ex = watchlist.some((x) => x?.id === a.id);
     watchlist = ex ? watchlist.filter((x) => x?.id !== a.id) : [a, ...watchlist];
     localStorage.setItem("vexin_watchlist", JSON.stringify(watchlist));
-    renderHeroSlide(heroSlideIndex); pushToast(ex ? "Removed from My List" : "<strong>★ Added to My List!</strong>");
+    renderHeroSlide(heroSlideIndex);
+    pushToast(ex ? "Removed from My List" : "<strong>★ Added to My List!</strong>");
   };
   document.querySelectorAll("#hero-dots .hero-dot").forEach((d, i) => d.classList.toggle("active", i === idx));
   $("hero-banner").style.display = "flex";
 }
 
 function renderSidebarItems(items) {
-  const el = $("trending-sidebar-list"); if (!el) return;
+  const el = $("trending-sidebar-list");
+  if (!el) return;
   el.innerHTML = "";
   items.slice(0, 10).forEach((a, i) => {
-    const r = i + 1, ep = a.nextAiringEpisode ? `Ep ${a.nextAiringEpisode.episode - 1}` : (a.episodes ? `${a.episodes} Eps` : "Movie");
-    const row = document.createElement("div"); row.className = "ts-item"; row.onclick = () => openAnime(a, 1);
-    row.innerHTML = `<div class="ts-rank ${r<=3?`top-${r}`:""}">${r}</div><img class="ts-thumb" src="${escapeHtml(getCoverImage(a))}" alt="" loading="lazy"/><div class="ts-info"><div class="ts-title">${escapeHtml(getDisplayTitle(a))}</div><div class="ts-meta"><span class="ts-score">★ ${a.averageScore?(a.averageScore/10).toFixed(1):"—"}</span><span>•</span><span>${escapeHtml(a.format||"TV")}</span><span class="ts-ep-pill">${escapeHtml(ep)}</span></div></div>`;
+    const r = i + 1;
+    const ep = a.nextAiringEpisode ? `Ep ${a.nextAiringEpisode.episode - 1}` : (a.episodes ? `${a.episodes} Eps` : "Movie");
+    const row = document.createElement("div");
+    row.className = "ts-item";
+    row.onclick = () => openAnime(a, 1);
+    row.innerHTML = [
+      `<div class="ts-rank ${r <= 3 ? `top-${r}` : ""}">${r}</div>`,
+      `<img class="ts-thumb" src="${escapeHtml(getCoverImage(a))}" alt="" loading="lazy"/>`,
+      `<div class="ts-info">`,
+      `<div class="ts-title">${escapeHtml(getDisplayTitle(a))}</div>`,
+      `<div class="ts-meta"><span class="ts-score">★ ${a.averageScore ? (a.averageScore / 10).toFixed(1) : "—"}</span>`,
+      `<span>•</span><span>${escapeHtml(a.format || "TV")}</span>`,
+      `<span class="ts-ep-pill">${escapeHtml(ep)}</span></div></div>`
+    ].join("");
     el.appendChild(row);
   });
 }
@@ -507,33 +924,53 @@ function renderSidebarItems(items) {
 async function loadSidebarTrending(mode = "TRENDING") {
   currentSidebarTab = mode;
   document.querySelectorAll("#trending-sidebar .ts-tab").forEach((b) => b.classList.toggle("active", b.dataset.ts === mode));
-  const el = $("trending-sidebar-list"); if (!el) return;
+  const el = $("trending-sidebar-list");
+  if (!el) return;
   try {
-    const data = await fetchAniList(`query($sort:[MediaSort],$status:MediaStatus,$isAdult:Boolean){Page(page:1,perPage:16){media(type:ANIME,sort:$sort,status:$status,isAdult:$isAdult){${MEDIA_FIELDS}}}}`, {
+    const q = `query($sort:[MediaSort],$status:MediaStatus,$isAdult:Boolean){Page(page:1,perPage:16){media(type:ANIME,sort:$sort,status:$status,isAdult:$isAdult){${MEDIA_FIELDS}}}}`;
+    const data = await fetchAniList(q, {
       sort: [mode === "TRENDING" ? "TRENDING_DESC" : "POPULARITY_DESC"],
-      ...(mode === "AIRING" ? { status:"RELEASING" } : {}),
+      ...(mode === "AIRING" ? { status: "RELEASING" } : {}),
       isAdult: maturityMode === "MATURE" ? undefined : false
     });
     renderSidebarItems(filterAnimeByMaturity(data?.Page?.media || []));
   } catch {
-    try { renderSidebarItems(filterAnimeByMaturity(await fetchJikanFallback(mode))); }
-    catch { el.innerHTML = `<div style="color:var(--muted);font-size:.78rem;">Unable to load Top 10.</div>`; }
+    try {
+      renderSidebarItems(filterAnimeByMaturity(await fetchJikanFallback(mode)));
+    } catch {
+      el.innerHTML = `<div style="color:var(--muted);font-size:.78rem;">Unable to load Top 10.</div>`;
+    }
   }
 }
 
 async function loadCatalog(cat = "TRENDING") {
-  const grid = $("anime-grid"), titles = { TRENDING:"Trending Now", AIRING:"Top Airing This Season", POPULAR:"All-Time Most Popular", MOVIES:"Top Anime Movies" };
+  const grid = $("anime-grid");
+  const titles = {
+    TRENDING: "Trending Now",
+    AIRING: "Top Airing This Season",
+    POPULAR: "All-Time Most Popular",
+    MOVIES: "Top Anime Movies"
+  };
   $("section-title").textContent = titles[cat] || "Trending Now";
   grid.innerHTML = '<div class="loader">Loading anime catalog...</div>';
-  const vars = buildFilterVariables({ sort: [cat === "TRENDING" ? "TRENDING_DESC" : (cat === "MOVIES" ? "SCORE_DESC" : "POPULARITY_DESC")], ...(cat === "AIRING" ? { status:"RELEASING" } : {}), ...(cat === "MOVIES" ? { format:"MOVIE" } : {}) });
+  const vars = buildFilterVariables({
+    sort: [cat === "TRENDING" ? "TRENDING_DESC" : (cat === "MOVIES" ? "SCORE_DESC" : "POPULARITY_DESC")],
+    ...(cat === "AIRING" ? { status: "RELEASING" } : {}),
+    ...(cat === "MOVIES" ? { format: "MOVIE" } : {})
+  });
   let list = [];
   try {
-    const data = await fetchAniList(`query($sort:[MediaSort],$status:MediaStatus,$format:MediaFormat,$genres:[String],$seasonYear:Int,$isAdult:Boolean){Page(page:1,perPage:36){media(type:ANIME,sort:$sort,status:$status,format:$format,genre_in:$genres,seasonYear:$seasonYear,isAdult:$isAdult){${MEDIA_FIELDS}}}}`, vars);
+    const q = `query($sort:[MediaSort],$status:MediaStatus,$format:MediaFormat,$genres:[String],$seasonYear:Int,$isAdult:Boolean){Page(page:1,perPage:36){media(type:ANIME,sort:$sort,status:$status,format:$format,genre_in:$genres,seasonYear:$seasonYear,isAdult:$isAdult){${MEDIA_FIELDS}}}}`;
+    const data = await fetchAniList(q, vars);
     list = filterAnimeByMaturity(data?.Page?.media || []);
   } catch (e) {
     logDebug("AniList catalog fallback triggered: " + e.message);
-    try { list = filterAnimeByMaturity(await fetchJikanFallback(cat)); }
-    catch (e2) { grid.innerHTML = `<div class="loader">Failed to load catalog (${escapeHtml(e2.message)}). <button style="margin-top:.6rem;" onclick="loadCatalog('${cat}')">Retry</button></div>`; return; }
+    try {
+      list = filterAnimeByMaturity(await fetchJikanFallback(cat));
+    } catch (e2) {
+      grid.innerHTML = `<div class="loader">Failed to load catalog (${escapeHtml(e2.message)}). <button style="margin-top:.6rem;" onclick="loadCatalog('${cat}')">Retry</button></div>`;
+      return;
+    }
   }
   renderGrid(list);
   if (cat === "TRENDING" && !hasActiveFilters() && list.length) {
@@ -546,191 +983,384 @@ async function loadCatalog(cat = "TRENDING") {
 
 function handleSearch(e) {
   e.preventDefault();
-  const inp = $("search-input"), term = inp.value.trim();
-  if (term.toLowerCase() === DEV_SECRET_CODE) { inp.value = ""; return openDevModal(); }
+  const inp = $("search-input");
+  const term = inp.value.trim();
+  if (term.toLowerCase() === DEV_SECRET_CODE) {
+    inp.value = "";
+    return openDevModal();
+  }
   if (!term) return switchTab("TRENDING");
-  currentTab = "SEARCH"; currentSearchTerm = term; runSearchQuery(term);
+  currentTab = "SEARCH";
+  currentSearchTerm = term;
+  runSearchQuery(term);
 }
 
 async function runSearchQuery(term) {
-  setActiveNavTab(""); showCatalogView();
-  $("section-title").textContent = `Search Results for "${term}"`; $("hero-banner").style.display = "none";
-  const grid = $("anime-grid"); grid.innerHTML = '<div class="loader">Searching anime...</div>';
+  setActiveNavTab("");
+  showCatalogView();
+  $("section-title").textContent = `Search Results for "${term}"`;
+  $("hero-banner").style.display = "none";
+  const grid = $("anime-grid");
+  grid.innerHTML = '<div class="loader">Searching anime...</div>';
   try {
-    const data = await fetchAniList(`query($search:String,$genres:[String],$seasonYear:Int,$format:MediaFormat,$status:MediaStatus,$isAdult:Boolean){Page(page:1,perPage:36){media(type:ANIME,search:$search,sort:SEARCH_MATCH,genre_in:$genres,seasonYear:$seasonYear,format:$format,status:$status,isAdult:$isAdult){${MEDIA_FIELDS}}}}`, buildFilterVariables({ search: term }));
+    const q = `query($search:String,$genres:[String],$seasonYear:Int,$format:MediaFormat,$status:MediaStatus,$isAdult:Boolean){Page(page:1,perPage:36){media(type:ANIME,search:$search,sort:SEARCH_MATCH,genre_in:$genres,seasonYear:$seasonYear,format:$format,status:$status,isAdult:$isAdult){${MEDIA_FIELDS}}}}`;
+    const data = await fetchAniList(q, buildFilterVariables({ search: term }));
     renderGrid(filterAnimeByMaturity(data?.Page?.media || []));
   } catch {
-    try { renderGrid(filterAnimeByMaturity(await fetchJikanFallback("SEARCH", term))); }
-    catch (e) { grid.innerHTML = `<div class="loader">Search failed: ${escapeHtml(e.message)}</div>`; }
+    try {
+      renderGrid(filterAnimeByMaturity(await fetchJikanFallback("SEARCH", term)));
+    } catch (e) {
+      grid.innerHTML = `<div class="loader">Search failed: ${escapeHtml(e.message)}</div>`;
+    }
   }
 }
 
 async function playRandomAnime() {
   try {
-    const data = await fetchAniList(`query($page:Int,$isAdult:Boolean){Page(page:$page,perPage:20){media(type:ANIME,sort:POPULARITY_DESC,averageScore_greater:70,isAdult:$isAdult){${MEDIA_FIELDS}}}}`, { page: Math.floor(Math.random() * 25) + 1, isAdult: maturityMode === "MATURE" ? undefined : false });
+    const q = `query($page:Int,$isAdult:Boolean){Page(page:$page,perPage:20){media(type:ANIME,sort:POPULARITY_DESC,averageScore_greater:70,isAdult:$isAdult){${MEDIA_FIELDS}}}}`;
+    const data = await fetchAniList(q, {
+      page: Math.floor(Math.random() * 25) + 1,
+      isAdult: maturityMode === "MATURE" ? undefined : false
+    });
     const list = filterAnimeByMaturity(data?.Page?.media || []);
     if (list.length) openAnime(list[Math.floor(Math.random() * list.length)], 1);
-  } catch (e) { logDebug("Random anime error: " + e.message); }
+  } catch (e) {
+    logDebug("Random anime error: " + e.message);
+  }
 }
 
 function renderGrid(list) {
-  const grid = $("anime-grid"); grid.innerHTML = "";
+  const grid = $("anime-grid");
+  grid.innerHTML = "";
   if ($("result-count")) $("result-count").textContent = `(${list?.length || 0} ${list?.length ? "titles" : "results"})`;
-  if (!list?.length) { grid.innerHTML = '<div class="loader">No anime found matching your current filters or maturity setting.</div>'; return; }
+  if (!list?.length) {
+    grid.innerHTML = '<div class="loader">No anime found matching your current filters or maturity setting.</div>';
+    return;
+  }
   list.forEach((a) => {
-    const t = getDisplayTitle(a), eps = a.episodes ? `${a.episodes} Eps` : (a.status === "RELEASING" ? "Airing" : "Movie");
-    const card = document.createElement("div"); card.className = "card";
-    card.innerHTML = `<div class="card-poster-wrap"><div class="card-badge">★ ${a.averageScore?(a.averageScore/10).toFixed(1):"N/A"}</div><div class="card-format-badge">${escapeHtml(a.format||"TV")}</div><div class="card-ep-pill">${escapeHtml(eps)}</div>${(a.genres||[]).includes("Ecchi")?'<div class="card-ecchi-badge">ECCHI</div>':""}<img class="card-cover" src="${escapeHtml(getCoverImage(a))}" alt="${escapeHtml(t)}" loading="lazy"/><div class="card-play-overlay"><div class="card-play-circle">▶</div></div></div><div class="card-body"><div class="card-title">${escapeHtml(t)}</div><div class="card-meta">${a.seasonYear||""} • ${escapeHtml((a.genres||[]).slice(0,2).join(", "))}</div></div>`;
-    card.onclick = () => { const h = watchHistory.find((x) => x?.id === a.id); openAnime(a, h ? h.ep : 1); };
+    const t = getDisplayTitle(a);
+    const eps = a.episodes ? `${a.episodes} Eps` : (a.status === "RELEASING" ? "Airing" : "Movie");
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = [
+      `<div class="card-poster-wrap">`,
+      `<div class="card-badge">★ ${a.averageScore ? (a.averageScore / 10).toFixed(1) : "N/A"}</div>`,
+      `<div class="card-format-badge">${escapeHtml(a.format || "TV")}</div>`,
+      `<div class="card-ep-pill">${escapeHtml(eps)}</div>`,
+      (a.genres || []).includes("Ecchi") ? '<div class="card-ecchi-badge">ECCHI</div>' : "",
+      `<img class="card-cover" src="${escapeHtml(getCoverImage(a))}" alt="${escapeHtml(t)}" loading="lazy"/>`,
+      `<div class="card-play-overlay"><div class="card-play-circle">▶</div></div></div>`,
+      `<div class="card-body"><div class="card-title">${escapeHtml(t)}</div>`,
+      `<div class="card-meta">${a.seasonYear || ""} • ${escapeHtml((a.genres || []).slice(0, 2).join(", "))}</div></div>`
+    ].join("");
+    card.onclick = () => {
+      const h = watchHistory.find((x) => x?.id === a.id);
+      openAnime(a, h ? h.ep : 1);
+    };
     grid.appendChild(card);
   });
 }
 
-// Schedule
-const formatDateInput = (d) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-function setScheduleToday() { activeScheduleDate = new Date(); const s = formatDateInput(activeScheduleDate); $("schedule-date-picker").value = s; loadScheduleByDate(s); }
-function shiftScheduleDate(delta) { activeScheduleDate.setDate(activeScheduleDate.getDate() + delta); const s = formatDateInput(activeScheduleDate); $("schedule-date-picker").value = s; loadScheduleByDate(s); }
+const formatDateInput = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+function setScheduleToday() {
+  activeScheduleDate = new Date();
+  const s = formatDateInput(activeScheduleDate);
+  $("schedule-date-picker").value = s;
+  loadScheduleByDate(s);
+}
+
+function shiftScheduleDate(delta) {
+  activeScheduleDate.setDate(activeScheduleDate.getDate() + delta);
+  const s = formatDateInput(activeScheduleDate);
+  $("schedule-date-picker").value = s;
+  loadScheduleByDate(s);
+}
+
 async function loadScheduleByDate(dateStr) {
   if (!dateStr) return;
-  const [y, m, d] = dateStr.split("-").map(Number); activeScheduleDate = new Date(y, m - 1, d);
+  const [y, m, d] = dateStr.split("-").map(Number);
+  activeScheduleDate = new Date(y, m - 1, d);
   const start = Math.floor(new Date(y, m - 1, d, 0, 0, 0).getTime() / 1000);
-  $("schedule-subtitle").textContent = `Schedule for ${activeScheduleDate.toLocaleDateString(undefined, { weekday:"long", month:"long", day:"numeric", year:"numeric" })}`;
-  const listEl = $("schedule-list"); listEl.innerHTML = '<div class="loader">Loading airing schedule...</div>';
+  $("schedule-subtitle").textContent = `Schedule for ${activeScheduleDate.toLocaleDateString(undefined, {
+    weekday: "long", month: "long", day: "numeric", year: "numeric"
+  })}`;
+  const listEl = $("schedule-list");
+  listEl.innerHTML = '<div class="loader">Loading airing schedule...</div>';
   try {
-    const data = await fetchAniList(`query($s:Int,$e:Int){Page(page:1,perPage:50){airingSchedules(airingAt_greater:$s,airingAt_lesser:$e,sort:TIME){episode airingAt media{${MEDIA_FIELDS}}}}}`, { s: start, e: start + 86400 });
-    const raw = data?.Page?.airingSchedules || [], allowed = new Set(filterAnimeByMaturity(raw.map((x) => x.media)).map((x) => x.id));
+    const q = `query($s:Int,$e:Int){Page(page:1,perPage:50){airingSchedules(airingAt_greater:$s,airingAt_lesser:$e,sort:TIME){episode airingAt media{${MEDIA_FIELDS}}}}}`;
+    const data = await fetchAniList(q, { s: start, e: start + 86400 });
+    const raw = data?.Page?.airingSchedules || [];
+    const allowed = new Set(filterAnimeByMaturity(raw.map((x) => x.media)).map((x) => x.id));
     const items = raw.filter((x) => x.media && allowed.has(x.media.id));
-    if (!items.length) { listEl.innerHTML = '<div class="loader">No scheduled episodes found for this date.</div>'; return; }
-    const now = Math.floor(Date.now() / 1000); listEl.innerHTML = "";
+    if (!items.length) {
+      listEl.innerHTML = '<div class="loader">No scheduled episodes found for this date.</div>';
+      return;
+    }
+    const now = Math.floor(Date.now() / 1000);
+    listEl.innerHTML = "";
     items.forEach((it) => {
-      const a = it.media, aired = it.airingAt <= now, row = document.createElement("div"); row.className = "sched-item";
-      row.innerHTML = `<div class="sched-time">${new Date(it.airingAt*1000).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}</div><img src="${escapeHtml(getCoverImage(a))}" alt="" loading="lazy"/><div class="sched-info"><div class="sched-title">${escapeHtml(getDisplayTitle(a))}</div><div class="sched-meta">Episode ${it.episode} • ${a.format||"TV"} • ${(a.genres||[]).slice(0,3).join(", ")}</div></div><div class="sched-badge ${aired?"aired":""}">${aired?"✓ Aired — Watch":`Ep ${it.episode} Upcoming`}</div>`;
+      const a = it.media;
+      const aired = it.airingAt <= now;
+      const row = document.createElement("div");
+      row.className = "sched-item";
+      row.innerHTML = [
+        `<div class="sched-time">${new Date(it.airingAt * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</div>`,
+        `<img src="${escapeHtml(getCoverImage(a))}" alt="" loading="lazy"/>`,
+        `<div class="sched-info"><div class="sched-title">${escapeHtml(getDisplayTitle(a))}</div>`,
+        `<div class="sched-meta">Episode ${it.episode} • ${a.format || "TV"} • ${(a.genres || []).slice(0, 3).join(", ")}</div></div>`,
+        `<div class="sched-badge ${aired ? "aired" : ""}">${aired ? "✓ Aired — Watch" : `Ep ${it.episode} Upcoming`}</div>`
+      ].join("");
       row.onclick = () => openAnime(a, Math.max(1, aired ? it.episode : it.episode - 1));
       listEl.appendChild(row);
     });
-  } catch (e) { listEl.innerHTML = `<div class="loader">Failed to load schedule: ${escapeHtml(e.message)}</div>`; }
+  } catch (e) {
+    listEl.innerHTML = `<div class="loader">Failed to load schedule: ${escapeHtml(e.message)}</div>`;
+  }
 }
 
-// Player, Ad-Shield Sandbox Memory & Episodes
-const isServerSandboxed = (key) => Object.prototype.hasOwnProperty.call(sandboxPrefs, key) ? Boolean(sandboxPrefs[key]) : Boolean(EMBED_SERVERS.find((s) => s.key === key)?.defaultSandbox);
-function toggleServerAdShield() { if (currentServerType !== "embed") return; const k = EMBED_SERVERS[currentServerIndex].key; sandboxPrefs[k] = !isServerSandboxed(k); localStorage.setItem("vexin_sandbox_prefs", JSON.stringify(sandboxPrefs)); renderServerButtons(); loadEmbedServer(currentServerIndex); updateAppearanceUI(); }
-function resetSandboxMemory() { sandboxPrefs = {}; localStorage.removeItem("vexin_sandbox_prefs"); updateAppearanceUI(); if (currentAnime && currentServerType === "embed") { renderServerButtons(); loadEmbedServer(currentServerIndex); } }
+const isServerSandboxed = (key) => Object.prototype.hasOwnProperty.call(sandboxPrefs, key)
+  ? Boolean(sandboxPrefs[key])
+  : Boolean(EMBED_SERVERS.find((s) => s.key === key)?.defaultSandbox);
+
+function toggleServerAdShield() {
+  if (currentServerType !== "embed") return;
+  const k = EMBED_SERVERS[currentServerIndex].key;
+  sandboxPrefs[k] = !isServerSandboxed(k);
+  localStorage.setItem("vexin_sandbox_prefs", JSON.stringify(sandboxPrefs));
+  renderServerButtons();
+  loadEmbedServer(currentServerIndex);
+  updateAppearanceUI();
+}
+
+function resetSandboxMemory() {
+  sandboxPrefs = {};
+  localStorage.removeItem("vexin_sandbox_prefs");
+  updateAppearanceUI();
+  if (currentAnime && currentServerType === "embed") {
+    renderServerButtons();
+    loadEmbedServer(currentServerIndex);
+  }
+}
 
 function updateAdShieldUI(srv) {
-  const btn = $("ad-shield-btn"), txt = $("shield-notice-text"), rec = $("adblock-recommend");
-  if (currentServerType !== "embed") { btn.style.display = "none"; txt.innerHTML = "<strong>⚡ Direct HLS Mode:</strong> Clean native stream with 144p–1080p quality, codec &amp; speed controls."; rec.style.display = "none"; return; }
+  const btn = $("ad-shield-btn");
+  const txt = $("shield-notice-text");
+  const rec = $("adblock-recommend");
+  if (currentServerType !== "embed") {
+    btn.style.display = "none";
+    txt.innerHTML = "<strong>⚡ Direct HLS Mode:</strong> Clean native stream with 144p–1080p quality, codec &amp; speed controls.";
+    rec.style.display = "none";
+    return;
+  }
   btn.style.display = "inline-block";
   const on = isServerSandboxed(srv.key);
-  btn.className = on ? "shield-on" : "shield-off"; btn.textContent = on ? "🛡️ Ad-Shield: ON" : "⚠️ Ad-Shield: OFF";
-  txt.innerHTML = on ? `<strong>🛡️ Ad-Shield ON (${escapeHtml(srv.name)}):</strong> Pop-ups blocked. If video won't load, tap <strong>Ad-Shield: ON</strong> to turn OFF or hit <strong>⚡ Next Server</strong>.` : `<strong>▶️ Direct Embed (${escapeHtml(srv.name)}):</strong> Unrestricted player loaded. If buffering or offline, tap <strong>⚡ Next Server</strong>.`;
+  btn.className = on ? "shield-on" : "shield-off";
+  btn.textContent = on ? "🛡️ Ad-Shield: ON" : "⚠️ Ad-Shield: OFF";
+  txt.innerHTML = on
+    ? `<strong>🛡️ Ad-Shield ON (${escapeHtml(srv.name)}):</strong> Pop-ups blocked. If video won't load, tap <strong>Ad-Shield: ON</strong> to turn OFF or hit <strong>⚡ Next Server</strong>.`
+    : `<strong>▶️ Direct Embed (${escapeHtml(srv.name)}):</strong> Unrestricted player loaded. If buffering or offline, tap <strong>⚡ Next Server</strong>.`;
   rec.style.display = !on && !isBraveBrowser ? "block" : "none";
 }
 
 function openAnime(anime, ep = 1) {
-  currentAnime = anime; currentEpisode = ep; anilistSyncedThisEp = xpAwardedThisEp = false;
+  currentAnime = anime;
+  currentEpisode = ep;
+  anilistSyncedThisEp = xpAwardedThisEp = false;
   syncOptimizerUI();
-  const sec = $("player-section"); sec.style.display = "block"; sec.scrollIntoView({ behavior:"smooth", block:"start" });
-  $("now-playing-title").textContent = getDisplayTitle(anime); $("anilist-sync-toast").textContent = "";
+  const sec = $("player-section");
+  sec.style.display = "block";
+  sec.scrollIntoView({ behavior: "smooth", block: "start" });
+  $("now-playing-title").textContent = getDisplayTitle(anime);
+  $("anilist-sync-toast").textContent = "";
   $("anime-synopsis").textContent = (anime.description || "No synopsis available.").replace(/<[^>]+>/g, "");
-  renderServerButtons(); renderEpisodeButtons(); updateWatchlistButton();
-  if (networkMode === "ultralow" && API_SERVERS.length) return loadApiServer(audioPreference === "DUB" ? Math.max(0, API_SERVERS.findIndex((s) => s.lang === "dub")) : 0);
+  renderServerButtons();
+  renderEpisodeButtons();
+  updateWatchlistButton();
+  if (networkMode === "ultralow" && API_SERVERS.length) {
+    return loadApiServer(audioPreference === "DUB" ? Math.max(0, API_SERVERS.findIndex((s) => s.lang === "dub")) : 0);
+  }
   const dubIdx = audioPreference === "DUB" ? EMBED_SERVERS.findIndex((s) => s.lang === "dub") : -1;
   loadEmbedServer(dubIdx !== -1 ? dubIdx : 0);
 }
 
-function closePlayer() { clearTimeout(embedWatchdogTimer); destroyHls(); $("video-frame").src = "about:blank"; $("player-section").style.display = "none"; currentAnime = null; updatePageMetadata(null); }
+function closePlayer() {
+  clearTimeout(embedWatchdogTimer);
+  destroyHls();
+  $("video-frame").src = "about:blank";
+  $("player-section").style.display = "none";
+  currentAnime = null;
+  updatePageMetadata(null);
+}
 
 function renderServerButtons() {
-  $("embed-server-bar").innerHTML = ""; $("api-server-bar").innerHTML = "";
+  $("embed-server-bar").innerHTML = "";
+  $("api-server-bar").innerHTML = "";
   EMBED_SERVERS.forEach((s, i) => {
-    const b = document.createElement("button"); b.className = "srv-btn" + (currentServerType === "embed" && currentServerIndex === i ? " active" : "");
-    b.innerHTML = `${escapeHtml(s.name)} <span class="shield-dot">${isServerSandboxed(s.key)?"🛡️":"▶️"}</span>`; b.onclick = () => loadEmbedServer(i);
+    const b = document.createElement("button");
+    b.className = "srv-btn" + (currentServerType === "embed" && currentServerIndex === i ? " active" : "");
+    b.innerHTML = `${escapeHtml(s.name)} <span class="shield-dot">${isServerSandboxed(s.key) ? "🛡️" : "▶️"}</span>`;
+    b.onclick = () => loadEmbedServer(i);
     $("embed-server-bar").appendChild(b);
   });
   API_SERVERS.forEach((s, i) => {
-    const b = document.createElement("button"); b.className = "srv-btn" + (currentServerType === "api" && currentServerIndex === i ? " active" : "");
-    b.textContent = s.name; b.onclick = () => loadApiServer(i); $("api-server-bar").appendChild(b);
+    const b = document.createElement("button");
+    b.className = "srv-btn" + (currentServerType === "api" && currentServerIndex === i ? " active" : "");
+    b.textContent = s.name;
+    b.onclick = () => loadApiServer(i);
+    $("api-server-bar").appendChild(b);
   });
 }
 
 const getReleasedEpisodeCount = (a) => a.nextAiringEpisode?.episode > 1 ? a.nextAiringEpisode.episode - 1 : (a.episodes > 0 ? a.episodes : 24);
+
 function renderEpisodeButtons() {
-  const g = $("episode-grid"); g.innerHTML = "";
-  const total = getReleasedEpisodeCount(currentAnime), maxW = watchHistory.find((h) => h?.id === currentAnime.id)?.ep || 0;
+  const g = $("episode-grid");
+  g.innerHTML = "";
+  const total = getReleasedEpisodeCount(currentAnime);
+  const maxW = watchHistory.find((h) => h?.id === currentAnime.id)?.ep || 0;
   for (let ep = 1; ep <= total; ep++) {
     const b = document.createElement("button");
     b.className = "ep-btn" + (ep === currentEpisode ? " active" : (ep <= maxW ? " watched" : ""));
-    b.textContent = ep; b.onclick = () => selectEpisode(ep); g.appendChild(b);
+    b.textContent = ep;
+    b.onclick = () => selectEpisode(ep);
+    g.appendChild(b);
   }
 }
-function jumpToEpisode() { const v = parseInt($("ep-jump-input").value, 10); if (v >= 1 && currentAnime) { selectEpisode(Math.min(v, getReleasedEpisodeCount(currentAnime))); $("ep-jump-input").value = ""; } }
+
+function jumpToEpisode() {
+  const v = parseInt($("ep-jump-input").value, 10);
+  if (v >= 1 && currentAnime) {
+    selectEpisode(Math.min(v, getReleasedEpisodeCount(currentAnime)));
+    $("ep-jump-input").value = "";
+  }
+}
+
 function selectEpisode(ep, markPrev = false) {
   if (markPrev && currentAnime && ep > currentEpisode) awardWatchXp(currentAnime, currentEpisode);
-  currentEpisode = ep; anilistSyncedThisEp = xpAwardedThisEp = false; $("anilist-sync-toast").textContent = ""; renderEpisodeButtons();
+  currentEpisode = ep;
+  anilistSyncedThisEp = xpAwardedThisEp = false;
+  $("anilist-sync-toast").textContent = "";
+  renderEpisodeButtons();
   currentServerType === "embed" ? loadEmbedServer(currentServerIndex) : loadApiServer(currentServerIndex);
 }
-function changeEpisode(d, markCur = false) { const n = currentEpisode + d; if (n >= 1 && n <= getReleasedEpisodeCount(currentAnime)) selectEpisode(n, markCur && d > 0); }
+
+function changeEpisode(d, markCur = false) {
+  const n = currentEpisode + d;
+  if (n >= 1 && n <= getReleasedEpisodeCount(currentAnime)) selectEpisode(n, markCur && d > 0);
+}
 
 function loadEmbedServer(idx) {
-  clearTimeout(embedWatchdogTimer); destroyHls(); currentServerType = "embed"; currentServerIndex = idx; renderServerButtons();
-  const srv = EMBED_SERVERS[idx], url = srv.url(currentAnime.id, currentEpisode, currentAnime.idMal), sb = isServerSandboxed(srv.key);
+  clearTimeout(embedWatchdogTimer);
+  destroyHls();
+  currentServerType = "embed";
+  currentServerIndex = idx;
+  renderServerButtons();
+  const srv = EMBED_SERVERS[idx];
+  const url = srv.url(currentAnime.id, currentEpisode, currentAnime.idMal);
+  const sb = isServerSandboxed(srv.key);
   $("hls-status").style.display = $("hls-video").style.display = $("hls-hotkey-bar").style.display = "none";
-  updateAdShieldUI(srv); updateStreamTechBadge();
-  const nf = document.createElement("iframe"); nf.id = "video-frame"; nf.allowFullscreen = true; nf.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture"; nf.referrerPolicy = "origin"; nf.style.display = "block";
+  updateAdShieldUI(srv);
+  updateStreamTechBadge();
+  const nf = document.createElement("iframe");
+  nf.id = "video-frame";
+  nf.allowFullscreen = true;
+  nf.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
+  nf.referrerPolicy = "origin";
+  nf.style.display = "block";
   if (sb) nf.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-presentation allow-encrypted-media");
-  let loaded = false; nf.onload = () => { loaded = true; clearTimeout(embedWatchdogTimer); };
-  nf.src = url; $("video-frame").replaceWith(nf);
-  embedWatchdogTimer = setTimeout(() => { if (!loaded && currentAnime && currentServerType === "embed") $("shield-notice-text").innerHTML = `<strong>⏳ ${escapeHtml(srv.name)} is taking a while:</strong> Tap <strong>⚡ Next Server</strong> or pick a <strong>Direct HLS</strong> server below.`; }, 10000);
+  let loaded = false;
+  nf.onload = () => {
+    loaded = true;
+    clearTimeout(embedWatchdogTimer);
+  };
+  nf.src = url;
+  $("video-frame").replaceWith(nf);
+  embedWatchdogTimer = setTimeout(() => {
+    if (!loaded && currentAnime && currentServerType === "embed") {
+      $("shield-notice-text").innerHTML = `<strong>⏳ ${escapeHtml(srv.name)} is taking a while:</strong> Tap <strong>⚡ Next Server</strong> or pick a <strong>Direct HLS</strong> server below.`;
+    }
+  }, 10000);
   $("now-playing-meta").textContent = `Episode ${currentEpisode} • Server: ${srv.name}`;
-  updatePageMetadata(currentAnime, currentEpisode); saveWatchHistory(currentAnime, currentEpisode); logDebug(`Loaded embed [${srv.name}] sandbox=${sb}: ${url}`);
+  updatePageMetadata(currentAnime, currentEpisode);
+  saveWatchHistory(currentAnime, currentEpisode);
+  logDebug(`Loaded embed [${srv.name}] sandbox=${sb}: ${url}`);
 }
 const switchToPrimaryServer = () => loadEmbedServer(0);
 
-// Anivexa-API Direct HLS Streamer + Anti-Buffer Stall Watchdog
 async function loadApiServer(idx, retry = 0) {
-  clearTimeout(embedWatchdogTimer); destroyHls(); currentServerType = "api"; currentServerIndex = idx; renderServerButtons();
-  const srv = API_SERVERS[idx]; updateAdShieldUI(srv);
-  const frame = $("video-frame"), video = $("hls-video"), box = $("hls-status"), txt = $("hls-status-text");
-  frame.style.display = video.style.display = "none"; frame.src = "about:blank"; box.style.display = "flex";
+  clearTimeout(embedWatchdogTimer);
+  destroyHls();
+  currentServerType = "api";
+  currentServerIndex = idx;
+  renderServerButtons();
+  const srv = API_SERVERS[idx];
+  updateAdShieldUI(srv);
+  const frame = $("video-frame");
+  const video = $("hls-video");
+  const box = $("hls-status");
+  const txt = $("hls-status-text");
+  frame.style.display = video.style.display = "none";
+  frame.src = "about:blank";
+  box.style.display = "flex";
   txt.textContent = `Connecting to ${srv.name} (Waking stream engine)...`;
   $("now-playing-meta").textContent = `Episode ${currentEpisode} • Server: ${srv.name}`;
   updatePageMetadata(currentAnime, currentEpisode);
 
   try {
-    const q = currentAnime.title.romaji || currentAnime.title.english, sKey = `vexin_api_s_${srv.provider}_${q}`;
+    const q = currentAnime.title.romaji || currentAnime.title.english;
+    const sKey = `vexin_api_s_${srv.provider}_${q}`;
     let results = JSON.parse(sessionStorage.getItem(sKey) || "null");
     if (!results) {
       const r = await fetchWithTimeout(`${ANIVEXA_API_URL}/api/search?provider=${srv.provider}&q=${encodeURIComponent(q)}`, {}, 22000);
       if (!r.ok) throw new Error(`Search HTTP ${r.status}`);
-      const d = await r.json(); results = d.results || d.data || d || [];
-      if (Array.isArray(results) && results.length) try { sessionStorage.setItem(sKey, JSON.stringify(results)); } catch {}
+      const d = await r.json();
+      results = d.results || d.data || d || [];
+      if (Array.isArray(results) && results.length) {
+        try { sessionStorage.setItem(sKey, JSON.stringify(results)); } catch {}
+      }
     }
     if (!Array.isArray(results) || !results.length) throw new Error("No matching anime on provider");
 
-    const aid = results[0].id || results[0].slug || results[0].url, eKey = `vexin_api_e_${srv.provider}_${aid}`;
+    const aid = results[0].id || results[0].slug || results[0].url;
+    const eKey = `vexin_api_e_${srv.provider}_${aid}`;
     txt.textContent = `Fetching Episode ${currentEpisode} from ${srv.name}...`;
     let eps = JSON.parse(sessionStorage.getItem(eKey) || "null");
     if (!eps) {
       const r = await fetchWithTimeout(`${ANIVEXA_API_URL}/api/episodes?provider=${srv.provider}&id=${encodeURIComponent(aid)}`, {}, 15000);
       if (!r.ok) throw new Error(`Episodes HTTP ${r.status}`);
-      const d = await r.json(); eps = d.episodes || d.data || d || [];
-      if (Array.isArray(eps) && eps.length) try { sessionStorage.setItem(eKey, JSON.stringify(eps)); } catch {}
+      const d = await r.json();
+      eps = d.episodes || d.data || d || [];
+      if (Array.isArray(eps) && eps.length) {
+        try { sessionStorage.setItem(eKey, JSON.stringify(eps)); } catch {}
+      }
     }
     const target = eps.find((e) => Number(e.number || e.episode) === currentEpisode) || eps[currentEpisode - 1];
     if (!target) throw new Error(`Episode ${currentEpisode} not found`);
 
     txt.textContent = `Extracting adaptive stream (${preferredQuality === "auto" ? "Auto" : preferredQuality + "p"})...`;
-    const r = await fetchWithTimeout(`${ANIVEXA_API_URL}/api/stream?provider=${srv.provider}&id=${encodeURIComponent(target.id || target.episodeId || target.url)}&lang=${srv.lang}&codec=${encodeURIComponent(preferredCodec)}`, {}, 15000);
+    const r = await fetchWithTimeout(
+      `${ANIVEXA_API_URL}/api/stream?provider=${srv.provider}&id=${encodeURIComponent(target.id || target.episodeId || target.url)}&lang=${srv.lang}&codec=${encodeURIComponent(preferredCodec)}`,
+      {},
+      15000
+    );
     if (!r.ok) throw new Error(`Stream HTTP ${r.status}`);
-    const sd = await r.json(), srcs = sd.sources || sd.data?.sources || [];
+    const sd = await r.json();
+    const srcs = sd.sources || sd.data?.sources || [];
     const finalUrl = (srcs.find((s) => (s.url || "").includes(".m3u8")) || srcs[0])?.url || sd.url || sd.stream;
     if (!finalUrl) throw new Error("No playable stream URL returned");
 
-    box.style.display = "none"; video.style.display = "block"; $("hls-hotkey-bar").style.display = "block";
-    attachHlsStream(video, finalUrl); saveWatchHistory(currentAnime, currentEpisode);
+    box.style.display = "none";
+    video.style.display = "block";
+    $("hls-hotkey-bar").style.display = "block";
+    attachHlsStream(video, finalUrl);
+    saveWatchHistory(currentAnime, currentEpisode);
   } catch (err) {
     logDebug(`API Error (${srv.name}): ${err.message}`);
-    if (retry < 2 && idx + 1 < API_SERVERS.length) { txt.textContent = `⚠️ ${srv.name} unavailable — auto-switching to ${API_SERVERS[idx + 1].name}...`; return setTimeout(() => loadApiServer(idx + 1, retry + 1), 600); }
+    if (retry < 2 && idx + 1 < API_SERVERS.length) {
+      txt.textContent = `⚠️ ${srv.name} unavailable — auto-switching to ${API_SERVERS[idx + 1].name}...`;
+      return setTimeout(() => loadApiServer(idx + 1, retry + 1), 600);
+    }
     txt.innerHTML = `⚠️ ${escapeHtml(srv.name)} unavailable (${escapeHtml(err.message)}).<br/>Tap <strong>⚡ Next Server</strong> or select <strong>VidLink Pro / Vidnest</strong> above.`;
   }
 }
@@ -740,7 +1370,11 @@ function attachHlsStream(video, streamUrl) {
   const saved = watchHistory.find((h) => h?.id === currentAnime.id && h.ep === currentEpisode);
   const resumeAt = saved?.timestamp > 5 ? saved.timestamp : 0;
   video.playbackRate = playbackSpeed;
-  const onReady = () => { video.playbackRate = playbackSpeed; if (resumeAt > 0 && video.duration && resumeAt < video.duration - 15) video.currentTime = resumeAt; video.play().catch(() => {}); };
+  const onReady = () => {
+    video.playbackRate = playbackSpeed;
+    if (resumeAt > 0 && video.duration && resumeAt < video.duration - 15) video.currentTime = resumeAt;
+    video.play().catch(() => {});
+  };
 
   if (window.Hls && Hls.isSupported() && streamUrl.includes(".m3u8")) {
     const low = networkMode === "ultralow" || preferredQuality === "144" || preferredQuality === "240";
@@ -766,22 +1400,41 @@ function attachHlsStream(video, streamUrl) {
       manifestLoadingTimeOut: 12000,
       levelLoadingTimeOut: 12000
     });
-    hlsInstance.loadSource(streamUrl); hlsInstance.attachMedia(video);
-    hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => { populateDynamicHlsQualityOptions(); applyHlsQualityAndCodec(); updateStreamTechBadge(); onReady(); });
+    hlsInstance.loadSource(streamUrl);
+    hlsInstance.attachMedia(video);
+    hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => {
+      populateDynamicHlsQualityOptions();
+      applyHlsQualityAndCodec();
+      updateStreamTechBadge();
+      onReady();
+    });
     hlsInstance.on(Hls.Events.LEVEL_SWITCHED, updateStreamTechBadge);
     hlsInstance.on(Hls.Events.ERROR, (_e, d) => {
       if (!d?.fatal) return;
       if (d.type === Hls.ErrorTypes.NETWORK_ERROR) hlsInstance.startLoad();
       else if (d.type === Hls.ErrorTypes.MEDIA_ERROR) hlsInstance.recoverMediaError();
-      else { destroyHls(); $("hls-status").style.display = "flex"; $("hls-status-text").textContent = "⚠️ Stream interrupted. Tap ⚡ Next Server to continue."; }
+      else {
+        destroyHls();
+        $("hls-status").style.display = "flex";
+        $("hls-status-text").textContent = "⚠️ Stream interrupted. Tap ⚡ Next Server to continue.";
+      }
     });
-  } else { video.src = streamUrl; video.onloadedmetadata = () => { updateStreamTechBadge(); onReady(); }; }
+  } else {
+    video.src = streamUrl;
+    video.onloadedmetadata = () => {
+      updateStreamTechBadge();
+      onReady();
+    };
+  }
 
-  // Anti-Buffer Stall Recovery Watchdog
-  let lastProgressTime = 0, stallCount = 0;
+  let lastProgressTime = 0;
+  let stallCount = 0;
   clearInterval(stallWatchdogTimer);
   stallWatchdogTimer = setInterval(() => {
-    if (!currentAnime || currentServerType !== "api" || video.paused || video.ended || video.readyState >= 3) { stallCount = 0; return; }
+    if (!currentAnime || currentServerType !== "api" || video.paused || video.ended || video.readyState >= 3) {
+      stallCount = 0;
+      return;
+    }
     if (Math.abs(video.currentTime - lastProgressTime) < 0.1) {
       stallCount++;
       if (stallCount >= 4) {
@@ -803,23 +1456,47 @@ function attachHlsStream(video, streamUrl) {
   video.ontimeupdate = () => {
     if (!currentAnime || !video.duration) return;
     const now = Math.floor(video.currentTime);
-    if (Math.abs(now - lastSec) >= 5) { lastSec = now; saveWatchHistory(currentAnime, currentEpisode, video.currentTime, video.duration); }
-    if (!anilistSyncedThisEp && video.currentTime / video.duration >= 0.82) { anilistSyncedThisEp = true; syncEpisodeToAniList(currentAnime.id, currentEpisode); }
-    if (!xpAwardedThisEp && video.currentTime / video.duration >= 0.82) { xpAwardedThisEp = true; awardWatchXp(currentAnime, currentEpisode); }
+    if (Math.abs(now - lastSec) >= 5) {
+      lastSec = now;
+      saveWatchHistory(currentAnime, currentEpisode, video.currentTime, video.duration);
+    }
+    if (!anilistSyncedThisEp && video.currentTime / video.duration >= 0.82) {
+      anilistSyncedThisEp = true;
+      syncEpisodeToAniList(currentAnime.id, currentEpisode);
+    }
+    if (!xpAwardedThisEp && video.currentTime / video.duration >= 0.82) {
+      xpAwardedThisEp = true;
+      awardWatchXp(currentAnime, currentEpisode);
+    }
   };
-  video.onended = () => { if (!xpAwardedThisEp && currentAnime) { xpAwardedThisEp = true; awardWatchXp(currentAnime, currentEpisode); } if (autoNextEnabled) changeEpisode(1, false); };
+
+  video.onended = () => {
+    if (!xpAwardedThisEp && currentAnime) {
+      xpAwardedThisEp = true;
+      awardWatchXp(currentAnime, currentEpisode);
+    }
+    if (autoNextEnabled) changeEpisode(1, false);
+  };
 }
 
 function destroyHls() {
   clearInterval(stallWatchdogTimer);
-  if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
+  if (hlsInstance) {
+    hlsInstance.destroy();
+    hlsInstance = null;
+  }
   activeStreamUrl = "";
-  const v = $("hls-video"); v.ontimeupdate = v.onended = null; v.pause(); v.removeAttribute("src"); v.load();
+  const v = $("hls-video");
+  v.ontimeupdate = v.onended = null;
+  v.pause();
+  v.removeAttribute("src");
+  v.load();
 }
 
 document.addEventListener("keydown", (e) => {
-  if (["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName) || currentServerType !== "api" || !currentAnime) return;
-  const v = $("hls-video"); if (!v || v.style.display === "none") return;
+  if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName) || currentServerType !== "api" || !currentAnime) return;
+  const v = $("hls-video");
+  if (!v || v.style.display === "none") return;
   if (e.code === "Space") { e.preventDefault(); v.paused ? v.play() : v.pause(); }
   else if (e.key === "f" || e.key === "F") { e.preventDefault(); document.fullscreenElement ? document.exitFullscreen() : $("player-wrapper").requestFullscreen().catch(() => {}); }
   else if (e.key === "m" || e.key === "M") { e.preventDefault(); v.muted = !v.muted; }
@@ -828,131 +1505,412 @@ document.addEventListener("keydown", (e) => {
   else if (e.key === "[") { e.preventDefault(); setPlaybackSpeed(Math.max(0.5, +(playbackSpeed - 0.25).toFixed(2))); }
 });
 
-// Continue Watching, Watchlist & Navigation
 const formatSeconds = (s) => `${Math.floor(Math.max(0, Math.floor(s || 0)) / 60)}:${String(Math.max(0, Math.floor(s || 0)) % 60).padStart(2, "0")}`;
+
 function saveWatchHistory(a, ep, ts = 0, dur = 0) {
   if (!a?.id) return;
   const ex = watchHistory.find((h) => h?.id === a.id);
-  watchHistory = [{ ...a, ep, timestamp: ts > 0 ? ts : (ex?.ep === ep ? ex.timestamp : 0), duration: dur > 0 ? dur : (ex?.ep === ep ? ex.duration : 0), updatedAt: Date.now() }, ...watchHistory.filter((h) => h?.id !== a.id)].slice(0, 20);
-  localStorage.setItem("vexin_history", JSON.stringify(watchHistory)); renderContinueWatching();
+  watchHistory = [
+    {
+      ...a,
+      ep,
+      timestamp: ts > 0 ? ts : (ex?.ep === ep ? ex.timestamp : 0),
+      duration: dur > 0 ? dur : (ex?.ep === ep ? ex.duration : 0),
+      updatedAt: Date.now()
+    },
+    ...watchHistory.filter((h) => h?.id !== a.id)
+  ].slice(0, 20);
+  localStorage.setItem("vexin_history", JSON.stringify(watchHistory));
+  renderContinueWatching();
 }
-function removeHistoryItem(e, id) { e.stopPropagation(); watchHistory = watchHistory.filter((h) => h?.id !== id); localStorage.setItem("vexin_history", JSON.stringify(watchHistory)); renderContinueWatching(); }
+
+function removeHistoryItem(e, id) {
+  e.stopPropagation();
+  watchHistory = watchHistory.filter((h) => h?.id !== id);
+  localStorage.setItem("vexin_history", JSON.stringify(watchHistory));
+  renderContinueWatching();
+}
+
 function renderContinueWatching() {
-  const sec = $("continue-section"), strip = $("continue-strip"), items = filterAnimeByMaturity(watchHistory);
+  const sec = $("continue-section");
+  const strip = $("continue-strip");
+  const items = filterAnimeByMaturity(watchHistory);
   if (!sec || !strip) return;
-  if (!items.length) { sec.style.display = "none"; return; }
-  sec.style.display = "block"; strip.innerHTML = "";
+  if (!items.length) {
+    sec.style.display = "none";
+    return;
+  }
+  sec.style.display = "block";
+  strip.innerHTML = "";
   items.forEach((it) => {
     const pct = it.duration > 0 ? Math.min(100, Math.round((it.timestamp / it.duration) * 100)) : 0;
-    const c = document.createElement("div"); c.className = "cw-card";
-    c.innerHTML = `<button class="cw-remove" title="Remove" onclick="removeHistoryItem(event,${it.id})">✕</button><img src="${escapeHtml(getCoverImage(it))}" alt="" loading="lazy"/><div class="cw-info"><div class="cw-title">${escapeHtml(getDisplayTitle(it))}</div><div class="cw-ep">Episode ${it.ep||1}</div><div class="cw-time">${it.timestamp>5&&it.duration>0?`${formatSeconds(it.timestamp)} / ${formatSeconds(it.duration)}`:"Resume episode"}</div><div class="cw-progress-track"><div class="cw-progress-fill" style="width:${pct}%"></div></div></div>`;
-    c.onclick = () => openAnime(it, it.ep || 1); strip.appendChild(c);
+    const c = document.createElement("div");
+    c.className = "cw-card";
+    c.innerHTML = [
+      `<button class="cw-remove" title="Remove" onclick="removeHistoryItem(event,${it.id})">✕</button>`,
+      `<img src="${escapeHtml(getCoverImage(it))}" alt="" loading="lazy"/>`,
+      `<div class="cw-info"><div class="cw-title">${escapeHtml(getDisplayTitle(it))}</div>`,
+      `<div class="cw-ep">Episode ${it.ep || 1}</div>`,
+      `<div class="cw-time">${it.timestamp > 5 && it.duration > 0 ? `${formatSeconds(it.timestamp)} / ${formatSeconds(it.duration)}` : "Resume episode"}</div>`,
+      `<div class="cw-progress-track"><div class="cw-progress-fill" style="width:${pct}%"></div></div></div>`
+    ].join("");
+    c.onclick = () => openAnime(it, it.ep || 1);
+    strip.appendChild(c);
   });
 }
-function clearHistory() { watchHistory = []; localStorage.removeItem("vexin_history"); renderContinueWatching(); }
-function toggleWatchlist() { if (!currentAnime) return; const ex = watchlist.some((x) => x?.id === currentAnime.id); watchlist = ex ? watchlist.filter((x) => x?.id !== currentAnime.id) : [currentAnime, ...watchlist]; localStorage.setItem("vexin_watchlist", JSON.stringify(watchlist)); updateWatchlistButton(); if (currentTab === "WATCHLIST") renderWatchlist(); }
-const updateWatchlistButton = () => { if (currentAnime) $("watchlist-toggle-btn").textContent = watchlist.some((x) => x?.id === currentAnime.id) ? "✓ In My List" : "+ My List"; };
-function renderWatchlist() { $("section-title").textContent = "My Saved List"; $("hero-banner").style.display = "none"; renderGrid(filterAnimeByMaturity(watchlist)); }
+
+function clearHistory() {
+  watchHistory = [];
+  localStorage.removeItem("vexin_history");
+  renderContinueWatching();
+}
+
+function toggleWatchlist() {
+  if (!currentAnime) return;
+  const ex = watchlist.some((x) => x?.id === currentAnime.id);
+  watchlist = ex ? watchlist.filter((x) => x?.id !== currentAnime.id) : [currentAnime, ...watchlist];
+  localStorage.setItem("vexin_watchlist", JSON.stringify(watchlist));
+  updateWatchlistButton();
+  if (currentTab === "WATCHLIST") renderWatchlist();
+}
+
+const updateWatchlistButton = () => {
+  if (currentAnime) $("watchlist-toggle-btn").textContent = watchlist.some((x) => x?.id === currentAnime.id) ? "✓ In My List" : "+ My List";
+};
+
+function renderWatchlist() {
+  $("section-title").textContent = "My Saved List";
+  $("hero-banner").style.display = "none";
+  renderGrid(filterAnimeByMaturity(watchlist));
+}
 
 const setActiveNavTab = (tab) => document.querySelectorAll(".tab-btn, .rail-btn[data-tab], .mb-btn[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
-function showCatalogView() { $("schedule-section").style.display = $("leaderboard-section").style.display = "none"; $("content-layout").style.display = "grid"; renderContinueWatching(); }
-function switchTab(tab) {
-  currentTab = tab; setActiveNavTab(tab);
-  if (tab === "SCHEDULE") { $("hero-banner").style.display = $("content-layout").style.display = $("leaderboard-section").style.display = "none"; $("schedule-section").style.display = "block"; return setScheduleToday(); }
-  if (tab === "LEADERBOARD") { $("hero-banner").style.display = $("content-layout").style.display = $("schedule-section").style.display = "none"; $("leaderboard-section").style.display = "block"; return loadLeaderboard(); }
-  showCatalogView(); tab === "WATCHLIST" ? renderWatchlist() : loadCatalog(tab);
-}
-function resetHome() { $("search-input").value = ""; currentSearchTerm = ""; closePlayer(); switchTab("TRENDING"); }
 
-// AniList OAuth & Auto-Sync
+function showCatalogView() {
+  $("schedule-section").style.display = $("leaderboard-section").style.display = "none";
+  $("content-layout").style.display = "grid";
+  renderContinueWatching();
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  setActiveNavTab(tab);
+  if (tab === "SCHEDULE") {
+    $("hero-banner").style.display = $("content-layout").style.display = $("leaderboard-section").style.display = "none";
+    $("schedule-section").style.display = "block";
+    return setScheduleToday();
+  }
+  if (tab === "LEADERBOARD") {
+    $("hero-banner").style.display = $("content-layout").style.display = $("schedule-section").style.display = "none";
+    $("leaderboard-section").style.display = "block";
+    return loadLeaderboard();
+  }
+  showCatalogView();
+  tab === "WATCHLIST" ? renderWatchlist() : loadCatalog(tab);
+}
+
+function resetHome() {
+  $("search-input").value = "";
+  currentSearchTerm = "";
+  closePlayer();
+  switchTab("TRENDING");
+}
+
 async function syncEpisodeToAniList(mediaId, progress) {
   if (!anilistToken || !mediaId) return;
   try {
-    const d = await fetchAniList(`mutation($m:Int,$p:Int,$s:MediaListStatus){SaveMediaListEntry(mediaId:$m,progress:$p,status:$s){id}}`, { m: mediaId, p: progress, s: "CURRENT" });
+    const d = await fetchAniList(`mutation($m:Int,$p:Int,$s:MediaListStatus){SaveMediaListEntry(mediaId:$m,progress:$p,status:$s){id}}`, {
+      m: mediaId,
+      p: progress,
+      s: "CURRENT"
+    });
     if (d?.SaveMediaListEntry) $("anilist-sync-toast").textContent = `✓ Synced Ep ${progress} to AniList`;
-  } catch (e) { logDebug("AniList sync error: " + e.message); }
-}
-async function handleAuthCallback() {
-  const h = window.location.hash; if (!h?.includes("access_token=")) return;
-  const tok = new URLSearchParams(h.slice(1)).get("access_token"); if (!tok) return;
-  anilistToken = tok; localStorage.setItem("vexin_anilist_token", tok);
-  window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
-  try { const d = await fetchAniList(`query{Viewer{id name avatar{medium}}}`); if (d?.Viewer) { anilistUser = d.Viewer; localStorage.setItem("vexin_anilist_user", JSON.stringify(anilistUser)); updateAuthUI(); } } catch {}
+  } catch (e) {
+    logDebug("AniList sync error: " + e.message);
+  }
 }
 
-// Auth UI, Modals, Profile, Cosmetics, Public Profile & Dev Panel
+async function handleAuthCallback() {
+  const h = window.location.hash;
+  if (!h?.includes("access_token=")) return;
+  const tok = new URLSearchParams(h.slice(1)).get("access_token");
+  if (!tok) return;
+  anilistToken = tok;
+  localStorage.setItem("vexin_anilist_token", tok);
+  window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
+  try {
+    const d = await fetchAniList(`query{Viewer{id name avatar{medium}}}`);
+    if (d?.Viewer) {
+      anilistUser = d.Viewer;
+      localStorage.setItem("vexin_anilist_user", JSON.stringify(anilistUser));
+      updateAuthUI();
+    }
+  } catch {}
+}
+
 function updateAuthUI() {
   if ($("rail-dev-btn")) $("rail-dev-btn").style.display = supabaseProfile?.is_dev ? "flex" : "none";
   const mb = $("mobile-auth-btn");
-  if (mb) mb.innerHTML = supabaseUser && supabaseProfile ? `<span class="mb-ico">⭐</span><span>Lv ${levelFromXp(supabaseProfile.xp)}</span>` : `<span class="mb-ico">👤</span><span>${supabaseUser ? "Profile" : "Sign In"}</span>`;
-  const btn = $("auth-btn"); if (!btn) return;
+  if (mb) {
+    mb.innerHTML = supabaseUser && supabaseProfile
+      ? `<span class="mb-ico">⭐</span><span>Lv ${levelFromXp(supabaseProfile.xp)}</span>`
+      : `<span class="mb-ico">👤</span><span>${supabaseUser ? "Profile" : "Sign In"}</span>`;
+  }
+  const btn = $("auth-btn");
+  if (!btn) return;
   if (supabaseUser && supabaseProfile) {
-    const p = supabaseProfile, nv = getCustomNameVisuals(p), ef = cosmeticCss("nameEffects", p.equipped_name_effect);
-    btn.className = "user-pill"; btn.title = "Open Profile & Cosmetics";
-    btn.innerHTML = `<span class="up-level">Lv ${levelFromXp(p.xp)}</span><span class="up-name ${nv.css} ${ef}" style="${nv.style}">${escapeHtml(p.display_name || "Viewer")}</span>${renderTitleBadge(p, "up-title")}`;
-  } else if (supabaseUser) { btn.className = "user-pill"; btn.innerHTML = `<span class="up-level">Lv 1</span><span>${escapeHtml(supabaseUser.email?.split("@")[0] || "Account")}</span>`; }
-  else if (anilistUser) { btn.className = "secondary"; btn.textContent = `AniList: ${anilistUser.name}`; }
-  else { btn.className = "signin-cta"; btn.textContent = "SIGN IN"; }
+    const p = supabaseProfile;
+    const nv = getCustomNameVisuals(p);
+    const ef = cosmeticCss("nameEffects", p.equipped_name_effect);
+    btn.className = "user-pill";
+    btn.title = "Open Profile & Cosmetics";
+    btn.innerHTML = [
+      `<span class="up-level">Lv ${levelFromXp(p.xp)}</span>`,
+      `<span class="up-name ${nv.css} ${ef}" style="${nv.style}">${escapeHtml(p.display_name || "Viewer")}</span>`,
+      renderTitleBadge(p, "up-title")
+    ].join("");
+  } else if (supabaseUser) {
+    btn.className = "user-pill";
+    btn.innerHTML = `<span class="up-level">Lv 1</span><span>${escapeHtml(supabaseUser.email?.split("@")[0] || "Account")}</span>`;
+  } else if (anilistUser) {
+    btn.className = "secondary";
+    btn.textContent = `AniList: ${anilistUser.name}`;
+  } else {
+    btn.className = "signin-cta";
+    btn.textContent = "SIGN IN";
+  }
 }
+
 const handleAuthButtonClick = () => supabaseUser ? openProfileModal() : openAuthModal();
-const openAuthModal = () => { authModalTab = "signin"; renderAuthModalBody(); $("auth-modal").style.display = "flex"; };
+const openAuthModal = () => {
+  authModalTab = "signin";
+  renderAuthModalBody();
+  $("auth-modal").style.display = "flex";
+};
 const closeAuthModal = () => { $("auth-modal").style.display = "none"; };
-const switchAuthModalTab = (t) => { authModalTab = t; renderAuthModalBody(); };
-const showAuthModalError = (m) => { const e = $("auth-modal-err"); if (e) { e.textContent = m; e.style.display = m ? "block" : "none"; } };
+const switchAuthModalTab = (t) => {
+  authModalTab = t;
+  renderAuthModalBody();
+};
+const showAuthModalError = (m) => {
+  const e = $("auth-modal-err");
+  if (e) {
+    e.textContent = m;
+    e.style.display = m ? "block" : "none";
+  }
+};
 
 function renderAuthModalBody() {
-  const body = $("modal-body"), title = $("modal-title"), desc = $("modal-desc");
+  const body = $("modal-body");
+  const title = $("modal-title");
+  const desc = $("modal-desc");
   if (!isSupabaseConfigured()) {
-    title.textContent = "Connect VexinStream Cloud"; desc.textContent = "Add your Supabase URL and Anon Key in app.js to enable Sign-In, XP Leveling, Cosmetics, and Global Leaderboards.";
-    body.innerHTML = `<div class="ios-step"><strong>1.</strong> Create a free project at <strong>supabase.com</strong> and run <code>supabase/schema.sql</code>.</div><div class="ios-step"><strong>2.</strong> Paste your Project URL and Anon Key into <code>app.js</code>.</div><button class="secondary" onclick="closeAuthModal()">Close</button>`;
+    title.textContent = "Connect VexinStream Cloud";
+    desc.textContent = "Add your Supabase URL and Anon Key in app.js to enable Sign-In, XP Leveling, Cosmetics, and Global Leaderboards.";
+    body.innerHTML = [
+      `<div class="ios-step"><strong>1.</strong> Create a free project at <strong>supabase.com</strong> and run <code>supabase/schema.sql</code>.</div>`,
+      `<div class="ios-step"><strong>2.</strong> Paste your Project URL and Anon Key into <code>app.js</code>.</div>`,
+      `<button class="secondary" onclick="closeAuthModal()">Close</button>`
+    ].join("");
     return;
   }
   title.textContent = authModalTab === "signin" ? "Sign In to VexinStream" : "Create VexinStream Account";
   desc.textContent = "Earn +50 XP per episode, unlock level-gated titles, colors, frames & banners, and climb the Global Leaderboard.";
-  body.innerHTML = `<div class="auth-tabs"><button type="button" class="auth-tab ${authModalTab==="signin"?"active":""}" onclick="switchAuthModalTab('signin')">Sign In</button><button type="button" class="auth-tab ${authModalTab==="signup"?"active":""}" onclick="switchAuthModalTab('signup')">Create Account</button></div><div class="auth-error" id="auth-modal-err"></div><form onsubmit="submitEmailAuth(event)" style="display:flex;flex-direction:column;gap:.65rem;">${authModalTab==="signup"?`<input type="text" id="auth-name-input" maxlength="28" placeholder="Display Name (shown on Leaderboard)" required/>`:""}<input type="email" id="auth-email-input" placeholder="Email address" required autocomplete="email"/><input type="password" id="auth-pass-input" placeholder="Password (min 6 characters)" minlength="6" required/><button type="submit" id="auth-submit-btn">${authModalTab==="signin"?"Sign In with Email":"Create Account"}</button></form><div class="auth-divider">or continue with</div><button type="button" class="btn-google" onclick="signInWithGoogle()">Continue with Google</button><button type="button" class="secondary" onclick="closeAuthModal()">Cancel</button>`;
+  body.innerHTML = [
+    `<div class="auth-tabs">`,
+    `<button type="button" class="auth-tab ${authModalTab === "signin" ? "active" : ""}" onclick="switchAuthModalTab('signin')">Sign In</button>`,
+    `<button type="button" class="auth-tab ${authModalTab === "signup" ? "active" : ""}" onclick="switchAuthModalTab('signup')">Create Account</button>`,
+    `</div>`,
+    `<div class="auth-error" id="auth-modal-err"></div>`,
+    `<form onsubmit="submitEmailAuth(event)" style="display:flex;flex-direction:column;gap:.65rem;">`,
+    authModalTab === "signup" ? `<input type="text" id="auth-name-input" maxlength="28" placeholder="Display Name (shown on Leaderboard)" required/>` : "",
+    `<input type="email" id="auth-email-input" placeholder="Email address" required autocomplete="email"/>`,
+    `<input type="password" id="auth-pass-input" placeholder="Password (min 6 characters)" minlength="6" required/>`,
+    `<button type="submit" id="auth-submit-btn">${authModalTab === "signin" ? "Sign In with Email" : "Create Account"}</button>`,
+    `</form>`,
+    `<div class="auth-divider">or continue with</div>`,
+    `<button type="button" class="btn-google" onclick="signInWithGoogle()">Continue with Google</button>`,
+    `<button type="button" class="secondary" onclick="closeAuthModal()">Cancel</button>`
+  ].join("");
 }
 
 async function submitEmailAuth(e) {
-  e.preventDefault(); if (!supabaseClient) return;
-  const email = $("auth-email-input").value.trim(), password = $("auth-pass-input").value, btn = $("auth-submit-btn");
-  btn.disabled = true; showAuthModalError("");
+  e.preventDefault();
+  if (!supabaseClient) return;
+  const email = $("auth-email-input").value.trim();
+  const password = $("auth-pass-input").value;
+  const btn = $("auth-submit-btn");
+  btn.disabled = true;
+  showAuthModalError("");
   try {
     if (authModalTab === "signup") {
-      const { data, error } = await supabaseClient.auth.signUp({ email, password, options: { data: { display_name: $("auth-name-input").value.trim().slice(0, 28) } } });
+      const { data, error } = await supabaseClient.auth.signUp({
+        email,
+        password,
+        options: { data: { display_name: $("auth-name-input").value.trim().slice(0, 28) } }
+      });
       if (error) throw error;
-      if (data.session) { supabaseUser = data.session.user; await loadOrCreateSupabaseProfile(); updateAuthUI(); closeAuthModal(); pushToast("🎉 <strong>Welcome to VexinStream!</strong> Watch episodes to earn XP."); }
-      else showAuthModalError("Check your email inbox to confirm your account, then sign in.");
+      if (data.session) {
+        supabaseUser = data.session.user;
+        await loadOrCreateSupabaseProfile();
+        updateAuthUI();
+        closeAuthModal();
+        pushToast("🎉 <strong>Welcome to VexinStream!</strong> Watch episodes to earn XP.");
+      } else {
+        showAuthModalError("Check your email inbox to confirm your account, then sign in.");
+      }
     } else {
       const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
       if (error) throw error;
-      supabaseUser = data.user; await loadOrCreateSupabaseProfile(); updateAuthUI(); closeAuthModal();
+      supabaseUser = data.user;
+      await loadOrCreateSupabaseProfile();
+      updateAuthUI();
+      closeAuthModal();
       pushToast(`👋 Welcome back, <strong>${escapeHtml(supabaseProfile?.display_name || "Viewer")}</strong>!`);
     }
-  } catch (err) { showAuthModalError(err.message || "Authentication failed."); } finally { btn.disabled = false; }
+  } catch (err) {
+    showAuthModalError(err.message || "Authentication failed.");
+  } finally {
+    btn.disabled = false;
+  }
 }
-async function signInWithGoogle() { if (supabaseClient) { const { error } = await supabaseClient.auth.signInWithOAuth({ provider:"google", options:{ redirectTo: window.location.origin + window.location.pathname } }); if (error) showAuthModalError(error.message); } }
-async function signOutSupabase() { if (supabaseClient) await supabaseClient.auth.signOut(); supabaseUser = supabaseProfile = null; closeProfileModal(); updateAuthUI(); pushToast("Signed out of VexinStream."); }
-function startAniListOAuth() { const cid = $("anilist-client-id-input")?.value?.trim() || ANILIST_CLIENT_ID; if (!cid) return pushToast("Enter your AniList App Client ID first."); localStorage.setItem("vexin_anilist_client_id", cid); window.location.href = `https://anilist.co/api/v2/oauth/authorize?client_id=${encodeURIComponent(cid)}&response_type=token`; }
-function disconnectAniList() { anilistToken = ""; anilistUser = null; localStorage.removeItem("vexin_anilist_token"); localStorage.removeItem("vexin_anilist_user"); updateAuthUI(); if (supabaseUser) renderProfileModal(); }
 
-async function openProfileModal() { if (!supabaseUser) return openAuthModal(); if (!supabaseProfile) await loadOrCreateSupabaseProfile(); renderProfileModal(); $("profile-modal").style.display = "flex"; }
+async function signInWithGoogle() {
+  if (!supabaseClient) return;
+  const { error } = await supabaseClient.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: window.location.origin + window.location.pathname }
+  });
+  if (error) showAuthModalError(error.message);
+}
+
+async function signOutSupabase() {
+  if (supabaseClient) await supabaseClient.auth.signOut();
+  supabaseUser = supabaseProfile = null;
+  closeProfileModal();
+  updateAuthUI();
+  pushToast("Signed out of VexinStream.");
+}
+
+function startAniListOAuth() {
+  const cid = $("anilist-client-id-input")?.value?.trim() || ANILIST_CLIENT_ID;
+  if (!cid) return pushToast("Enter your AniList App Client ID first.");
+  localStorage.setItem("vexin_anilist_client_id", cid);
+  window.location.href = `https://anilist.co/api/v2/oauth/authorize?client_id=${encodeURIComponent(cid)}&response_type=token`;
+}
+
+function disconnectAniList() {
+  anilistToken = "";
+  anilistUser = null;
+  localStorage.removeItem("vexin_anilist_token");
+  localStorage.removeItem("vexin_anilist_user");
+  updateAuthUI();
+  if (supabaseUser) renderProfileModal();
+}
+
+async function openProfileModal() {
+  if (!supabaseUser) return openAuthModal();
+  if (!supabaseProfile) await loadOrCreateSupabaseProfile();
+  renderProfileModal();
+  $("profile-modal").style.display = "flex";
+}
 const closeProfileModal = () => { $("profile-modal").style.display = "none"; };
-const switchProfileCosmeticTab = (c) => { profileCosmeticTab = c; renderProfileModal(); };
+const switchProfileCosmeticTab = (c) => {
+  profileCosmeticTab = c;
+  renderProfileModal();
+};
 
 function renderProfileModal() {
-  const body = $("profile-modal-body"); if (!body || !supabaseUser) return;
-  const p = supabaseProfile || { display_name: supabaseUser.email?.split("@")[0] || "Viewer", xp:0, episodes_watched:0, is_public:true, equipped_title:"newcomer", equipped_name_color:"default", equipped_name_effect:"none", equipped_avatar_frame:"none", equipped_banner:"sunset-drift" };
-  const xp = Number(p.xp) || 0, lvl = levelFromXp(xp), cur = xpForLevel(lvl), nxt = xpForLevel(lvl + 1), pct = Math.min(100, Math.max(0, Math.round(((xp - cur) / Math.max(1, nxt - cur)) * 100)));
-  const name = p.display_name || "Viewer", nv = getCustomNameVisuals(p), ef = cosmeticCss("nameEffects", p.equipped_name_effect);
-  const tabs = [["titles","🏷️ Titles"],["nameColors","🎨 Name Colors"],["nameEffects","✨ Name Effects"],["avatarFrames","🖼️ Frames"],["banners","🌌 Banners"]];
-  const eqMap = { titles:p.equipped_title, nameColors:p.equipped_name_color, nameEffects:p.equipped_name_effect, avatarFrames:p.equipped_avatar_frame, banners:p.equipped_banner };
+  const body = $("profile-modal-body");
+  if (!body || !supabaseUser) return;
+  const p = supabaseProfile || {
+    display_name: supabaseUser.email?.split("@")[0] || "Viewer",
+    xp: 0,
+    episodes_watched: 0,
+    is_public: true,
+    equipped_title: "newcomer",
+    equipped_name_color: "default",
+    equipped_name_effect: "none",
+    equipped_avatar_frame: "none",
+    equipped_banner: "sunset-drift"
+  };
+  const xp = Number(p.xp) || 0;
+  const lvl = levelFromXp(xp);
+  const cur = xpForLevel(lvl);
+  const nxt = xpForLevel(lvl + 1);
+  const pct = Math.min(100, Math.max(0, Math.round(((xp - cur) / Math.max(1, nxt - cur)) * 100)));
+  const name = p.display_name || "Viewer";
+  const nv = getCustomNameVisuals(p);
+  const ef = cosmeticCss("nameEffects", p.equipped_name_effect);
+  const tabs = [
+    ["titles", "🏷️ Titles"],
+    ["nameColors", "🎨 Name Colors"],
+    ["nameEffects", "✨ Name Effects"],
+    ["avatarFrames", "🖼️ Frames"],
+    ["banners", "🌌 Banners"]
+  ];
+  const eqMap = {
+    titles: p.equipped_title,
+    nameColors: p.equipped_name_color,
+    nameEffects: p.equipped_name_effect,
+    avatarFrames: p.equipped_avatar_frame,
+    banners: p.equipped_banner
+  };
   const itemsHtml = (COSMETICS_CATALOG[profileCosmeticTab] || []).map((it) => {
-    const unl = lvl >= it.requiredLevel, eq = it.id === eqMap[profileCosmeticTab];
+    const unl = lvl >= it.requiredLevel;
+    const eq = it.id === eqMap[profileCosmeticTab];
     const pCls = (profileCosmeticTab === "nameColors" || profileCosmeticTab === "nameEffects") ? it.css : "";
-    return `<button type="button" class="cos-item ${eq?"equipped":""} ${unl?"":"locked"}" ${unl?`onclick="equipCosmeticItem('${profileCosmeticTab}','${it.id}')"`: "disabled"}><div class="cos-item-top"><span class="cos-item-label ${pCls}">${it.icon?it.icon+" ":""}${escapeHtml(it.label)}</span><span class="cos-item-tag">${eq?"Equipped":(unl?"Equip":`🔒 Lv ${it.requiredLevel}`)}</span></div>${profileCosmeticTab==="banners"?`<div class="cos-banner-swatch ${it.css}"></div>`:""}</button>`;
+    const clickAttr = unl ? `onclick="equipCosmeticItem('${profileCosmeticTab}','${it.id}')"` : "disabled";
+    const tagTxt = eq ? "Equipped" : (unl ? "Equip" : `🔒 Lv ${it.requiredLevel}`);
+    const bannerSwatch = profileCosmeticTab === "banners" ? `<div class="cos-banner-swatch ${it.css}"></div>` : "";
+    return [
+      `<button type="button" class="cos-item ${eq ? "equipped" : ""} ${unl ? "" : "locked"}" ${clickAttr}>`,
+      `<div class="cos-item-top"><span class="cos-item-label ${pCls}">${it.icon ? it.icon + " " : ""}${escapeHtml(it.label)}</span>`,
+      `<span class="cos-item-tag">${tagTxt}</span></div>${bannerSwatch}</button>`
+    ].join("");
   }).join("");
 
-  body.innerHTML = `<div class="profile-card-preview"><div class="profile-banner-bg ${cosmeticCss("banners",p.equipped_banner)}"></div><div class="profile-card-main"><div class="profile-identity"><div class="profile-avatar-wrap ${cosmeticCss("avatarFrames",p.equipped_avatar_frame)}">${p.avatar_url?`<img src="${escapeHtml(p.avatar_url)}" alt=""/>`:escapeHtml(name[0].toUpperCase())}</div><div class="profile-name-block"><div class="profile-name-row"><div class="pc-name ${nv.css} ${ef}" style="${nv.style}">${escapeHtml(name)}</div>${renderTitleBadge(p,"pc-title-pill")}</div><div class="pc-stats">Level ${lvl} • ${xp.toLocaleString()} XP • ${p.episodes_watched||0} Episodes Watched</div></div></div><div style="display:flex;gap:.45rem;flex-wrap:wrap;"><button type="button" class="secondary" style="font-size:.78rem;padding:.42rem .72rem;" onclick="copyUserProfileLink('${escapeHtml(supabaseUser.id)}')">🔗 Share Profile</button><button type="button" class="secondary" style="font-size:.78rem;padding:.42rem .78rem;" onclick="closeProfileModal();switchTab('LEADERBOARD');">🏆 Ranks</button></div></div><div class="xp-bar-box"><div class="xp-bar-labels"><span>Level ${lvl}</span><span>${(xp-cur).toLocaleString()} / ${(nxt-cur).toLocaleString()} XP to Lv ${lvl+1}</span></div><div class="xp-bar-track"><div class="xp-bar-fill" style="width:${pct}%"></div></div></div></div><div class="profile-edit-grid"><div class="profile-field"><label for="profile-display-name">Display Name (1–28 characters)</label><input type="text" id="profile-display-name" maxlength="28" value="${escapeHtml(name)}"/></div><button type="button" onclick="saveProfileDisplayName()">Save Name</button></div><div class="setting-row"><div><div class="setting-label">🌐 Public Profile &amp; Leaderboard Visibility</div><div class="setting-sub">Allow other viewers to view your profile card and rank</div></div><button type="button" class="secondary" onclick="toggleProfilePublic()">${p.is_public!==false?"Public: ON":"Public: OFF"}</button></div><div class="cosmetic-section"><div class="cosmetic-tabs">${tabs.map(([k,l])=>`<button type="button" class="cos-tab ${profileCosmeticTab===k?"active":""}" onclick="switchProfileCosmeticTab('${k}')">${l}</button>`).join("")}</div><div class="cosmetic-grid">${itemsHtml}</div></div><div class="setting-row" style="flex-direction:column;align-items:stretch;"><div style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;"><div><div class="setting-label">🔗 AniList Auto-Sync (Optional)</div><div class="setting-sub">${anilistUser?`Connected as ${escapeHtml(anilistUser.name)} — syncs at 82% watched`:"Connect AniList to auto-update episode progress"}</div></div>${anilistUser?`<button type="button" class="secondary" onclick="disconnectAniList()">Disconnect</button>`:""}</div>${!anilistUser?`<div class="profile-inline-row"><input type="text" id="anilist-client-id-input" placeholder="AniList OAuth Client ID" value="${escapeHtml(ANILIST_CLIENT_ID)}"/><button type="button" onclick="startAniListOAuth()">Connect</button></div>`:""}</div><div class="profile-footer-actions">${p.is_dev?`<button type="button" class="secondary" onclick="closeProfileModal();openDevModal();">🛠️ Open Dev Panel</button>`:`<span></span>`}<button type="button" class="secondary" onclick="signOutSupabase()">Sign Out</button></div>`;
+  const avatarHtml = p.avatar_url ? `<img src="${escapeHtml(p.avatar_url)}" alt=""/>` : escapeHtml(name[0].toUpperCase());
+  const anilistRowHtml = !anilistUser
+    ? `<div class="profile-inline-row"><input type="text" id="anilist-client-id-input" placeholder="AniList OAuth Client ID" value="${escapeHtml(ANILIST_CLIENT_ID)}"/><button type="button" onclick="startAniListOAuth()">Connect</button></div>`
+    : "";
+
+  body.innerHTML = [
+    `<div class="profile-card-preview">`,
+    `<div class="profile-banner-bg ${cosmeticCss("banners", p.equipped_banner)}"></div>`,
+    `<div class="profile-card-main"><div class="profile-identity">`,
+    `<div class="profile-avatar-wrap ${cosmeticCss("avatarFrames", p.equipped_avatar_frame)}">${avatarHtml}</div>`,
+    `<div class="profile-name-block"><div class="profile-name-row">`,
+    `<div class="pc-name ${nv.css} ${ef}" style="${nv.style}">${escapeHtml(name)}</div>`,
+    `${renderTitleBadge(p, "pc-title-pill")}</div>`,
+    `<div class="pc-stats">Level ${lvl} • ${xp.toLocaleString()} XP • ${p.episodes_watched || 0} Episodes Watched</div></div></div>`,
+    `<div style="display:flex;gap:.45rem;flex-wrap:wrap;">`,
+    `<button type="button" class="secondary" style="font-size:.78rem;padding:.42rem .72rem;" onclick="copyUserProfileLink('${escapeHtml(supabaseUser.id)}')">🔗 Share Profile</button>`,
+    `<button type="button" class="secondary" style="font-size:.78rem;padding:.42rem .78rem;" onclick="closeProfileModal();switchTab('LEADERBOARD');">🏆 Ranks</button>`,
+    `</div></div>`,
+    `<div class="xp-bar-box"><div class="xp-bar-labels"><span>Level ${lvl}</span>`,
+    `<span>${(xp - cur).toLocaleString()} / ${(nxt - cur).toLocaleString()} XP to Lv ${lvl + 1}</span></div>`,
+    `<div class="xp-bar-track"><div class="xp-bar-fill" style="width:${pct}%"></div></div></div></div>`,
+    `<div class="profile-edit-grid"><div class="profile-field">`,
+    `<label for="profile-display-name">Display Name (1–28 characters)</label>`,
+    `<input type="text" id="profile-display-name" maxlength="28" value="${escapeHtml(name)}"/></div>`,
+    `<button type="button" onclick="saveProfileDisplayName()">Save Name</button></div>`,
+    `<div class="setting-row"><div><div class="setting-label">🌐 Public Profile &amp; Leaderboard Visibility</div>`,
+    `<div class="setting-sub">Allow other viewers to view your profile card and rank</div></div>`,
+    `<button type="button" class="secondary" onclick="toggleProfilePublic()">${p.is_public !== false ? "Public: ON" : "Public: OFF"}</button></div>`,
+    `<div class="cosmetic-section"><div class="cosmetic-tabs">`,
+    tabs.map(([k, l]) => `<button type="button" class="cos-tab ${profileCosmeticTab === k ? "active" : ""}" onclick="switchProfileCosmeticTab('${k}')">${l}</button>`).join(""),
+    `</div><div class="cosmetic-grid">${itemsHtml}</div></div>`,
+    `<div class="setting-row" style="flex-direction:column;align-items:stretch;">`,
+    `<div style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;">`,
+    `<div><div class="setting-label">🔗 AniList Auto-Sync (Optional)</div>`,
+    `<div class="setting-sub">${anilistUser ? `Connected as ${escapeHtml(anilistUser.name)} — syncs at 82% watched` : "Connect AniList to auto-update episode progress"}</div></div>`,
+    anilistUser ? `<button type="button" class="secondary" onclick="disconnectAniList()">Disconnect</button>` : "",
+    `</div>${anilistRowHtml}</div>`,
+    `<div class="profile-footer-actions">`,
+    p.is_dev ? `<button type="button" class="secondary" onclick="closeProfileModal();openDevModal();">🛠️ Open Dev Panel</button>` : `<span></span>`,
+    `<button type="button" class="secondary" onclick="signOutSupabase()">Sign Out</button></div>`
+  ].join("");
 }
 
 async function saveProfileDisplayName() {
@@ -960,56 +1918,124 @@ async function saveProfileDisplayName() {
   if (!clean) return pushToast("Display name cannot be empty.");
   const { data, error } = await supabaseClient.from("profiles").update({ display_name: clean }).eq("id", supabaseUser.id).select("*").single();
   if (error) return pushToast("Failed to update name: " + escapeHtml(error.message));
-  supabaseProfile = data; updateAuthUI(); renderProfileModal(); pushToast("✓ Display name updated!");
+  supabaseProfile = data;
+  updateAuthUI();
+  renderProfileModal();
+  pushToast("✓ Display name updated!");
 }
+
 async function toggleProfilePublic() {
   const next = !(supabaseProfile?.is_public !== false);
   const { data, error } = await supabaseClient.from("profiles").update({ is_public: next }).eq("id", supabaseUser.id).select("*").single();
   if (error) return pushToast("Failed to update visibility: " + escapeHtml(error.message));
-  supabaseProfile = data; renderProfileModal(); pushToast(next ? "🌐 Profile is now public!" : "🔒 Profile set to private.");
+  supabaseProfile = data;
+  renderProfileModal();
+  pushToast(next ? "🌐 Profile is now public!" : "🔒 Profile set to private.");
 }
+
 async function equipCosmeticItem(cat, id) {
-  const map = { titles:"title", nameColors:"name_color", nameEffects:"name_effect", avatarFrames:"avatar_frame", banners:"banner" };
+  const map = { titles: "title", nameColors: "name_color", nameEffects: "name_effect", avatarFrames: "avatar_frame", banners: "banner" };
   const { data, error } = await supabaseClient.rpc("equip_cosmetic", { p_category: map[cat] || cat, p_value: id });
   if (error) return pushToast("⚠️ " + escapeHtml(error.message));
   supabaseProfile = data || await loadOrCreateSupabaseProfile();
-  updateAuthUI(); renderProfileModal(); if (currentTab === "LEADERBOARD") loadLeaderboard();
+  updateAuthUI();
+  renderProfileModal();
+  if (currentTab === "LEADERBOARD") loadLeaderboard();
 }
 
-// Public Profile Viewer & Leaderboard (Schema-Safe REST)
 function copyUserProfileLink(uid) {
-  const u = new URL(window.location.origin + window.location.pathname); u.searchParams.set("user", uid);
-  navigator.clipboard?.writeText(u.toString()).then(() => pushToast("🔗 <strong>Profile link copied!</strong>")).catch(() => pushToast(escapeHtml(u.toString())));
+  const u = new URL(window.location.origin + window.location.pathname);
+  u.searchParams.set("user", uid);
+  navigator.clipboard?.writeText(u.toString())
+    .then(() => pushToast("🔗 <strong>Profile link copied!</strong>"))
+    .catch(() => pushToast(escapeHtml(u.toString())));
 }
+
 async function viewPublicProfile(uid, knownRank = null) {
   if (!uid) return;
   if (supabaseUser?.id === uid) return openProfileModal();
-  const modal = $("public-profile-modal"), body = $("public-profile-body");
-  modal.style.display = "flex"; body.innerHTML = `<div class="loader">Loading viewer profile...</div>`;
+  const modal = $("public-profile-modal");
+  const body = $("public-profile-body");
+  modal.style.display = "flex";
+  body.innerHTML = `<div class="loader">Loading viewer profile...</div>`;
   const cached = leaderboardCache.find((r) => r.id === uid);
   if (cached) renderPublicProfileCard(cached, knownRank);
   if (!isSupabaseConfigured()) return;
   try {
     const rows = await fetchProfilesRest(`id=eq.${encodeURIComponent(uid)}&limit=1`);
     const data = rows[0] || null;
-    if (!data || data.is_public === false) { $("pub-profile-heading").textContent = "👤 Private or Unknown Profile"; body.innerHTML = `<div class="loader">This profile is private or does not exist.</div>`; return; }
+    if (!data || data.is_public === false) {
+      $("pub-profile-heading").textContent = "👤 Private or Unknown Profile";
+      body.innerHTML = `<div class="loader">This profile is private or does not exist.</div>`;
+      return;
+    }
     const idx = leaderboardCache.findIndex((r) => r.id === data.id);
     renderPublicProfileCard(data, knownRank || (idx !== -1 ? idx + 1 : null));
-  } catch (e) { if (!cached) body.innerHTML = `<div class="loader">Unable to load profile: ${escapeHtml(e.message)}</div>`; }
+  } catch (e) {
+    if (!cached) body.innerHTML = `<div class="loader">Unable to load profile: ${escapeHtml(e.message)}</div>`;
+  }
 }
+
 function renderPublicProfileCard(p, rank) {
-  const xp = Number(p.xp) || 0, lvl = levelFromXp(xp), cur = xpForLevel(lvl), nxt = xpForLevel(lvl + 1), pct = Math.min(100, Math.max(0, Math.round(((xp - cur) / Math.max(1, nxt - cur)) * 100)));
-  const name = p.display_name || "Viewer", nv = getCustomNameVisuals(p), ef = cosmeticCss("nameEffects", p.equipped_name_effect), bCss = cosmeticCss("banners", p.equipped_banner);
+  const xp = Number(p.xp) || 0;
+  const lvl = levelFromXp(xp);
+  const cur = xpForLevel(lvl);
+  const nxt = xpForLevel(lvl + 1);
+  const pct = Math.min(100, Math.max(0, Math.round(((xp - cur) / Math.max(1, nxt - cur)) * 100)));
+  const name = p.display_name || "Viewer";
+  const nv = getCustomNameVisuals(p);
+  const ef = cosmeticCss("nameEffects", p.equipped_name_effect);
+  const bCss = cosmeticCss("banners", p.equipped_banner);
   $("pub-profile-heading").textContent = `👤 ${name}'s Profile`;
-  const tObj = cosmeticLabel("titles", p.equipped_title), cObj = cosmeticLabel("nameColors", p.equipped_name_color), eObj = cosmeticLabel("nameEffects", p.equipped_name_effect), fObj = cosmeticLabel("avatarFrames", p.equipped_avatar_frame), bObj = cosmeticLabel("banners", p.equipped_banner);
-  $("public-profile-body").innerHTML = `<div class="profile-card-preview"><div class="profile-banner-bg ${bCss}"></div><div class="profile-card-main"><div class="profile-identity"><div class="profile-avatar-wrap ${cosmeticCss("avatarFrames",p.equipped_avatar_frame)}">${p.avatar_url?`<img src="${escapeHtml(p.avatar_url)}" alt=""/>`:escapeHtml(name[0].toUpperCase())}</div><div class="profile-name-block"><div class="profile-name-row"><div class="pc-name ${nv.css} ${ef}" style="${nv.style}">${escapeHtml(name)}</div>${renderTitleBadge(p,"pc-title-pill")}${rank?`<span class="pc-title-pill" style="color:#fbbf24;border-color:rgba(251,191,36,.4);">🏆 Rank #${rank}</span>`:""}</div><div class="pc-stats">Level ${lvl} • ${xp.toLocaleString()} XP • ${p.episodes_watched||0} Episodes Watched</div></div></div><button type="button" class="secondary" style="font-size:.78rem;padding:.42rem .78rem;" onclick="copyUserProfileLink('${escapeHtml(p.id)}')">🔗 Share Link</button></div><div class="xp-bar-box"><div class="xp-bar-labels"><span>Level ${lvl}</span><span>${(xp-cur).toLocaleString()} / ${(nxt-cur).toLocaleString()} XP to Lv ${lvl+1}</span></div><div class="xp-bar-track"><div class="xp-bar-fill" style="width:${pct}%"></div></div></div></div><div><div class="label-sm" style="margin-bottom:.55rem;">✨ Equipped Loadout</div><div class="pub-loadout-grid"><div class="pub-loadout-card"><span class="pub-loadout-k">Title</span><span class="pub-loadout-v">${escapeHtml(p.custom_title?.trim() || (tObj ? `${tObj.icon||""} ${tObj.label}` : "Newcomer"))}</span></div><div class="pub-loadout-card"><span class="pub-loadout-k">Name Color</span><span class="pub-loadout-v ${nv.css}" style="${nv.style}">${escapeHtml(p.custom_name_color?.trim() ? "Custom Owner Palette" : (cObj?.label || "Default"))}</span></div><div class="pub-loadout-card"><span class="pub-loadout-k">Name Effect</span><span class="pub-loadout-v">${escapeHtml(eObj?.label || "None")}</span></div><div class="pub-loadout-card"><span class="pub-loadout-k">Avatar Frame</span><span class="pub-loadout-v">${escapeHtml(fObj?.label || "None")}</span></div><div class="pub-loadout-card" style="grid-column:1/-1;"><span class="pub-loadout-k">Profile Banner</span><div style="display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-top:.2rem;"><span class="pub-loadout-v">${escapeHtml(bObj?.label || "Sunset Drift")}</span><span class="cos-banner-swatch ${bCss}" style="width:120px;height:18px;margin:0;"></span></div></div></div></div>`;
+  const tObj = cosmeticLabel("titles", p.equipped_title);
+  const cObj = cosmeticLabel("nameColors", p.equipped_name_color);
+  const eObj = cosmeticLabel("nameEffects", p.equipped_name_effect);
+  const fObj = cosmeticLabel("avatarFrames", p.equipped_avatar_frame);
+  const bObj = cosmeticLabel("banners", p.equipped_banner);
+  const avatarHtml = p.avatar_url ? `<img src="${escapeHtml(p.avatar_url)}" alt=""/>` : escapeHtml(name[0].toUpperCase());
+
+  $("public-profile-body").innerHTML = [
+    `<div class="profile-card-preview"><div class="profile-banner-bg ${bCss}"></div>`,
+    `<div class="profile-card-main"><div class="profile-identity">`,
+    `<div class="profile-avatar-wrap ${cosmeticCss("avatarFrames", p.equipped_avatar_frame)}">${avatarHtml}</div>`,
+    `<div class="profile-name-block"><div class="profile-name-row">`,
+    `<div class="pc-name ${nv.css} ${ef}" style="${nv.style}">${escapeHtml(name)}</div>`,
+    `${renderTitleBadge(p, "pc-title-pill")}`,
+    rank ? `<span class="pc-title-pill" style="color:#fbbf24;border-color:rgba(251,191,36,.4);">🏆 Rank #${rank}</span>` : "",
+    `</div><div class="pc-stats">Level ${lvl} • ${xp.toLocaleString()} XP • ${p.episodes_watched || 0} Episodes Watched</div></div></div>`,
+    `<button type="button" class="secondary" style="font-size:.78rem;padding:.42rem .78rem;" onclick="copyUserProfileLink('${escapeHtml(p.id)}')">🔗 Share Link</button></div>`,
+    `<div class="xp-bar-box"><div class="xp-bar-labels"><span>Level ${lvl}</span>`,
+    `<span>${(xp - cur).toLocaleString()} / ${(nxt - cur).toLocaleString()} XP to Lv ${lvl + 1}</span></div>`,
+    `<div class="xp-bar-track"><div class="xp-bar-fill" style="width:${pct}%"></div></div></div></div>`,
+    `<div><div class="label-sm" style="margin-bottom:.55rem;">✨ Equipped Loadout</div>`,
+    `<div class="pub-loadout-grid">`,
+    `<div class="pub-loadout-card"><span class="pub-loadout-k">Title</span><span class="pub-loadout-v">${escapeHtml(p.custom_title?.trim() || (tObj ? `${tObj.icon || ""} ${tObj.label}` : "Newcomer"))}</span></div>`,
+    `<div class="pub-loadout-card"><span class="pub-loadout-k">Name Color</span><span class="pub-loadout-v ${nv.css}" style="${nv.style}">${escapeHtml(p.custom_name_color?.trim() ? "Custom Owner Palette" : (cObj?.label || "Default"))}</span></div>`,
+    `<div class="pub-loadout-card"><span class="pub-loadout-k">Name Effect</span><span class="pub-loadout-v">${escapeHtml(eObj?.label || "None")}</span></div>`,
+    `<div class="pub-loadout-card"><span class="pub-loadout-k">Avatar Frame</span><span class="pub-loadout-v">${escapeHtml(fObj?.label || "None")}</span></div>`,
+    `<div class="pub-loadout-card" style="grid-column:1/-1;"><span class="pub-loadout-k">Profile Banner</span>`,
+    `<div style="display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-top:.2rem;">`,
+    `<span class="pub-loadout-v">${escapeHtml(bObj?.label || "Sunset Drift")}</span>`,
+    `<span class="cos-banner-swatch ${bCss}" style="width:120px;height:18px;margin:0;"></span></div></div>`,
+    `</div></div>`
+  ].join("");
 }
 const closePublicProfileModal = () => { $("public-profile-modal").style.display = "none"; };
 
-function handleLeaderboardPlayerSearch(q) { clearTimeout(lbSearchTimer); lbSearchTimer = setTimeout(() => loadLeaderboard((q || "").trim()), 280); }
+function handleLeaderboardPlayerSearch(q) {
+  clearTimeout(lbSearchTimer);
+  lbSearchTimer = setTimeout(() => loadLeaderboard((q || "").trim()), 280);
+}
+
 async function loadLeaderboard(filter = "") {
-  const listEl = $("lb-list"), meSlot = $("lb-me-slot"); if (!listEl) return;
-  if (!isSupabaseConfigured()) { meSlot.innerHTML = ""; listEl.innerHTML = `<div class="loader">Connect Supabase in <code>app.js</code> to enable the Global XP Leaderboard.</div>`; return; }
+  const listEl = $("lb-list");
+  const meSlot = $("lb-me-slot");
+  if (!listEl) return;
+  if (!isSupabaseConfigured()) {
+    meSlot.innerHTML = "";
+    listEl.innerHTML = `<div class="loader">Connect Supabase in <code>app.js</code> to enable the Global XP Leaderboard.</div>`;
+    return;
+  }
   listEl.innerHTML = `<div class="loader">${filter ? `Searching players matching "${escapeHtml(filter)}"...` : "Loading global rankings..."}</div>`;
   try {
     const f = filter ? `&display_name=ilike.*${encodeURIComponent(filter)}*` : "";
@@ -1017,54 +2043,119 @@ async function loadLeaderboard(filter = "") {
     try {
       rows = await fetchProfilesRest(`is_public=eq.true${f}&order=xp.desc&limit=50`);
     } catch {
-      rows = (await fetchProfilesRest(`${filter ? `display_name=ilike.*${encodeURIComponent(filter)}*&` : ""}order=xp.desc&limit=50`)).filter((r) => r.is_public !== false);
+      rows = (await fetchProfilesRest(`${filter ? `display_name=ilike.*${encodeURIComponent(filter)}*&` : ""}order=xp.desc&limit=50`))
+        .filter((r) => r.is_public !== false);
     }
     if (!filter) leaderboardCache = rows || [];
     if (supabaseUser && supabaseProfile) {
       const idx = leaderboardCache.findIndex((r) => r.id === supabaseUser.id);
-      meSlot.innerHTML = `<div class="lb-me-card"><div><strong>Your Standing:</strong> ${idx!==-1?`#${idx+1}`:"Unranked"} • Level ${levelFromXp(supabaseProfile.xp)} (${(supabaseProfile.xp||0).toLocaleString()} XP)</div><button type="button" class="secondary" style="padding:.35rem .7rem;font-size:.78rem;" onclick="openProfileModal()">Customize Card</button></div>`;
-    } else meSlot.innerHTML = `<div class="lb-me-card"><div>Sign in to track your XP and appear on the Global Leaderboard.</div><button type="button" style="padding:.35rem .75rem;font-size:.78rem;" onclick="openAuthModal()">Sign In</button></div>`;
-    if (!rows.length) { listEl.innerHTML = `<div class="loader">${filter?`No public players found matching "${escapeHtml(filter)}".`:"No public profiles ranked yet — watch an episode to claim #1!"}</div>`; return; }
+      meSlot.innerHTML = [
+        `<div class="lb-me-card"><div><strong>Your Standing:</strong> ${idx !== -1 ? `#${idx + 1}` : "Unranked"} • Level ${levelFromXp(supabaseProfile.xp)} (${(supabaseProfile.xp || 0).toLocaleString()} XP)</div>`,
+        `<button type="button" class="secondary" style="padding:.35rem .7rem;font-size:.78rem;" onclick="openProfileModal()">Customize Card</button></div>`
+      ].join("");
+    } else {
+      meSlot.innerHTML = [
+        `<div class="lb-me-card"><div>Sign in to track your XP and appear on the Global Leaderboard.</div>`,
+        `<button type="button" style="padding:.35rem .75rem;font-size:.78rem;" onclick="openAuthModal()">Sign In</button></div>`
+      ].join("");
+    }
+    if (!rows.length) {
+      listEl.innerHTML = `<div class="loader">${filter ? `No public players found matching "${escapeHtml(filter)}".` : "No public profiles ranked yet — watch an episode to claim #1!"}</div>`;
+      return;
+    }
     listEl.innerHTML = rows.map((p, i) => {
-      const gIdx = leaderboardCache.findIndex((r) => r.id === p.id), rank = gIdx !== -1 ? gIdx + 1 : i + 1, isMe = Boolean(supabaseUser && p.id === supabaseUser.id);
-      const xp = Number(p.xp) || 0, name = p.display_name || "Viewer", nv = getCustomNameVisuals(p), ef = cosmeticCss("nameEffects", p.equipped_name_effect);
-      return `<div class="lb-row clickable ${isMe?"is-me":""}" onclick="viewPublicProfile('${escapeHtml(p.id)}',${rank})"><div class="lb-rank ${rank<=3?`top-${rank}`:""}">${rank===1?"🥇 #1":rank===2?"🥈 #2":rank===3?"🥉 #3":`#${rank}`}</div><div class="lb-avatar ${cosmeticCss("avatarFrames",p.equipped_avatar_frame)}">${p.avatar_url?`<img src="${escapeHtml(p.avatar_url)}" alt=""/>`:escapeHtml(name[0].toUpperCase())}</div><div class="lb-info"><div class="lb-name-line"><span class="lb-name ${nv.css} ${ef}" style="${nv.style}">${escapeHtml(name)}</span>${renderTitleBadge(p,"lb-title-pill")}${isMe?`<span class="lb-title-pill" style="color:var(--accent);border-color:var(--accent);">You</span>`:""}</div><div class="lb-sub">${p.episodes_watched||0} episodes watched • <span class="lb-view-hint">View Profile →</span></div></div><div class="lb-xp-col"><div class="lb-lvl-badge">Lv ${levelFromXp(xp)}</div><div class="lb-xp-val">${xp.toLocaleString()} XP</div></div></div>`;
+      const gIdx = leaderboardCache.findIndex((r) => r.id === p.id);
+      const rank = gIdx !== -1 ? gIdx + 1 : i + 1;
+      const isMe = Boolean(supabaseUser && p.id === supabaseUser.id);
+      const xp = Number(p.xp) || 0;
+      const name = p.display_name || "Viewer";
+      const nv = getCustomNameVisuals(p);
+      const ef = cosmeticCss("nameEffects", p.equipped_name_effect);
+      const rankBadge = rank === 1 ? "🥇 #1" : (rank === 2 ? "🥈 #2" : (rank === 3 ? "🥉 #3" : `#${rank}`));
+      const avatarHtml = p.avatar_url ? `<img src="${escapeHtml(p.avatar_url)}" alt=""/>` : escapeHtml(name[0].toUpperCase());
+      return [
+        `<div class="lb-row clickable ${isMe ? "is-me" : ""}" onclick="viewPublicProfile('${escapeHtml(p.id)}',${rank})">`,
+        `<div class="lb-rank ${rank <= 3 ? `top-${rank}` : ""}">${rankBadge}</div>`,
+        `<div class="lb-avatar ${cosmeticCss("avatarFrames", p.equipped_avatar_frame)}">${avatarHtml}</div>`,
+        `<div class="lb-info"><div class="lb-name-line">`,
+        `<span class="lb-name ${nv.css} ${ef}" style="${nv.style}">${escapeHtml(name)}</span>`,
+        `${renderTitleBadge(p, "lb-title-pill")}`,
+        isMe ? `<span class="lb-title-pill" style="color:var(--accent);border-color:var(--accent);">You</span>` : "",
+        `</div><div class="lb-sub">${p.episodes_watched || 0} episodes watched • <span class="lb-view-hint">View Profile →</span></div></div>`,
+        `<div class="lb-xp-col"><div class="lb-lvl-badge">Lv ${levelFromXp(xp)}</div>`,
+        `<div class="lb-xp-val">${xp.toLocaleString()} XP</div></div></div>`
+      ].join("");
     }).join("");
   } catch (e) {
     listEl.innerHTML = `<div class="loader">Unable to load leaderboard (${escapeHtml(e.message)}).<br/><button style="margin-top:.65rem;" onclick="loadLeaderboard()">Retry</button></div>`;
   }
 }
 
-// Dev Panel
 function openDevModal() {
-  if (!supabaseUser || !supabaseProfile) { pushToast("<strong>Sign in first</strong> to open the Dev Panel."); return openAuthModal(); }
-  const p = supabaseProfile, xp = Number(p.xp) || 0, hex = (p.custom_name_color || "").match(/#[0-9a-f]{6}/gi) || [];
-  $("dev-xp-input").value = xp; $("dev-level-input").value = levelFromXp(xp); $("dev-eps-input").value = Number(p.episodes_watched) || 0; $("dev-title-input").value = p.custom_title || "";
-  $("dev-use-custom-color").checked = hex.length > 0; $("dev-color-1").value = hex[0] || "#fbbf24"; $("dev-use-gradient").checked = hex.length > 1; $("dev-color-2").value = hex[1] || "#ec4899";
+  if (!supabaseUser || !supabaseProfile) {
+    pushToast("<strong>Sign in first</strong> to open the Dev Panel.");
+    return openAuthModal();
+  }
+  const p = supabaseProfile;
+  const xp = Number(p.xp) || 0;
+  const hex = (p.custom_name_color || "").match(/#[0-9a-f]{6}/gi) || [];
+  $("dev-xp-input").value = xp;
+  $("dev-level-input").value = levelFromXp(xp);
+  $("dev-eps-input").value = Number(p.episodes_watched) || 0;
+  $("dev-title-input").value = p.custom_title || "";
+  $("dev-use-custom-color").checked = hex.length > 0;
+  $("dev-color-1").value = hex[0] || "#fbbf24";
+  $("dev-use-gradient").checked = hex.length > 1;
+  $("dev-color-2").value = hex[1] || "#ec4899";
   $("dev-modal").style.display = "flex";
 }
+
 const closeDevModal = () => { $("dev-modal").style.display = "none"; };
 const syncDevLevelFromXp = () => { $("dev-level-input").value = levelFromXp(Math.max(0, parseInt($("dev-xp-input").value, 10) || 0)); };
 const syncDevXpFromLevel = () => { $("dev-xp-input").value = Math.pow(Math.max(1, parseInt($("dev-level-input").value, 10) || 1) - 1, 2) * 100; };
-const addDevXp = (d) => { $("dev-xp-input").value = Math.max(0, parseInt($("dev-xp-input").value, 10) || 0) + d; syncDevLevelFromXp(); };
-const setDevLevel = (l) => { $("dev-level-input").value = l; syncDevXpFromLevel(); };
-const setDevColorPreset = (c1, c2) => { $("dev-use-custom-color").checked = true; $("dev-color-1").value = c1; $("dev-use-gradient").checked = Boolean(c2); if (c2) $("dev-color-2").value = c2; };
+const addDevXp = (d) => {
+  $("dev-xp-input").value = Math.max(0, parseInt($("dev-xp-input").value, 10) || 0) + d;
+  syncDevLevelFromXp();
+};
+const setDevLevel = (l) => {
+  $("dev-level-input").value = l;
+  syncDevXpFromLevel();
+};
+const setDevColorPreset = (c1, c2) => {
+  $("dev-use-custom-color").checked = true;
+  $("dev-color-1").value = c1;
+  $("dev-use-gradient").checked = Boolean(c2);
+  if (c2) $("dev-color-2").value = c2;
+};
 
 async function saveDevProfile() {
   if (!supabaseClient || !supabaseUser) return;
-  const xp = Math.max(0, parseInt($("dev-xp-input").value, 10) || 0), eps = Math.max(0, parseInt($("dev-eps-input").value, 10) || 0), title = $("dev-title-input").value.trim() || null;
-  const color = $("dev-use-custom-color").checked ? ($("dev-use-gradient").checked ? `linear-gradient(90deg, ${$("dev-color-1").value}, ${$("dev-color-2").value})` : $("dev-color-1").value) : null;
+  const xp = Math.max(0, parseInt($("dev-xp-input").value, 10) || 0);
+  const eps = Math.max(0, parseInt($("dev-eps-input").value, 10) || 0);
+  const title = $("dev-title-input").value.trim() || null;
+  const color = $("dev-use-custom-color").checked
+    ? ($("dev-use-gradient").checked ? `linear-gradient(90deg, ${$("dev-color-1").value}, ${$("dev-color-2").value})` : $("dev-color-1").value)
+    : null;
   try {
-    const { data, error } = await supabaseClient.rpc("dev_update_profile", { p_xp: xp, p_episodes_watched: eps, p_custom_title: title, p_custom_name_color: color });
+    const { data, error } = await supabaseClient.rpc("dev_update_profile", {
+      p_xp: xp,
+      p_episodes_watched: eps,
+      p_custom_title: title,
+      p_custom_name_color: color
+    });
     if (error) throw error;
     if (data) supabaseProfile = data;
-    updateAuthUI(); if (currentTab === "LEADERBOARD") loadLeaderboard(); closeDevModal(); pushToast("<strong>🛠️ Owner Dev Panel updated!</strong>");
-  } catch (e) { pushToast(`<strong>Dev update blocked:</strong> ${escapeHtml(e.message)}`); }
+    updateAuthUI();
+    if (currentTab === "LEADERBOARD") loadLeaderboard();
+    closeDevModal();
+    pushToast("<strong>🛠️ Owner Dev Panel updated!</strong>");
+  } catch (e) {
+    pushToast(`<strong>Dev update blocked:</strong> ${escapeHtml(e.message)}`);
+  }
 }
 
-// Non-Blocking Bootstrap
 (async function init() {
-  fetch(`${ANIVEXA_API_URL}/`, { mode:"no-cors", cache:"no-store" }).catch(() => {});
+  fetch(`${ANIVEXA_API_URL}/`, { mode: "no-cors", cache: "no-store" }).catch(() => {});
   detectSupportedCodecs();
   await loadCatalogConfig();
   syncOptimizerUI();
