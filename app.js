@@ -49,6 +49,8 @@ const DEFAULT_CATALOG = {
     { key: "zoko-dub", name: "ZokoAnime (Dub)", lang: "dub", defaultSandbox: false, template: "https://zokoanime.video/stream/ani/{id}/{ep}/dub" }
   ],
 apiServers: [
+    { key: "auto-sub", name: "⚡ Auto HLS (Best • Sub)", provider: "auto", lang: "sub" },
+    { key: "auto-dub", name: "⚡ Auto HLS (Best • Dub)", provider: "auto", lang: "dub" },
     { key: "senshi-sub", name: "Senshi (HLS • Sub)", provider: "senshi", lang: "sub" },
     { key: "senshi-dub", name: "Senshi (HLS • Dub)", provider: "senshi", lang: "dub" },
     { key: "reanime-sub", name: "Reanime (HLS • Sub)", provider: "reanime", lang: "sub" },
@@ -136,6 +138,7 @@ let audioPreference = "ALL";
 
 let currentAnime = null;
 let currentEpisode = 1;
+const DEFAULT_HLS_PROXY = "referercloudflarevexin.venix-ryzen.workers.dev"; // Optional: paste your Cloudflare Worker M3U8 Referer Proxy URL here
 let currentServerType = "embed";
 let currentServerIndex = 0;
 let hlsInstance = null;
@@ -1631,12 +1634,16 @@ function getStreamReferer(s) {
   return s?.referer || s?.headers?.Referer || s?.headers?.referer || "";
 }
 
+function getActiveHlsProxy() {
+  return (localStorage.getItem("vexin_hls_proxy") || DEFAULT_HLS_PROXY || "").trim();
+}
+
 function buildProxiedStreamUrl(rawUrl, referer) {
-  const proxy = (localStorage.getItem("vexin_hls_proxy") || "").trim();
+  const proxy = getActiveHlsProxy();
   if (!proxy || !referer) return rawUrl;
   const sep = proxy.includes("?") ? "&" : "?";
   return `${proxy}${sep}url=${encodeURIComponent(rawUrl)}&referer=${encodeURIComponent(referer)}`;
-}
+}            
 
 function rankAnivexaStreams(streams) {
   const hasProxy = Boolean((localStorage.getItem("vexin_hls_proxy") || "").trim());
@@ -1688,7 +1695,7 @@ async function fetchAllProviderEpisodesCached(anilistId) {
   try {
     const r = await fetchWithTimeout(`${ANIVEXA_API_URL}/episodes/${encodeURIComponent(anilistId)}`, {
       headers: { Accept: "application/json" }
-    }, 18000);
+    }, 35000);
     if (!r.ok) return null;
     const data = await r.json();
     if (data && typeof data === "object") {
@@ -1705,8 +1712,40 @@ async function fetchAllProviderEpisodesCached(anilistId) {
   return null;
 }
 
-async function resolveAnivexaWatchPayload(srv, anilistId, ep) {
-  const tryFetchJson = async (path, timeout = 22000) => {
+async function resolveAutoHlsPayload(lang, anilistId, ep) {
+  const epMap = await fetchAllProviderEpisodesCached(anilistId);
+  const candidates = API_SERVERS.filter((s) => {
+    if (s.provider === "auto" || s.lang !== lang) return false;
+    if (!epMap) return true;
+    const block = epMap[s.provider];
+    return Boolean(block?.episodes?.[lang]?.length);
+  });
+
+  if (!candidates.length) {
+    throw new Error(`No Anivexa HLS providers have ${lang.toUpperCase()} episodes for AniList ${anilistId}`);
+  }
+
+  logDebug(`Auto HLS racing ${candidates.map((c) => c.provider).join(", ")}...`);
+  const tasks = candidates.map(async (cand) => {
+    const res = await resolveAnivexaWatchPayload(cand, anilistId, ep, epMap);
+    const streams = rankAnivexaStreams(Array.isArray(res?.streams) ? res.streams : (Array.isArray(res?.sources) ? res.sources : []));
+    const direct = streams.filter((s) => getStreamType(s) !== "embed");
+    if (!direct.length) throw new Error(`${cand.name}: no direct HLS`);
+    if (!getActiveHlsProxy() && direct.every((s) => Boolean(getStreamReferer(s)))) {
+      throw new Error(`${cand.name}: requires Referer proxy`);
+    }
+    return { ...res, streams: direct, _matchedServer: cand.name };
+  });
+
+  return await Promise.any(tasks);
+}
+
+async function resolveAnivexaWatchPayload(srv, anilistId, ep, preloadedEpMap = null) {
+  if (srv.provider === "auto") {
+    return await resolveAutoHlsPayload(srv.lang, anilistId, ep);
+  }
+
+  const tryFetchJson = async (path, timeout = 45000) => {
     const url = path.startsWith("http") ? path : `${ANIVEXA_API_URL}${path.startsWith("/") ? "" : "/"}${path}`;
     logDebug(`Fetching Anivexa: ${url}`);
     const r = await fetchWithTimeout(url, { headers: { Accept: "application/json" } }, timeout);
@@ -1717,7 +1756,7 @@ async function resolveAnivexaWatchPayload(srv, anilistId, ep) {
     return await r.json();
   };
 
-  const epMap = await fetchAllProviderEpisodesCached(anilistId);
+  const epMap = preloadedEpMap || await fetchAllProviderEpisodesCached(anilistId);
   const provBlock = epMap?.[srv.provider];
   if (provBlock?.error && !provBlock?.episodes) {
     throw new Error(typeof provBlock.error === "string" ? provBlock.error : `${srv.name} unavailable for this title`);
@@ -1739,7 +1778,7 @@ async function resolveAnivexaWatchPayload(srv, anilistId, ep) {
   } catch (primaryErr) {
     if (srv.provider === "reanime") {
       try {
-        const direct = await tryFetchJson(`/stream/reanime/${encodeURIComponent(anilistId)}/${encodeURIComponent(srv.lang)}/${encodeURIComponent(ep)}`, 18000);
+        const direct = await tryFetchJson(`/stream/reanime/${encodeURIComponent(anilistId)}/${encodeURIComponent(srv.lang)}/${encodeURIComponent(ep)}`, 30000);
         const list = Array.isArray(direct?.streams) ? direct.streams : (Array.isArray(direct?.sources) ? direct.sources : []);
         if (list.length) return direct;
       } catch {}
