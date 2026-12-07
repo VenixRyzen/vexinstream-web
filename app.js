@@ -4,7 +4,6 @@ const ANIVEXA_API_URL = "https://anivexa-api-55v6.onrender.com";
 const ANILIST_CLIENT_ID = localStorage.getItem("vexin_anilist_client_id") || "";
 const SUPABASE_URL = "https://vcluslrajxsgwkporcqq.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_rw52jeNwyNvzLkb-zVXBLQ_NYENSgWS";
-const DEV_SECRET_CODE = "venixdev";
 
 const VALID_ANIVEXA_PROVIDERS = new Set([
   "auto", "mkissa", "reanime", "anikoto", "animegg", "animenosub",
@@ -29,7 +28,7 @@ const DEFAULT_CATALOG = {
     purple: "7c5cff", cyan: "06b6d4", crimson: "ef4444",
     emerald: "10b981", amber: "f59e0b", pink: "ec4899"
   },
-  // CANONICAL EMBED PROVIDER SCHEMA (v9.1) — used identically by app.js and catalog.json.
+  // CANONICAL EMBED PROVIDER SCHEMA (vexin-v1.0.3) — used identically by app.js and catalog.json.
   //   key            unique + stable; also the storage key for `vexin_sandbox_prefs`
   //   name           display label
   //   lang           "sub" | "dub"
@@ -1463,10 +1462,6 @@ function handleSearch(e) {
   e.preventDefault();
   const inp = $("search-input");
   const term = inp.value.trim();
-  if (term.toLowerCase() === DEV_SECRET_CODE) {
-    inp.value = "";
-    return openDevModal();
-  }
   if (!term) return switchTab("TRENDING");
   currentTab = "SEARCH";
   currentSearchTerm = term;
@@ -2989,6 +2984,13 @@ function openDevModal() {
   if (!supabaseUser || !supabaseProfile) {
     pushToast("<strong>Sign in first</strong> to open the Dev Panel.");
     return openAuthModal();
+  }
+  // Authorization is enforced server-side by dev_update_profile(), which checks
+  // profiles.is_dev. This guard only stops the panel opening for non-developers.
+  // There is deliberately no client-side secret.
+  if (supabaseProfile.is_dev !== true) {
+    pushToast("<strong>Unauthorized:</strong> the Dev Panel is limited to verified developer accounts.");
+    return;
   }
   const p = supabaseProfile;
   const xp = Number(p.xp) || 0;
