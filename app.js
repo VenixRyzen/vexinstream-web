@@ -205,6 +205,52 @@ function readStoredJson(storage, key, fallback, expect) {
     return fallback;
   }
 }
+
+// Time-limited session cache, used for stream payloads whose signed URLs expire.
+function readSessionCache(key) {
+  try {
+    const raw = sessionStorage.getItem(key);
+    if (!raw) return null;
+    const entry = JSON.parse(raw);
+    if (!entry || typeof entry !== "object" || !("data" in entry)) return null;
+    if (entry.exp && Date.now() > entry.exp) {
+      sessionStorage.removeItem(key);
+      return null;
+    }
+    return entry.data;
+  } catch {
+    return null;
+  }
+}
+
+function writeSessionCache(key, data, ttlMs = 15 * 60 * 1000) {
+  const payload = JSON.stringify({ exp: Date.now() + ttlMs, ts: Date.now(), data });
+  const pruneOldest = () => {
+    const entries = [];
+    for (let i = 0; i < sessionStorage.length; i++) {
+      const k = sessionStorage.key(i);
+      if (!k || !k.startsWith("vexin_")) continue;
+      let ts = 0;
+      try { ts = JSON.parse(sessionStorage.getItem(k))?.ts || 0; } catch {}
+      entries.push({ k, ts });
+    }
+    if (entries.length <= 40) return;
+    entries.sort((a, b) => a.ts - b.ts).slice(0, entries.length - 35).forEach((e) => sessionStorage.removeItem(e.k));
+  };
+  try {
+    pruneOldest();
+    sessionStorage.setItem(key, payload);
+  } catch {
+    // Quota exceeded: drop our own cached entries and try once more.
+    try {
+      for (let i = sessionStorage.length - 1; i >= 0; i--) {
+        const k = sessionStorage.key(i);
+        if (k && k.startsWith("vexin_")) sessionStorage.removeItem(k);
+      }
+      sessionStorage.setItem(key, payload);
+    } catch {}
+  }
+}
 let sandboxPrefs = readStoredJson(localStorage, "vexin_sandbox_prefs", {}, "object");
 let watchlist = readStoredJson(localStorage, "vexin_watchlist", [], "array");
 let watchHistory = readStoredJson(localStorage, "vexin_history", [], "array");
@@ -842,8 +888,7 @@ async function initSupabase() {
         persistSession: true,
         autoRefreshToken: true,
         detectSessionInUrl: true,
-        flowType: "pkce",
-        lock: async (_name, _timeout, fn) => await fn()
+        flowType: "pkce"
       }
     });
     const url = new URL(window.location.href);
@@ -1695,11 +1740,14 @@ function mountEmbedIframe(url, sandboxEnabled, labelText) {
   clearTimeout(embedWatchdogTimer);
   const nf = document.createElement("iframe");
   nf.id = "video-frame";
-  nf.allowFullscreen = true;
-  nf.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
+  // Wildcard origins so autoplay/fullscreen survive a redirect to a mirror or
+  // nested video host. `allow` supersedes the legacy allowfullscreen attribute,
+  // so that attribute is omitted to avoid the precedence warning.
+  nf.allow = "autoplay *; encrypted-media *; fullscreen *; picture-in-picture *; screen-wake-lock *";
   nf.referrerPolicy = "origin";
   nf.style.display = "block";
-  if (sandboxEnabled) nf.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-presentation allow-encrypted-media");
+  // NOTE: "allow-encrypted-media" is only valid inside allow="…", not sandbox="…".
+  if (sandboxEnabled) nf.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-presentation");
   let loaded = false;
   nf.onload = () => {
     loaded = true;
@@ -1769,9 +1817,14 @@ function rankAnivexaStreams(streams) {
   return [...streams]
     .filter((s) => s && typeof s.url === "string" && Boolean(sanitizeUrl(s.url)))
     .sort((a, b) => {
-      const typeScore = (t) => t === "hls" ? 30 : (t === "dash" ? 26 : (t === "mp4" ? 20 : 10));
-      const aT = typeScore(getStreamType(a));
-      const bT = typeScore(getStreamType(b));
+      const scoreStream = (s) => {
+        const t = getStreamType(s);
+        let base = t === "hls" ? 30 : (t === "dash" ? 26 : (t === "mp4" ? 20 : 10));
+        if (t === "mp4" && /[?&]for=\d+/i.test(s.url)) base -= 15; // IP-locked to Render's outbound IP
+        return base;
+      };
+      const aT = scoreStream(a);
+      const bT = scoreStream(b);
       if (bT !== aT) return bT - aT;
       if (!hasProxy) {
         const aNoRef = !getStreamReferer(a) ? 8 : 0;
@@ -1931,30 +1984,37 @@ async function resolveAnivexaWatchPayload(srv, anilistId, ep, preloadedEpMap = n
     throw new Error(typeof provBlock.error === "string" ? provBlock.error : `${srv.name} unavailable for this title`);
   }
 
+  // Reanime is tried first: its /stream/ route is more reliable than the
+  // generic /watch/ path, and it needs no episode ID from /episodes/.
+  if (srv.provider === "reanime") {
+    try {
+      const direct = await tryFetchJson(`/stream/reanime/${encodeURIComponent(anilistId)}/${encodeURIComponent(srv.lang)}/${encodeURIComponent(ep)}`, 30000);
+      const list = Array.isArray(direct?.streams) ? direct.streams : (Array.isArray(direct?.sources) ? direct.sources : []);
+      if (list.length) return direct;
+    } catch (e) {
+      if (signal?.aborted) throw e;
+    }
+  }
+
   const epList = provBlock?.episodes?.[srv.lang] || [];
   const exactEp = epList.find((x) => Number(x.number) === Number(ep));
   if (exactEp?.id) {
-    const data = await tryFetchJson(exactEp.id);
+    // Anivexa can return ids such as "watch/reanime/16498/sub/reanime-1"
+    // without a leading slash; tryFetchJson appends a bare path to the base URL.
+    const epPath = exactEp.id.startsWith("http") || exactEp.id.startsWith("/") ? exactEp.id : `/${exactEp.id}`;
+    const data = await tryFetchJson(epPath);
     const list = Array.isArray(data?.streams) ? data.streams : (Array.isArray(data?.sources) ? data.sources : []);
     if (list.length) return data;
   }
 
-  const watchPath = `/watch/${encodeURIComponent(srv.provider)}/${encodeURIComponent(anilistId)}/${encodeURIComponent(srv.lang)}/${encodeURIComponent(srv.provider)}-${encodeURIComponent(ep)}`;
-  try {
-    const data = await tryFetchJson(watchPath);
-    const list = Array.isArray(data?.streams) ? data.streams : (Array.isArray(data?.sources) ? data.sources : []);
-    if (list.length) return data;
-  } catch (primaryErr) {
-    if (signal?.aborted) throw primaryErr;
-    if (srv.provider === "reanime") {
-      try {
-        const direct = await tryFetchJson(`/stream/reanime/${encodeURIComponent(anilistId)}/${encodeURIComponent(srv.lang)}/${encodeURIComponent(ep)}`, 30000);
-        const list = Array.isArray(direct?.streams) ? direct.streams : (Array.isArray(direct?.sources) ? direct.sources : []);
-        if (list.length) return direct;
-      } catch {}
-    }
-    throw primaryErr;
+  if (srv.provider === "mkissa" && !exactEp?.id) {
+    throw new Error(`MKissa requires an episode ID from /episodes/${anilistId}`);
   }
+
+  const watchPath = `/watch/${encodeURIComponent(srv.provider)}/${encodeURIComponent(anilistId)}/${encodeURIComponent(srv.lang)}/${encodeURIComponent(srv.provider)}-${encodeURIComponent(ep)}`;
+  const data = await tryFetchJson(watchPath);
+  const list = Array.isArray(data?.streams) ? data.streams : (Array.isArray(data?.sources) ? data.sources : []);
+  if (list.length) return data;
 
   throw new Error(`No streams returned on ${srv.name}`);
 }
@@ -1990,14 +2050,16 @@ async function loadApiServer(idx, retry = 0, seq = null) {
     const anilistId = currentAnime.id;
     const ep = currentEpisode;
     const cacheKey = `vexin_anivexa_${srv.provider}_${anilistId}_${srv.lang}_${ep}`;
-    let sd = readStoredJson(sessionStorage, cacheKey, null);
+    // 3-minute TTL: provider stream URLs (e.g. media.settlar.io) carry tokens
+    // that expire, so a longer cache hands the player a dead URL.
+    let sd = readSessionCache(cacheKey);
 
     if (!sd) {
       sd = await resolveAnivexaWatchPayload(srv, anilistId, ep, null, abortCtrl.signal);
       if (reqId !== apiLoadSeq || !currentAnime) return;
       const list = Array.isArray(sd?.streams) ? sd.streams : (Array.isArray(sd?.sources) ? sd.sources : []);
       if (list.length) {
-        try { sessionStorage.setItem(cacheKey, JSON.stringify(sd)); } catch {}
+        writeSessionCache(cacheKey, sd, 3 * 60 * 1000);
       }
     }
 
@@ -2062,6 +2124,17 @@ async function attachHlsStream(video, streamObj, fallbackStreams = [], topSubtit
   const tryNextCandidate = (reason = "") => {
     if (reqId !== apiLoadSeq || !currentAnime) return;
     logDebug(`Stream playback failed (${sObj.server || streamType}) [${reason}]: ${sObj.url}`);
+    // If this attempt went through the proxy, retry the same stream directly
+    // once. A proxied failure usually means the proxy or the Referer is the
+    // problem, not the stream — and a direct retry is cheaper than dropping to
+    // the next server.
+    if (!sObj._triedDirect && streamUrl !== sObj.url && sanitizeUrl(sObj.url)) {
+      const directCandidate = { ...sObj, referer: "", headers: {}, _triedDirect: true };
+      if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
+      if (dashInstance) { try { dashInstance.reset(); } catch {} dashInstance = null; }
+      attachHlsStream(video, directCandidate, fallbackStreams, topSubtitles, retryCount, reqId);
+      return;
+    }
     if (fallbackStreams.length) {
       const next = fallbackStreams[0];
       logDebug(`Trying next candidate (${next.server || getStreamType(next)}): ${next.url}`);
@@ -2078,15 +2151,9 @@ async function attachHlsStream(video, streamObj, fallbackStreams = [], topSubtit
       attachHlsStream(video, next, fallbackStreams.slice(1), topSubtitles, retryCount, reqId);
       return;
     }
-    // Only once no direct candidate is left do we try mounting the URL as an
-    // embed iframe — a playable second HLS source is always preferable.
-    if (reason === "manifestParsingError" && sanitizeUrl(sObj.url)) {
-      destroyHls();
-      video.style.display = "none";
-      $("hls-hotkey-bar").style.display = "none";
-      mountEmbedIframe(sObj.url, true, sObj.server || "Embed Player");
-      return;
-    }
+    // A raw HLS/DASH manifest must never be mounted in #video-frame: the browser
+    // blocks it ("Unsafe attempt to load URL") and it can never play. Fall
+    // through to the next server / embed source instead.
     destroyHls();
     const curSrv = API_SERVERS[currentServerIndex];
     const nextIdx = curSrv ? findNextSameLangApiIndex(currentServerIndex, curSrv.lang) : -1;
