@@ -422,3 +422,72 @@ footer{border-top:1px solid var(--border);padding:1.5rem 1.25rem;text-align:cent
 .banner-crop-controls label{font-size:.74rem;font-weight:700;color:var(--muted);white-space:nowrap}
 .banner-crop-controls input[type="range"]{flex:1;accent-color:var(--accent);cursor:pointer}
 .custom-banner-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+
+/* ==========================================================================
+   v9.1 Redesign — adapted to VexinStream's real markup
+   --------------------------------------------------------------------------
+   Deliberately NOT included from the original spec:
+     * body/main flex shell — .app-shell is already
+       `display:flex;flex-direction:column` with main{flex:1}, so the footer
+       already anchors. Adding it again would fight the fixed .side-rail.
+     * `main.container{max-width:1660px}` — .app-shell already offsets for the
+       rail via margin-left:var(--rail-w); re-adding it would double the offset.
+     * `#hero-banner::after` gradient — .hero-vignette already does this and is
+       theme-aware (it has a light-theme override); a hardcoded dark gradient
+       would break light mode.
+   ========================================================================== */
+
+/* Full-bleed hero: negative margins must match main's padding (1.1rem 1.25rem) */
+#hero-banner{
+  width:calc(100% + 2.5rem);
+  margin:-1.1rem -1.25rem 1.75rem -1.25rem;
+  min-height:clamp(360px,46vh,510px);
+  border-radius:0 0 18px 18px;
+  border:none;
+  border-bottom:1px solid var(--border);
+  box-shadow:none;
+}
+.hero-content{max-width:640px;padding:2.25rem 2.25rem 2.75rem}
+.hero-title{font-size:clamp(1.65rem,3vw,2.55rem);font-weight:800;line-height:1.12;letter-spacing:-.02em}
+
+/* Server drawer: audio filter + "+ More Servers" collapse (~46 pills is a lot) */
+.server-header-row{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;margin-bottom:.5rem}
+.audio-filter-pills{display:inline-flex;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:999px;padding:2px;gap:2px}
+.audio-pill{border:none;background:transparent;color:var(--muted);font-size:.74rem;font-weight:700;padding:.28rem .75rem;border-radius:999px;cursor:pointer;transition:.15s}
+.audio-pill.active{background:var(--accent);color:#fff}
+.server-list-collapsed .srv-extra{display:none}
+
+/* Borderless poster cards on a fixed shelf grid */
+.grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:1.05rem}
+.card{background:transparent;border:none;border-radius:10px;transition:transform .2s ease}
+.card:hover{transform:translateY(-4px)}
+.card-poster-wrap{border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.card-body{padding:.5rem .15rem .1rem}
+.card-title{font-size:.86rem;font-weight:700;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-line-clamp:unset}
+.card-sub{font-size:.74rem;color:var(--muted);margin-top:.18rem}
+
+/* Sidebar mini schedule */
+.sidebar-schedule-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:.95rem;margin-top:1.1rem}
+.sched-mini-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:.65rem 0}
+.sched-mini-day{background:rgba(255,255,255,.04);border:1px solid transparent;color:var(--muted);border-radius:8px;padding:.35rem 0;font-size:.7rem;font-weight:700;cursor:pointer}
+.sched-mini-day.active{background:var(--accent);color:#fff}
+.sched-mini-row{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.45rem .35rem;border-bottom:1px solid var(--border);font-size:.78rem;cursor:pointer}
+.sched-mini-row:hover{color:var(--accent)}
+
+/* Structured footer (.site-footer class beats the bare `footer` element rule) */
+.site-footer{margin-top:auto;text-align:left;padding:2rem 1.5rem 2rem;background:var(--surface);border-top:1px solid var(--border)}
+.footer-inner{max-width:1520px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;gap:1.5rem}
+.footer-links{display:flex;flex-wrap:wrap;gap:1.15rem;font-size:.82rem;color:var(--muted)}
+.footer-links button,.footer-links a{background:none;border:none;color:var(--muted);cursor:pointer;font-size:.82rem}
+.footer-links button:hover,.footer-links a:hover{color:var(--text)}
+
+@media(max-width:1280px){
+  .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:780px){
+  #hero-banner{width:calc(100% + 1.6rem);margin:-.75rem -.8rem 1.25rem -.8rem;min-height:310px}
+  .hero-content{padding:1.4rem 1.15rem 2.2rem}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+  /* keep the fixed bottom nav from covering the footer */
+  .site-footer{padding:1.5rem .85rem calc(6rem + env(safe-area-inset-bottom))}
+}

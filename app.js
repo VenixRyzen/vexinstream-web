@@ -1676,26 +1676,70 @@ function closePlayer() {
   updatePageMetadata(null);
 }
 
+// Which server pills to show. Independent of `audioPreference`, which picks
+// the default server; this only filters what is listed.
+let preferredServerLang = localStorage.getItem("vexin_server_lang") || "sub";
+let showAllServers = false;
+
+function applyServerCollapse() {
+  const collapsed = !showAllServers;
+  ["embed-server-bar", "api-server-bar"].forEach((id) => {
+    const el = $(id);
+    if (el) el.classList.toggle("server-list-collapsed", collapsed);
+  });
+  const btn = $("toggle-all-servers-btn");
+  if (btn) btn.textContent = showAllServers ? "− Compact Servers" : "+ More Servers";
+}
+
+function setPreferredServerLang(lang) {
+  preferredServerLang = lang;
+  localStorage.setItem("vexin_server_lang", lang);
+  document.querySelectorAll("#server-audio-pills .audio-pill").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.serverAudio === lang);
+  });
+  renderServerButtons();
+}
+
+function toggleShowAllServers() {
+  showAllServers = !showAllServers;
+  applyServerCollapse();
+}
+
 function renderServerButtons() {
-  $("embed-server-bar").innerHTML = "";
-  $("api-server-bar").innerHTML = "";
+  const langOk = (s) => preferredServerLang === "all" || (s.lang || "sub") === preferredServerLang;
+  const embBar = $("embed-server-bar");
+  const apiBar = $("api-server-bar");
+  embBar.innerHTML = "";
+  apiBar.innerHTML = "";
+  // Everything past the first five pills hides behind "+ More Servers".
+  let shown = 0;
   EMBED_SERVERS.forEach((s, i) => {
+    if (!langOk(s)) return;
     const b = document.createElement("button");
-    b.className = "srv-btn" + (currentServerType === "embed" && currentServerIndex === i ? " active" : "");
+    b.className = "srv-btn"
+      + (currentServerType === "embed" && currentServerIndex === i ? " active" : "")
+      + (shown >= 5 ? " srv-extra" : "");
+    shown++;
     b.innerHTML = `${escapeHtml(s.name)} <span class="shield-dot">${isServerSandboxed(s.key) ? "🛡️" : "▶️"}</span>`;
     b.onclick = () => loadEmbedServer(i);
-    $("embed-server-bar").appendChild(b);
+    embBar.appendChild(b);
   });
-const avail = currentAnime ? (anivexaAvailability[currentAnime.id] || {}) : {};
+  const avail = currentAnime ? (anivexaAvailability[currentAnime.id] || {}) : {};
+  shown = 0;
   API_SERVERS.forEach((s, i) => {
+    if (!langOk(s)) return;
     const b = document.createElement("button");
-    b.className = "srv-btn" + (currentServerType === "api" && currentServerIndex === i ? " active" : "");
+    b.className = "srv-btn"
+      + (currentServerType === "api" && currentServerIndex === i ? " active" : "")
+      + (shown >= 5 ? " srv-extra" : "");
+    shown++;
     const status = avail[s.provider];
     const dot = status === true ? " 🟢" : (status === false ? " ⚪" : "");
     b.textContent = s.name + dot;
     b.onclick = () => loadApiServer(i);
-    $("api-server-bar").appendChild(b);
+    apiBar.appendChild(b);
   });
+  applyServerCollapse();
 }
 
 const getReleasedEpisodeCount = (a) => a.nextAiringEpisode?.episode > 1 ? a.nextAiringEpisode.episode - 1 : (a.episodes > 0 ? a.episodes : 24);
@@ -3061,10 +3105,84 @@ function initPlayerTouchGestures() {
   }, { passive: false });
 }
 
+// Loads the full media record so a schedule row opens the real player view
+// (same pattern checkDeepLinkOnLoad uses).
+async function openAnimeById(id, ep = 1) {
+  const animeId = Number(id);
+  if (!Number.isInteger(animeId) || animeId <= 0) return;
+  try {
+    const data = await fetchAniList(`query($id:Int){Media(id:$id,type:ANIME){${MEDIA_FIELDS}}}`, { id: animeId });
+    if (data?.Media) openAnime(data.Media, Math.max(1, parseInt(ep, 10) || 1));
+  } catch {}
+}
+
+async function initSidebarSchedule(dayOffset = 0) {
+  const daysEl = $("sched-mini-days");
+  const listEl = $("sched-mini-list");
+  if (!daysEl || !listEl) return;
+
+  const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const now = new Date();
+  daysEl.innerHTML = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(now);
+    d.setDate(now.getDate() + i);
+    const label = i === 0 ? "Today" : dayNames[d.getDay()];
+    return `<button type="button" class="sched-mini-day ${i === dayOffset ? "active" : ""}" onclick="initSidebarSchedule(${i})">${label}</button>`;
+  }).join("");
+
+  const start = new Date(now);
+  start.setHours(0, 0, 0, 0);
+  start.setDate(start.getDate() + dayOffset);
+  const end = new Date(start);
+  end.setDate(start.getDate() + 1);
+
+  try {
+    const data = await fetchAniList(`
+      query ($s: Int, $e: Int) {
+        Page(page: 1, perPage: 7) {
+          airingSchedules(airingAt_greater: $s, airingAt_lesser: $e, sort: TIME) {
+            airingAt
+            episode
+            media {
+              id
+              idMal
+              isAdult
+              title { romaji english }
+              coverImage { medium large }
+            }
+          }
+        }
+      }
+    `, { s: Math.floor(start.getTime() / 1000), e: Math.floor(end.getTime() / 1000) });
+
+    const items = (data?.Page?.airingSchedules || []).filter((x) => x?.media && !x.media.isAdult);
+    if (!items.length) {
+      listEl.innerHTML = `<div style="color:var(--muted);font-size:0.78rem;padding:0.4rem 0;">No scheduled releases for this day.</div>`;
+      return;
+    }
+    listEl.innerHTML = items.map((item) => {
+      const m = item.media;
+      const title = escapeHtml(m.title?.english || m.title?.romaji || "Untitled");
+      const time = new Date(item.airingAt * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      const epNum = Number(item.episode) || 1;
+      return `
+        <div class="sched-mini-row" onclick="openAnimeById(${Number(m.id)}, ${epNum})">
+          <span style="color:var(--muted);font-variant-numeric:tabular-nums;flex-shrink:0;">${escapeHtml(time)}</span>
+          <span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;">${title}</span>
+          <span style="background:var(--accent-soft);color:var(--accent);padding:1px 6px;border-radius:6px;font-size:0.7rem;font-weight:700;flex-shrink:0;">EP ${epNum}</span>
+        </div>
+      `;
+    }).join("");
+  } catch {
+    listEl.innerHTML = `<div style="color:var(--muted);font-size:0.78rem;">Unable to load schedule.</div>`;
+  }
+}
+
 (async function init() {
   fetch(`${ANIVEXA_API_URL}/`, { mode: "no-cors", cache: "no-store" }).catch(() => {});
   detectSupportedCodecs();
   initPlayerTouchGestures();
+  initSidebarSchedule();
   await loadCatalogConfig();
   syncOptimizerUI();
   applySavedAppearance();

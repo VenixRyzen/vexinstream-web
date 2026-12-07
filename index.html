@@ -198,6 +198,17 @@
             ⌨️ <strong>HLS Hotkeys:</strong> <kbd>Space</kbd> Play/Pause • <kbd>F</kbd> Fullscreen • <kbd>M</kbd> Mute • <kbd>N</kbd> Next Ep • <kbd>[</kbd>/<kbd>]</kbd> Speed
           </div>
 
+          <div class="server-header-row">
+            <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
+              <span class="label-sm" style="margin:0;">Audio &amp; Servers</span>
+              <div class="audio-filter-pills" id="server-audio-pills">
+                <button type="button" class="audio-pill active" data-server-audio="sub" onclick="setPreferredServerLang('sub')">SUB</button>
+                <button type="button" class="audio-pill" data-server-audio="dub" onclick="setPreferredServerLang('dub')">DUB</button>
+                <button type="button" class="audio-pill" data-server-audio="all" onclick="setPreferredServerLang('all')">ALL</button>
+              </div>
+            </div>
+            <button type="button" class="secondary" id="toggle-all-servers-btn" onclick="toggleShowAllServers()" style="font-size:0.74rem;padding:0.28rem 0.65rem;">+ More Servers</button>
+          </div>
           <div>
             <div class="label-sm">Multi-Source Embed Servers:</div>
             <div class="server-bar" id="embed-server-bar"></div>
@@ -357,13 +368,39 @@
             </div>
           </div>
           <div class="ts-list" id="trending-sidebar-list"><div style="color:var(--muted);font-size:0.82rem;padding:0.75rem;">Loading Top 10...</div></div>
+
+          <div class="sidebar-schedule-card" id="sidebar-schedule-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <strong style="font-size:0.92rem;">📅 Estimated Schedule</strong>
+              <button type="button" class="secondary" onclick="switchTab('SCHEDULE')" style="font-size:0.7rem;padding:0.2rem 0.55rem;">Full →</button>
+            </div>
+            <div class="sched-mini-days" id="sched-mini-days"></div>
+            <div id="sched-mini-list"><div style="color:var(--muted);font-size:0.78rem;">Loading schedule...</div></div>
+          </div>
         </aside>
       </div>
     </main>
 
-    <footer>
-      <div class="footer-brand">Vexin<span>Stream</span></div>
-      <p>Created &amp; Developed by <strong>VenixRyzen</strong> • Metadata via AniList • Multi-Source Streaming • v9.0</p>
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div style="max-width:440px;">
+          <div style="font-weight:800;font-size:1.05rem;margin-bottom:0.35rem;">Vexin<span style="color:var(--accent);">Stream</span></div>
+          <p style="color:var(--muted);font-size:0.78rem;line-height:1.5;">
+            Multi-source anime streaming hub with direct HLS playback, AniList progress sync, and customizable profiles. VexinStream does not host any media files on its own servers.
+          </p>
+        </div>
+        <div>
+          <div class="footer-links" style="margin-bottom:0.55rem;">
+            <button type="button" onclick="switchTab('TRENDING')">Trending</button>
+            <button type="button" onclick="switchTab('AIRING')">Top Airing</button>
+            <button type="button" onclick="switchTab('POPULAR')">Popular</button>
+            <button type="button" onclick="switchTab('SCHEDULE')">Schedule</button>
+            <button type="button" onclick="switchTab('LEADERBOARD')">Leaderboard</button>
+            <button type="button" onclick="playRandomAnime()">Random Anime</button>
+          </div>
+          <div style="color:var(--muted);font-size:0.74rem;">Created by VenixRyzen • Powered by AniList &amp; Anivexa</div>
+        </div>
+      </div>
     </footer>
   </div>
 
