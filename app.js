@@ -156,6 +156,9 @@ let hlsInstance = null;
 let dashInstance = null;
 let activeStreamUrl = "";
 let apiLoadSeq = 0;
+let activeApiAbortCtrl = null;
+let activeSubtitleBlobs = [];
+const loadedScripts = new Map();
 let anivexaAvailability = {};
 let anilistSyncedThisEp = false;
 let xpAwardedThisEp = false;
@@ -189,37 +192,132 @@ let themeMode = localStorage.getItem("vexin_theme") || "dark";
 let accentColor = localStorage.getItem("vexin_accent") || "purple";
 let autoNextEnabled = localStorage.getItem("vexin_autonext") !== "false";
 let maturityMode = localStorage.getItem("vexin_maturity") || "SFW";
-let sandboxPrefs = JSON.parse(localStorage.getItem("vexin_sandbox_prefs") || "{}");
-let watchlist = JSON.parse(localStorage.getItem("vexin_watchlist") || "[]");
-let watchHistory = JSON.parse(localStorage.getItem("vexin_history") || "[]");
+// Defensive storage reads: malformed or wrongly-typed stored JSON must never abort initialisation.
+function readStoredJson(storage, key, fallback, expect) {
+  try {
+    const raw = storage.getItem(key);
+    if (raw == null) return fallback;
+    const parsed = JSON.parse(raw);
+    if (expect === "array" && !Array.isArray(parsed)) return fallback;
+    if (expect === "object" && (parsed === null || typeof parsed !== "object" || Array.isArray(parsed))) return fallback;
+    return parsed == null ? fallback : parsed;
+  } catch {
+    return fallback;
+  }
+}
+let sandboxPrefs = readStoredJson(localStorage, "vexin_sandbox_prefs", {}, "object");
+let watchlist = readStoredJson(localStorage, "vexin_watchlist", [], "array");
+let watchHistory = readStoredJson(localStorage, "vexin_history", [], "array");
 let anilistToken = localStorage.getItem("vexin_anilist_token") || "";
-let anilistUser = JSON.parse(localStorage.getItem("vexin_anilist_user") || "null");
+let anilistUser = readStoredJson(localStorage, "vexin_anilist_user", null);
 
 const $ = (id) => document.getElementById(id);
 const escapeHtml = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
 }[c]));
 
-function getCoverImage(a) {
-  if (!a) return "";
-  if (typeof a.coverImage === "object" && a.coverImage) {
-    return a.coverImage.large || a.coverImage.extraLarge || a.coverImage.medium || a.bannerImage || "";
-  }
-  return a.coverImage || a.image || a.bannerImage || "";
+// Only http(s) URLs are allowed through; javascript:, data: and anything else
+// are rejected. blob: is opt-in for locally generated banner-crop previews.
+function sanitizeUrl(url, allowBlob = false) {
+  const raw = String(url || "").trim();
+  if (!raw) return "";
+  if (allowBlob && raw.startsWith("blob:")) return raw;
+  try {
+    const parsed = new URL(raw, window.location.origin);
+    if (parsed.protocol === "https:" || parsed.protocol === "http:") return parsed.href;
+  } catch {}
+  return "";
 }
 
+function getCoverImage(a) {
+  if (!a) return "";
+  const raw = (typeof a.coverImage === "object" && a.coverImage)
+    ? (a.coverImage.large || a.coverImage.extraLarge || a.coverImage.medium || a.bannerImage || "")
+    : (a.coverImage || a.image || a.bannerImage || "");
+  return sanitizeUrl(raw);
+}
+
+// Timeout covers the whole operation and any caller-supplied AbortSignal is
+// composed in, so switching servers can cancel an in-flight request.
 async function fetchWithTimeout(url, opts = {}, ms = 12000) {
   const ctrl = new AbortController();
-  const t = setTimeout(() => ctrl.abort(), ms);
+  let timedOut = false;
+  const externalSignal = opts.signal;
+  const onExternalAbort = () => ctrl.abort();
+  if (externalSignal) {
+    if (externalSignal.aborted) ctrl.abort();
+    else externalSignal.addEventListener("abort", onExternalAbort, { once: true });
+  }
+  const t = setTimeout(() => { timedOut = true; ctrl.abort(); }, ms);
   try {
-    const r = await fetch(url, { ...opts, signal: ctrl.signal });
-    clearTimeout(t);
-    return r;
+    return await fetch(url, { ...opts, signal: ctrl.signal });
   } catch (e) {
+    if (e.name === "AbortError" && timedOut) {
+      throw new Error(`Request timed out (${Math.round(ms / 1000)}s)`);
+    }
+    throw e;
+  } finally {
     clearTimeout(t);
-    throw e.name === "AbortError" ? new Error(`Request timed out (${Math.round(ms / 1000)}s)`) : e;
+    if (externalSignal) externalSignal.removeEventListener("abort", onExternalAbort);
   }
 }
+
+// Same, but consumes the body inside the window so a stalled response body
+// cannot hang the caller after headers have already arrived.
+async function fetchJsonWithTimeout(url, opts = {}, ms = 12000) {
+  const ctrl = new AbortController();
+  let timedOut = false;
+  const externalSignal = opts.signal;
+  const onExternalAbort = () => ctrl.abort();
+  if (externalSignal) {
+    if (externalSignal.aborted) ctrl.abort();
+    else externalSignal.addEventListener("abort", onExternalAbort, { once: true });
+  }
+  const t = setTimeout(() => { timedOut = true; ctrl.abort(); }, ms);
+  try {
+    const r = await fetch(url, { ...opts, signal: ctrl.signal });
+    if (!r.ok) {
+      const errBody = await r.json().catch(() => ({}));
+      throw new Error(errBody.error || errBody.message || `HTTP ${r.status}`);
+    }
+    return await r.json();
+  } catch (e) {
+    if (e.name === "AbortError" && timedOut) {
+      throw new Error(`Request timed out (${Math.round(ms / 1000)}s)`);
+    }
+    throw e;
+  } finally {
+    clearTimeout(t);
+    if (externalSignal) externalSignal.removeEventListener("abort", onExternalAbort);
+  }
+}
+
+// hls.js (~400KB) and dash.js (~900KB) are only fetched when a stream actually
+// needs them, and a second request for the same library reuses the first.
+function loadExternalScript(src) {
+  if (loadedScripts.has(src)) return loadedScripts.get(src);
+  const p = new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = src;
+    s.async = true;
+    s.onload = () => resolve();
+    s.onerror = () => {
+      loadedScripts.delete(src);
+      reject(new Error(`Failed to load ${src}`));
+    };
+    document.head.appendChild(s);
+  });
+  loadedScripts.set(src, p);
+  return p;
+}
+
+const ensureHlsLibrary = () => window.Hls
+  ? Promise.resolve()
+  : loadExternalScript("https://cdn.jsdelivr.net/npm/hls.js@1.7.4/dist/hls.min.js");
+
+const ensureDashLibrary = () => window.dashjs
+  ? Promise.resolve()
+  : loadExternalScript("https://cdn.dashjs.org/v4.7.4/dash.all.min.js");
 
 function detectSupportedCodecs() {
   const ok = (m) => {
@@ -399,7 +497,7 @@ const getCustomBannerUrl = (p) => (p?.custom_banner_url || p?.custom_banner || "
 const isVideoBannerUrl = (url) => /\.(mp4|webm|mov)(\?|$)/i.test(url || "");
 
 function renderProfileBannerBg(p) {
-  const customUrl = getCustomBannerUrl(p);
+  const customUrl = sanitizeUrl(getCustomBannerUrl(p));
   if (p?.equipped_banner === "custom" && customUrl) {
     return isVideoBannerUrl(customUrl)
       ? `<div class="profile-banner-bg"><video src="${escapeHtml(customUrl)}" autoplay loop muted playsinline></video></div>`
@@ -1205,8 +1303,8 @@ function renderHeroSlide(idx) {
   const a = heroSlides[idx];
   if (!a) return;
   heroSlideIndex = idx;
-  const bg = a.bannerImage || getCoverImage(a);
-  $("hero-backdrop").style.backgroundImage = bg ? `url('${bg}')` : "none";
+  const bg = sanitizeUrl(a.bannerImage) || getCoverImage(a);
+  $("hero-backdrop").style.backgroundImage = bg ? `url('${bg.replace(/'/g, "%27")}')` : "none";
   $("hero-title").textContent = getDisplayTitle(a);
   $("hero-alt-title").textContent = getSecondaryTitle(a);
   const score = a.averageScore ? (a.averageScore / 10).toFixed(1) : "N/A";
@@ -1520,6 +1618,11 @@ function openAnime(anime, ep = 1) {
 }
 
 function closePlayer() {
+  ++apiLoadSeq;
+  if (activeApiAbortCtrl) {
+    try { activeApiAbortCtrl.abort(); } catch {}
+    activeApiAbortCtrl = null;
+  }
   clearTimeout(embedWatchdogTimer);
   destroyHls();
   $("video-frame").src = "about:blank";
@@ -1612,6 +1715,11 @@ function mountEmbedIframe(url, sandboxEnabled, labelText) {
 }
 
 function loadEmbedServer(idx) {
+  ++apiLoadSeq;
+  if (activeApiAbortCtrl) {
+    try { activeApiAbortCtrl.abort(); } catch {}
+    activeApiAbortCtrl = null;
+  }
   clearTimeout(embedWatchdogTimer);
   destroyHls();
   currentServerType = "embed";
@@ -1657,9 +1765,9 @@ function buildProxiedStreamUrl(rawUrl, referer) {
 }            
 
 function rankAnivexaStreams(streams) {
-  const hasProxy = Boolean((localStorage.getItem("vexin_hls_proxy") || "").trim());
+  const hasProxy = Boolean(getActiveHlsProxy());
   return [...streams]
-    .filter((s) => s && typeof s.url === "string" && s.url.startsWith("http"))
+    .filter((s) => s && typeof s.url === "string" && Boolean(sanitizeUrl(s.url)))
     .sort((a, b) => {
       const typeScore = (t) => t === "hls" ? 30 : (t === "dash" ? 26 : (t === "mp4" ? 20 : 10));
       const aT = typeScore(getStreamType(a));
@@ -1677,19 +1785,74 @@ function rankAnivexaStreams(streams) {
     });
 }
 
-function attachSubtitleTracks(video, subtitles) {
+function revokeSubtitleBlobs() {
+  while (activeSubtitleBlobs.length) {
+    const u = activeSubtitleBlobs.pop();
+    try { URL.revokeObjectURL(u); } catch {}
+  }
+}
+
+// Browsers will not render .srt tracks, so convert them to WebVTT in a Blob.
+async function resolveTrackSrc(subUrl, signal) {
+  const cleanUrl = sanitizeUrl(subUrl);
+  if (!cleanUrl) return "";
+  if (!/\.srt(\?|$)/i.test(cleanUrl)) return cleanUrl;
+  try {
+    const res = await fetchWithTimeout(cleanUrl, { signal }, 10000);
+    if (!res.ok) return cleanUrl;
+    const rawText = await res.text();
+    const vtt = rawText.trimStart().startsWith("WEBVTT")
+      ? rawText
+      : "WEBVTT\n\n" + rawText.replace(/\r+/g, "").replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g, "$1.$2");
+    const blobUrl = URL.createObjectURL(new Blob([vtt], { type: "text/vtt" }));
+    activeSubtitleBlobs.push(blobUrl);
+    return blobUrl;
+  } catch {
+    return cleanUrl;
+  }
+}
+
+async function attachSubtitleTracks(video, subtitles, reqId = apiLoadSeq, signal = null) {
+  revokeSubtitleBlobs();
   video.querySelectorAll("track").forEach((t) => t.remove());
-  if (!Array.isArray(subtitles)) return;
-  subtitles.forEach((sub, i) => {
-    if (!sub?.url) return;
+  if (!Array.isArray(subtitles) || !subtitles.length) return;
+  const preferredSubLang = (localStorage.getItem("vexin_sub_lang") || "").toLowerCase();
+  const validSubs = subtitles.filter((s) => Boolean(sanitizeUrl(s?.url)));
+  const resolved = await Promise.all(validSubs.map(async (sub, i) => ({
+    sub,
+    i,
+    src: await resolveTrackSrc(sub.url, signal)
+  })));
+  if (reqId !== apiLoadSeq) return;
+  let chosenIdx = resolved.findIndex(({ sub }) => preferredSubLang && String(sub.srclang || sub.lang || sub.label || "").toLowerCase() === preferredSubLang);
+  if (chosenIdx === -1) chosenIdx = resolved.findIndex(({ sub }) => Boolean(sub.default));
+  if (chosenIdx === -1) chosenIdx = 0;
+  resolved.forEach(({ sub, i, src }) => {
+    if (!src) return;
     const tr = document.createElement("track");
     tr.kind = "subtitles";
-    tr.src = sub.url;
+    tr.src = src;
     tr.label = sub.label || sub.lang || `Subtitle ${i + 1}`;
     tr.srclang = sub.srclang || sub.lang || "en";
-    if (sub.default || i === 0) tr.default = true;
+    if (i === chosenIdx) tr.default = true;
     video.appendChild(tr);
   });
+  setTimeout(() => {
+    if (reqId !== apiLoadSeq || !video.textTracks?.length) return;
+    for (let i = 0; i < video.textTracks.length; i++) {
+      video.textTracks[i].mode = i === chosenIdx ? "showing" : "disabled";
+    }
+    // Remember whichever caption track the user switches to.
+    video.textTracks.onchange = () => {
+      for (let i = 0; i < video.textTracks.length; i++) {
+        if (video.textTracks[i].mode === "showing") {
+          const langVal = video.textTracks[i].language || video.textTracks[i].label || "";
+          if (langVal) localStorage.setItem("vexin_sub_lang", langVal.toLowerCase());
+          break;
+        }
+      }
+    };
+  }, 60);
 }
 
 function findNextSameLangApiIndex(fromIdx, lang) {
@@ -1699,16 +1862,15 @@ function findNextSameLangApiIndex(fromIdx, lang) {
   return -1;
 }
 
-async function fetchAllProviderEpisodesCached(anilistId) {
+async function fetchAllProviderEpisodesCached(anilistId, signal = null) {
   const key = `vexin_anivexa_epmap_${anilistId}`;
-  const cached = JSON.parse(sessionStorage.getItem(key) || "null");
+  const cached = readStoredJson(sessionStorage, key, null);
   if (cached) return cached;
   try {
-    const r = await fetchWithTimeout(`${ANIVEXA_API_URL}/episodes/${encodeURIComponent(anilistId)}`, {
-      headers: { Accept: "application/json" }
+    const data = await fetchJsonWithTimeout(`${ANIVEXA_API_URL}/episodes/${encodeURIComponent(anilistId)}`, {
+      headers: { Accept: "application/json" },
+      signal
     }, 35000);
-    if (!r.ok) return null;
-    const data = await r.json();
     if (data && typeof data === "object") {
       const avail = {};
       for (const p of VALID_ANIVEXA_PROVIDERS) {
@@ -1724,8 +1886,8 @@ async function fetchAllProviderEpisodesCached(anilistId) {
   return null;
 }
 
-async function resolveAutoHlsPayload(lang, anilistId, ep) {
-  const epMap = await fetchAllProviderEpisodesCached(anilistId);
+async function resolveAutoHlsPayload(lang, anilistId, ep, signal = null) {
+  const epMap = await fetchAllProviderEpisodesCached(anilistId, signal);
   const candidates = API_SERVERS.filter((s) => {
     if (s.provider === "auto" || s.lang !== lang) return false;
     if (!epMap) return true;
@@ -1739,7 +1901,7 @@ async function resolveAutoHlsPayload(lang, anilistId, ep) {
 
   logDebug(`Auto HLS racing ${candidates.map((c) => c.provider).join(", ")}...`);
   const tasks = candidates.map(async (cand) => {
-    const res = await resolveAnivexaWatchPayload(cand, anilistId, ep, epMap);
+    const res = await resolveAnivexaWatchPayload(cand, anilistId, ep, epMap, signal);
     const streams = rankAnivexaStreams(Array.isArray(res?.streams) ? res.streams : (Array.isArray(res?.sources) ? res.sources : []));
     const direct = streams.filter((s) => getStreamType(s) !== "embed");
     if (!direct.length) throw new Error(`${cand.name}: no direct HLS`);
@@ -1752,23 +1914,18 @@ async function resolveAutoHlsPayload(lang, anilistId, ep) {
   return await Promise.any(tasks);
 }
 
-async function resolveAnivexaWatchPayload(srv, anilistId, ep, preloadedEpMap = null) {
+async function resolveAnivexaWatchPayload(srv, anilistId, ep, preloadedEpMap = null, signal = null) {
   if (srv.provider === "auto") {
-    return await resolveAutoHlsPayload(srv.lang, anilistId, ep);
+    return await resolveAutoHlsPayload(srv.lang, anilistId, ep, signal);
   }
 
   const tryFetchJson = async (path, timeout = 45000) => {
     const url = path.startsWith("http") ? path : `${ANIVEXA_API_URL}${path.startsWith("/") ? "" : "/"}${path}`;
     logDebug(`Fetching Anivexa: ${url}`);
-    const r = await fetchWithTimeout(url, { headers: { Accept: "application/json" } }, timeout);
-    if (!r.ok) {
-      const errBody = await r.json().catch(() => ({}));
-      throw new Error(errBody.error || errBody.message || `HTTP ${r.status}`);
-    }
-    return await r.json();
+    return await fetchJsonWithTimeout(url, { headers: { Accept: "application/json" }, signal }, timeout);
   };
 
-  const epMap = preloadedEpMap || await fetchAllProviderEpisodesCached(anilistId);
+  const epMap = preloadedEpMap || await fetchAllProviderEpisodesCached(anilistId, signal);
   const provBlock = epMap?.[srv.provider];
   if (provBlock?.error && !provBlock?.episodes) {
     throw new Error(typeof provBlock.error === "string" ? provBlock.error : `${srv.name} unavailable for this title`);
@@ -1788,6 +1945,7 @@ async function resolveAnivexaWatchPayload(srv, anilistId, ep, preloadedEpMap = n
     const list = Array.isArray(data?.streams) ? data.streams : (Array.isArray(data?.sources) ? data.sources : []);
     if (list.length) return data;
   } catch (primaryErr) {
+    if (signal?.aborted) throw primaryErr;
     if (srv.provider === "reanime") {
       try {
         const direct = await tryFetchJson(`/stream/reanime/${encodeURIComponent(anilistId)}/${encodeURIComponent(srv.lang)}/${encodeURIComponent(ep)}`, 30000);
@@ -1803,6 +1961,13 @@ async function resolveAnivexaWatchPayload(srv, anilistId, ep, preloadedEpMap = n
 
 async function loadApiServer(idx, retry = 0, seq = null) {
   const reqId = seq ?? ++apiLoadSeq;
+  // Cancel anything still in flight for the previous server/episode, so a slow
+  // response cannot hijack the player after the user has moved on.
+  if (activeApiAbortCtrl) {
+    try { activeApiAbortCtrl.abort(); } catch {}
+  }
+  const abortCtrl = new AbortController();
+  activeApiAbortCtrl = abortCtrl;
   clearTimeout(embedWatchdogTimer);
   destroyHls();
   currentServerType = "api";
@@ -1825,18 +1990,18 @@ async function loadApiServer(idx, retry = 0, seq = null) {
     const anilistId = currentAnime.id;
     const ep = currentEpisode;
     const cacheKey = `vexin_anivexa_${srv.provider}_${anilistId}_${srv.lang}_${ep}`;
-    let sd = JSON.parse(sessionStorage.getItem(cacheKey) || "null");
+    let sd = readStoredJson(sessionStorage, cacheKey, null);
 
     if (!sd) {
-      sd = await resolveAnivexaWatchPayload(srv, anilistId, ep);
-      if (reqId !== apiLoadSeq) return;
+      sd = await resolveAnivexaWatchPayload(srv, anilistId, ep, null, abortCtrl.signal);
+      if (reqId !== apiLoadSeq || !currentAnime) return;
       const list = Array.isArray(sd?.streams) ? sd.streams : (Array.isArray(sd?.sources) ? sd.sources : []);
       if (list.length) {
         try { sessionStorage.setItem(cacheKey, JSON.stringify(sd)); } catch {}
       }
     }
 
-    if (reqId !== apiLoadSeq) return;
+    if (reqId !== apiLoadSeq || !currentAnime) return;
     const rawStreams = Array.isArray(sd?.streams) ? sd.streams : (Array.isArray(sd?.sources) ? sd.sources : []);
     const ranked = rankAnivexaStreams(rawStreams);
     if (!ranked.length) throw new Error("No streams returned for this episode");
@@ -1856,25 +2021,27 @@ async function loadApiServer(idx, retry = 0, seq = null) {
     box.style.display = "none";
     video.style.display = "block";
     $("hls-hotkey-bar").style.display = "block";
-    attachSubtitleTracks(video, playableDirect[0].subtitles || sd.subtitles);
-    attachHlsStream(video, playableDirect[0], playableDirect.slice(1), sd.subtitles, retry, reqId);
+    attachSubtitleTracks(video, playableDirect[0].subtitles || sd.subtitles, reqId, abortCtrl.signal);
+    await attachHlsStream(video, playableDirect[0], playableDirect.slice(1), sd.subtitles, retry, reqId);
+    if (reqId !== apiLoadSeq || !currentAnime) return;
     saveWatchHistory(currentAnime, currentEpisode);
     logDebug(`Anivexa stream [${srv.name} / ${playableDirect[0].server || "Direct"} / ${getStreamType(playableDirect[0])}]: ${playableDirect[0].url}`);
   } catch (err) {
-    if (reqId !== apiLoadSeq) return;
+    if (reqId !== apiLoadSeq || !currentAnime || abortCtrl.signal.aborted) return;
     logDebug(`Anivexa Error (${srv.name}): ${err.message}`);
     const nextIdx = findNextSameLangApiIndex(idx, srv.lang);
     if (retry < 3 && nextIdx !== -1) {
       txt.textContent = `⚠️ ${srv.name}: ${err.message} — trying ${API_SERVERS[nextIdx].name}...`;
       return setTimeout(() => {
-        if (reqId === apiLoadSeq) loadApiServer(nextIdx, retry + 1, reqId);
+        if (reqId === apiLoadSeq && currentAnime) loadApiServer(nextIdx, retry + 1, reqId);
       }, 350);
     }
     txt.innerHTML = `⚠️ ${escapeHtml(srv.name)}: ${escapeHtml(err.message)}.<br/>Pick a 🟢 green-dot Direct HLS server or an Embed source above.`;
   }
 }
 
-function attachHlsStream(video, streamObj, fallbackStreams = [], topSubtitles = [], retryCount = 0, reqId = apiLoadSeq) {
+async function attachHlsStream(video, streamObj, fallbackStreams = [], topSubtitles = [], retryCount = 0, reqId = apiLoadSeq) {
+  if (reqId !== apiLoadSeq || !currentAnime) return;
   const sObj = typeof streamObj === "string" ? { url: streamObj } : streamObj;
   const referer = getStreamReferer(sObj);
   const streamUrl = buildProxiedStreamUrl(sObj.url, referer);
@@ -1886,21 +2053,15 @@ function attachHlsStream(video, streamObj, fallbackStreams = [], topSubtitles = 
   const resumeAt = saved?.timestamp > 5 ? saved.timestamp : 0;
   video.playbackRate = playbackSpeed;
   const onReady = () => {
+    if (reqId !== apiLoadSeq || !currentAnime) return;
     video.playbackRate = playbackSpeed;
     if (resumeAt > 0 && video.duration && resumeAt < video.duration - 15) video.currentTime = resumeAt;
     video.play().catch(() => {});
   };
 
   const tryNextCandidate = (reason = "") => {
-    if (reqId !== apiLoadSeq) return;
+    if (reqId !== apiLoadSeq || !currentAnime) return;
     logDebug(`Stream playback failed (${sObj.server || streamType}) [${reason}]: ${sObj.url}`);
-    if (reason === "manifestParsingError" && sObj.url.startsWith("http")) {
-      destroyHls();
-      video.style.display = "none";
-      $("hls-hotkey-bar").style.display = "none";
-      mountEmbedIframe(sObj.url, true, sObj.server || "Embed Player");
-      return;
-    }
     if (fallbackStreams.length) {
       const next = fallbackStreams[0];
       logDebug(`Trying next candidate (${next.server || getStreamType(next)}): ${next.url}`);
@@ -1913,8 +2074,17 @@ function attachHlsStream(video, streamObj, fallbackStreams = [], topSubtitles = 
       }
       if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
       if (dashInstance) { try { dashInstance.reset(); } catch {} dashInstance = null; }
-      attachSubtitleTracks(video, next.subtitles || topSubtitles);
+      attachSubtitleTracks(video, next.subtitles || topSubtitles, reqId, activeApiAbortCtrl?.signal || null);
       attachHlsStream(video, next, fallbackStreams.slice(1), topSubtitles, retryCount, reqId);
+      return;
+    }
+    // Only once no direct candidate is left do we try mounting the URL as an
+    // embed iframe — a playable second HLS source is always preferable.
+    if (reason === "manifestParsingError" && sanitizeUrl(sObj.url)) {
+      destroyHls();
+      video.style.display = "none";
+      $("hls-hotkey-bar").style.display = "none";
+      mountEmbedIframe(sObj.url, true, sObj.server || "Embed Player");
       return;
     }
     destroyHls();
@@ -1934,6 +2104,15 @@ function attachHlsStream(video, streamObj, fallbackStreams = [], topSubtitles = 
       try { xhr.setRequestHeader(k, String(v)); } catch {}
     });
   };
+
+  // Fetch the player library only when this stream actually needs it.
+  if (streamType === "dash") {
+    try { await ensureDashLibrary(); } catch {}
+    if (reqId !== apiLoadSeq || !currentAnime) return;
+  } else if (streamType === "hls" || streamUrl.includes(".m3u8")) {
+    try { await ensureHlsLibrary(); } catch {}
+    if (reqId !== apiLoadSeq || !currentAnime) return;
+  }
 
   if (streamType === "dash" && window.dashjs) {
     dashInstance = window.dashjs.MediaPlayer().create();
@@ -2065,6 +2244,7 @@ function attachHlsStream(video, streamObj, fallbackStreams = [], topSubtitles = 
 
 function destroyHls() {
   clearInterval(stallWatchdogTimer);
+  revokeSubtitleBlobs();
   if (hlsInstance) {
     hlsInstance.destroy();
     hlsInstance = null;
@@ -2075,7 +2255,7 @@ function destroyHls() {
   }
   activeStreamUrl = "";
   const v = $("hls-video");
-  v.ontimeupdate = v.onended = v.onerror = null;
+  v.ontimeupdate = v.onended = v.onerror = v.onloadedmetadata = null;
   v.pause();
   v.removeAttribute("src");
   v.load();
@@ -2757,9 +2937,67 @@ async function saveDevProfile() {
   }
 }
 
+function togglePlayerFullscreen() {
+  const wrap = $("player-wrapper");
+  const video = $("hls-video");
+  const exit = document.exitFullscreen || document.webkitExitFullscreen;
+  if (document.fullscreenElement || document.webkitFullscreenElement) {
+    if (exit) { try { const p = exit.call(document); p?.catch?.(() => {}); } catch {} }
+    return;
+  }
+  // iOS Safari has no element fullscreen — it can only fullscreen the video element.
+  if (currentServerType === "api" && video && video.style.display !== "none"
+      && typeof video.webkitEnterFullscreen === "function" && !wrap?.requestFullscreen) {
+    try { video.webkitEnterFullscreen(); return; } catch {}
+  }
+  const req = wrap?.requestFullscreen || wrap?.webkitRequestFullscreen;
+  if (req) { try { const p = req.call(wrap); p?.catch?.(() => {}); } catch {} }
+}
+
+function showSeekFeedback(text) {
+  const pill = $("seek-feedback-pill");
+  if (!pill) return;
+  pill.textContent = text;
+  pill.classList.add("show");
+  clearTimeout(pill._t);
+  pill._t = setTimeout(() => pill.classList.remove("show"), 650);
+}
+
+// Double-tap the left/right third of the player to jump ±10 seconds.
+function initPlayerTouchGestures() {
+  const wrap = $("player-wrapper");
+  if (!wrap || wrap.dataset.touchBound) return;
+  wrap.dataset.touchBound = "1";
+  let lastTapTime = 0;
+  let lastTapSide = "";
+  wrap.addEventListener("touchend", (e) => {
+    if (currentServerType !== "api" || !currentAnime || e.touches.length > 0) return;
+    const video = $("hls-video");
+    if (!video || video.style.display === "none" || !video.duration) return;
+    const touch = e.changedTouches?.[0];
+    if (!touch) return;
+    const rect = wrap.getBoundingClientRect();
+    const relX = (touch.clientX - rect.left) / Math.max(1, rect.width);
+    const side = relX < 0.35 ? "left" : (relX > 0.65 ? "right" : "");
+    if (!side) return;
+    const now = Date.now();
+    if (now - lastTapTime < 300 && lastTapSide === side) {
+      e.preventDefault();
+      const delta = side === "left" ? -10 : 10;
+      video.currentTime = Math.min(video.duration, Math.max(0, video.currentTime + delta));
+      showSeekFeedback(delta < 0 ? "⏪ -10s" : "⏩ +10s");
+      lastTapTime = 0;
+    } else {
+      lastTapTime = now;
+      lastTapSide = side;
+    }
+  }, { passive: false });
+}
+
 (async function init() {
   fetch(`${ANIVEXA_API_URL}/`, { mode: "no-cors", cache: "no-store" }).catch(() => {});
   detectSupportedCodecs();
+  initPlayerTouchGestures();
   await loadCatalogConfig();
   syncOptimizerUI();
   applySavedAppearance();

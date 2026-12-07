@@ -1,5 +1,6 @@
-const CACHE_NAME = "vexin-v1.0.0";
+const CACHE_NAME = "vexin-v1.0.1";
 const STATIC_ASSETS = ["./", "./index.html", "./styles.css", "./app.js", "./catalog.json", "./manifest.json"];
+const NETWORK_FIRST_PATHS = /\/(index\.html|styles\.css|app\.js|catalog\.json)?$/;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS)).catch(() => {}));
@@ -8,25 +9,40 @@ self.addEventListener("install", (event) => {
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+    caches.keys().then((keys) => Promise.all(
+      keys.filter((k) => k !== CACHE_NAME && /^vexin/i.test(k)).map((k) => caches.delete(k))
+    ))
   );
   self.clients.claim();
 });
 
 self.addEventListener("fetch", (event) => {
-  const url = event.request.url;
-  if (event.request.method !== "GET" || !url.startsWith(self.location.origin)) return;
-  if (url.endsWith("app.js") || url.endsWith("index.html") || url.endsWith("catalog.json")) {
+  if (event.request.method !== "GET") return;
+  const reqUrl = new URL(event.request.url);
+  if (reqUrl.origin !== self.location.origin) return;
+
+  if (event.request.mode === "navigate" || NETWORK_FIRST_PATHS.test(reqUrl.pathname)) {
     event.respondWith(
       fetch(event.request)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(event.request, copy));
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(event.request, copy));
+          }
           return res;
         })
         .catch(() => caches.match(event.request))
     );
     return;
   }
-  event.respondWith(caches.match(event.request).then((cached) => cached || fetch(event.request)));
+
+  event.respondWith(
+    caches.match(event.request).then((cached) => cached || fetch(event.request).then((res) => {
+      if (res && res.ok) {
+        const copy = res.clone();
+        caches.open(CACHE_NAME).then((c) => c.put(event.request, copy));
+      }
+      return res;
+    }))
+  );
 });
