@@ -1,0 +1,91 @@
+{
+  "version": "9.0",
+  "xpPerEpisode": 50,
+  "baseGenres": ["Action","Adventure","Comedy","Drama","Fantasy","Horror","Mecha","Music","Mystery","Psychological","Romance","Sci-Fi","Slice of Life","Sports","Supernatural","Thriller"],
+  "accentHex": {"purple":"7c5cff","cyan":"06b6d4","crimson":"ef4444","emerald":"10b981","amber":"f59e0b","pink":"ec4899"},
+"embedServers": [
+    { "key": "megaplay-sub", "name": "MegaPlay (Sub)", "url": "https://megaplay.buzz/stream/mal/{malId}/{ep}/sub", "sandbox": false },
+    { "key": "megaplay-dub", "name": "MegaPlay (Dub)", "url": "https://megaplay.buzz/stream/mal/{malId}/{ep}/dub", "sandbox": false },
+    { "key": "vidnest-sub", "name": "Vidnest (Sub)", "url": "https://vidnest.fun/anime/{anilistId}/{ep}/sub", "sandbox": false },
+    { "key": "vidnest-dub", "name": "Vidnest (Dub)", "url": "https://vidnest.fun/anime/{anilistId}/{ep}/dub", "sandbox": false },
+    { "key": "animepahe-sub", "name": "AnimePahe Embed (Sub)", "url": "https://animepahe.si/embed/{malId}/{ep}/sub", "sandbox": false },
+    { "key": "animepahe-dub", "name": "AnimePahe Embed (Dub)", "url": "https://animepahe.si/embed/{malId}/{ep}/dub", "sandbox": false },
+    { "key": "vidlink-sub", "name": "VidLink Pro (Sub)", "url": "https://vidlink.pro/anime/{malId}/{ep}/sub?primaryColor=ef4444&fallback=true", "sandbox": false },
+    { "key": "vidlink-dub", "name": "VidLink Pro (Dub)", "url": "https://vidlink.pro/anime/{malId}/{ep}/dub?primaryColor=ef4444&fallback=true", "sandbox": false },
+    { "key": "vidsrccc-sub", "name": "VidSrc.cc (Sub)", "url": "https://vidsrc.cc/v2/embed/anime/ani{anilistId}/{ep}/sub", "sandbox": true },
+    { "key": "vidsrccc-dub", "name": "VidSrc.cc (Dub)", "url": "https://vidsrc.cc/v2/embed/anime/ani{anilistId}/{ep}/dub", "sandbox": true },
+    { "key": "vidsrcicu-sub", "name": "VidSrc.icu (Sub)", "url": "https://vidsrc.icu/embed/anime/{anilistId}/{ep}/0", "sandbox": true },
+    { "key": "vidsrcicu-dub", "name": "VidSrc.icu (Dub)", "url": "https://vidsrc.icu/embed/anime/{anilistId}/{ep}/1", "sandbox": true },
+    { "key": "autoembed-sub", "name": "AutoEmbed (Sub)", "url": "https://player.autoembed.cc/embed/anime/{malId}/{ep}", "sandbox": true },
+    { "key": "embedsu-sub", "name": "Embed.su (Sub)", "url": "https://embed.su/embed/anime/{malId}/{ep}", "sandbox": true },
+    { "key": "multiembed-sub", "name": "MultiEmbed (Sub)", "url": "https://multiembed.mov/?video_id={malId}&mal=1&s=1&e={ep}", "sandbox": true }
+  ],
+"apiServers": [
+    { "key": "senshi-sub", "name": "Senshi (HLS • Sub)", "provider": "senshi", "lang": "sub" },
+    { "key": "senshi-dub", "name": "Senshi (HLS • Dub)", "provider": "senshi", "lang": "dub" },
+    { "key": "reanime-sub", "name": "Reanime (HLS • Sub)", "provider": "reanime", "lang": "sub" },
+    { "key": "reanime-dub", "name": "Reanime (HLS • Dub)", "provider": "reanime", "lang": "dub" },
+    { "key": "aniwaves-sub", "name": "AniWaves (HLS • Sub)", "provider": "aniwaves", "lang": "sub" },
+    { "key": "aniwaves-dub", "name": "AniWaves (HLS • Dub)", "provider": "aniwaves", "lang": "dub" },
+    { "key": "kaa-sub", "name": "KickAssAnime (HLS • Sub)", "provider": "kaa", "lang": "sub" },
+    { "key": "kaa-dub", "name": "KickAssAnime (HLS • Dub)", "provider": "kaa", "lang": "dub" },
+    { "key": "mkissa-sub", "name": "MKissa (HLS • Sub)", "provider": "mkissa", "lang": "sub" },
+    { "key": "mkissa-dub", "name": "MKissa (HLS • Dub)", "provider": "mkissa", "lang": "dub" },
+    { "key": "anipm-sub", "name": "Ani.pm (HLS • Sub)", "provider": "anipm", "lang": "sub" },
+    { "key": "anipm-dub", "name": "Ani.pm (HLS • Dub)", "provider": "anipm", "lang": "dub" },
+    { "key": "animedunya-sub", "name": "AnimeDunya (HLS • Sub)", "provider": "animedunya", "lang": "sub" },
+    { "key": "animedunya-dub", "name": "AnimeDunya (HLS • Dub)", "provider": "animedunya", "lang": "dub" },
+    { "key": "anizone-sub", "name": "AniZone (HLS • Sub)", "provider": "anizone", "lang": "sub" },
+    { "key": "anizone-dub", "name": "AniZone (HLS • Dub)", "provider": "anizone", "lang": "dub" },
+    { "key": "anikoto-sub", "name": "Anikoto (HLS • Sub)", "provider": "anikoto", "lang": "sub" },
+    { "key": "anikoto-dub", "name": "Anikoto (HLS • Dub)", "provider": "anikoto", "lang": "dub" },
+    { "key": "animegg-sub", "name": "AnimeGG (HLS • Sub)", "provider": "animegg", "lang": "sub" },
+    { "key": "animegg-dub", "name": "AnimeGG (HLS • Dub)", "provider": "animegg", "lang": "dub" },
+    { "key": "animenosub-sub", "name": "AnimeNoSub (Raw • Sub)", "provider": "animenosub", "lang": "sub" },
+    { "key": "animenosub-dub", "name": "AnimeNoSub (Raw • Dub)", "provider": "animenosub", "lang": "dub" },
+    { "key": "animeonsen-sub", "name": "AnimeOnsen (DASH • Sub)", "provider": "animeonsen", "lang": "sub" }
+  ],
+  "cosmetics": {
+    "titles": [
+      {"id":"newcomer","label":"Newcomer","icon":"🌱","requiredLevel":1},
+      {"id":"sub-enjoyer","label":"Sub Enjoyer","icon":"📺","requiredLevel":2},
+      {"id":"binge-watcher","label":"Binge Watcher","icon":"🍿","requiredLevel":4},
+      {"id":"night-owl","label":"Night Owl","icon":"🌙","requiredLevel":6},
+      {"id":"sakuga-hunter","label":"Sakuga Hunter","icon":"✨","requiredLevel":9},
+      {"id":"vexin-vanguard","label":"Vexin Vanguard","icon":"🛡️","requiredLevel":12},
+      {"id":"anime-archivist","label":"Anime Archivist","icon":"📚","requiredLevel":16},
+      {"id":"venix-elite","label":"Venix Elite","icon":"👑","requiredLevel":20}
+    ],
+    "nameColors": [
+      {"id":"default","label":"Default","css":"nc-default","requiredLevel":1},
+      {"id":"cyber-cyan","label":"Cyber Cyan","css":"nc-cyber-cyan","requiredLevel":2},
+      {"id":"sakura-pink","label":"Sakura Pink","css":"nc-sakura-pink","requiredLevel":3},
+      {"id":"emerald-mint","label":"Emerald Mint","css":"nc-emerald-mint","requiredLevel":5},
+      {"id":"royal-gold","label":"Royal Gold","css":"nc-royal-gold","requiredLevel":7},
+      {"id":"sunset-gradient","label":"Sunset Gradient","css":"nc-sunset-gradient","requiredLevel":10},
+      {"id":"nebula-gradient","label":"Nebula Gradient","css":"nc-nebula-gradient","requiredLevel":13},
+      {"id":"prismatic-rgb","label":"Prismatic RGB","css":"nc-prismatic-rgb","requiredLevel":18}
+    ],
+    "nameEffects": [
+      {"id":"none","label":"None","css":"","requiredLevel":1},
+      {"id":"soft-glow","label":"Soft Glow","css":"ne-soft-glow","requiredLevel":6},
+      {"id":"neon-pulse","label":"Neon Pulse","css":"ne-neon-pulse","requiredLevel":11},
+      {"id":"shimmer-sweep","label":"Shimmer Sweep","css":"ne-shimmer-sweep","requiredLevel":15},
+      {"id":"chromatic-wave","label":"Chromatic Wave","css":"ne-chromatic-wave","requiredLevel":20}
+    ],
+    "avatarFrames": [
+      {"id":"none","label":"None","css":"","requiredLevel":1},
+      {"id":"accent-ring","label":"Accent Ring","css":"af-accent-ring","requiredLevel":3},
+      {"id":"gold-crest","label":"Gold Crest","css":"af-gold-crest","requiredLevel":8},
+      {"id":"cyber-pulse","label":"Cyber Pulse","css":"af-cyber-pulse","requiredLevel":14},
+      {"id":"legendary-aura","label":"Legendary Aura","css":"af-legendary-aura","requiredLevel":20}
+    ],
+    "banners": [
+      {"id":"sunset-drift","label":"Sunset Drift","css":"pbn-sunset-drift","requiredLevel":1},
+      {"id":"sakura-night","label":"Sakura Night","css":"pbn-sakura-night","requiredLevel":4},
+      {"id":"neon-city","label":"Neon City","css":"pbn-neon-city","requiredLevel":8},
+      {"id":"aurora-sky","label":"Aurora Sky","css":"pbn-aurora-sky","requiredLevel":12},
+      {"id":"starlight-void","label":"Starlight Void","css":"pbn-starlight-void","requiredLevel":17}
+    ]
+  }
+}

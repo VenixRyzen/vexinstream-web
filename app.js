@@ -7,7 +7,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_rw52jeNwyNvzLkb-zVXBLQ_NYENSgWS";
 const DEV_SECRET_CODE = "venixdev";
 
 const VALID_ANIVEXA_PROVIDERS = new Set([
-  "mkissa", "reanime", "anikoto", "animegg", "animenosub",
+  "auto", "mkissa", "reanime", "anikoto", "animegg", "animenosub",
   "anizone", "aniwaves", "senshi", "kaa", "animedunya", "animeonsen", "anipm"
 ]);
 
@@ -29,26 +29,39 @@ const DEFAULT_CATALOG = {
     purple: "7c5cff", cyan: "06b6d4", crimson: "ef4444",
     emerald: "10b981", amber: "f59e0b", pink: "ec4899"
   },
+  // CANONICAL EMBED PROVIDER SCHEMA (v9.1) — used identically by app.js and catalog.json.
+  //   key            unique + stable; also the storage key for `vexin_sandbox_prefs`
+  //   name           display label
+  //   lang           "sub" | "dub"
+  //   template       URL with {id} = AniList ID, {idMal} = MyAnimeList ID, {ep} = episode, {accent} = theme accent hex
+  //   defaultSandbox default Ad-Shield (iframe sandbox) state when the user has no saved preference
+  // Do not rename `key` values: existing per-server Ad-Shield preferences are stored under them.
   embedServers: [
-    { key: "vidlink-sub", name: "VidLink Pro (Sub)", lang: "sub", defaultSandbox: false, template: "https://vidlink.pro/anime/{idMal}/{ep}/sub?primaryColor={accent}&fallback=true" },
-    { key: "vidlink-dub", name: "VidLink Pro (Dub)", lang: "dub", defaultSandbox: false, template: "https://vidlink.pro/anime/{idMal}/{ep}/dub?primaryColor={accent}&fallback=true" },
+    { key: "megaplay-sub", name: "MegaPlay (Sub)", lang: "sub", defaultSandbox: false, template: "https://megaplay.buzz/stream/mal/{idMal}/{ep}/sub" },
+    { key: "megaplay-dub", name: "MegaPlay (Dub)", lang: "dub", defaultSandbox: false, template: "https://megaplay.buzz/stream/mal/{idMal}/{ep}/dub" },
     { key: "vidnest-sub", name: "Vidnest (Sub)", lang: "sub", defaultSandbox: false, template: "https://vidnest.fun/anime/{id}/{ep}/sub" },
     { key: "vidnest-dub", name: "Vidnest (Dub)", lang: "dub", defaultSandbox: false, template: "https://vidnest.fun/anime/{id}/{ep}/dub" },
-    { key: "videasy-sub", name: "Videasy HD (Sub)", lang: "sub", defaultSandbox: false, template: "https://player.videasy.net/anime/{id}/{ep}?color={accent}&overlay=true" },
-    { key: "videasy-dub", name: "Videasy HD (Dub)", lang: "dub", defaultSandbox: false, template: "https://player.videasy.net/anime/{id}/{ep}?dub=true&color={accent}&overlay=true" },
-    { key: "vidsrc-cc-sub", name: "VidSrc CC (Sub)", lang: "sub", defaultSandbox: false, template: "https://vidsrc.cc/v2/embed/anime/ani{id}/{ep}/sub" },
-    { key: "vidsrc-cc-dub", name: "VidSrc CC (Dub)", lang: "dub", defaultSandbox: false, template: "https://vidsrc.cc/v2/embed/anime/ani{id}/{ep}/dub" },
-    { key: "autoembed-sub", name: "AutoEmbed (Sub)", lang: "sub", defaultSandbox: false, template: "https://player.autoembed.cc/embed/anime/{idMal}/{ep}" },
-    { key: "megaplay-mal-sub", name: "MegaPlay (Sub)", lang: "sub", defaultSandbox: false, template: "https://megaplay.buzz/stream/mal/{idMal}/{ep}/sub" },
-    { key: "megaplay-mal-dub", name: "MegaPlay (Dub)", lang: "dub", defaultSandbox: false, template: "https://megaplay.buzz/stream/mal/{idMal}/{ep}/dub" },
-    { key: "vidnest-pahe-sub", name: "AnimePahe Embed (Sub)", lang: "sub", defaultSandbox: false, template: "https://vidnest.fun/animepahe/{id}/{ep}/sub" },
-    { key: "vidnest-pahe-dub", name: "AnimePahe Embed (Dub)", lang: "dub", defaultSandbox: false, template: "https://vidnest.fun/animepahe/{id}/{ep}/dub" },
+    { key: "animepahe-sub", name: "AnimePahe Embed (Sub)", lang: "sub", defaultSandbox: false, template: "https://animepahe.si/embed/{idMal}/{ep}/sub" },
+    { key: "animepahe-dub", name: "AnimePahe Embed (Dub)", lang: "dub", defaultSandbox: false, template: "https://animepahe.si/embed/{idMal}/{ep}/dub" },
+    { key: "vidlink-sub", name: "VidLink Pro (Sub)", lang: "sub", defaultSandbox: false, template: "https://vidlink.pro/anime/{idMal}/{ep}/sub?primaryColor={accent}&fallback=true" },
+    { key: "vidlink-dub", name: "VidLink Pro (Dub)", lang: "dub", defaultSandbox: false, template: "https://vidlink.pro/anime/{idMal}/{ep}/dub?primaryColor={accent}&fallback=true" },
+    { key: "videasy-sub", name: "Videasy HD (Sub)", lang: "sub", defaultSandbox: false, template: "https://player.videasy.to/anime/{id}/{ep}?color={accent}&overlay=true" },
+    { key: "videasy-dub", name: "Videasy HD (Dub)", lang: "dub", defaultSandbox: false, template: "https://player.videasy.to/anime/{id}/{ep}?dub=true&color={accent}&overlay=true" },
+    { key: "vidsrccc-sub", name: "VidSrc.cc (Sub)", lang: "sub", defaultSandbox: true, template: "https://vidsrc.cc/v2/embed/anime/ani{id}/{ep}/sub" },
+    { key: "vidsrccc-dub", name: "VidSrc.cc (Dub)", lang: "dub", defaultSandbox: true, template: "https://vidsrc.cc/v2/embed/anime/ani{id}/{ep}/dub" },
+    { key: "vidsrcicu-sub", name: "VidSrc.icu (Sub)", lang: "sub", defaultSandbox: true, template: "https://vidsrc.icu/embed/anime/{id}/{ep}/0" },
+    { key: "vidsrcicu-dub", name: "VidSrc.icu (Dub)", lang: "dub", defaultSandbox: true, template: "https://vidsrc.icu/embed/anime/{id}/{ep}/1" },
+    { key: "autoembed-sub", name: "AutoEmbed (Sub)", lang: "sub", defaultSandbox: true, template: "https://player.autoembed.cc/embed/anime/{idMal}/{ep}" },
+    { key: "embedsu-sub", name: "Embed.su (Sub)", lang: "sub", defaultSandbox: true, template: "https://embed.su/embed/anime/{idMal}/{ep}" },
+    { key: "multiembed-sub", name: "MultiEmbed (Sub)", lang: "sub", defaultSandbox: true, template: "https://multiembed.mov/?video_id={idMal}&mal=1&s=1&e={ep}" },
     { key: "rivestream-sub", name: "RiveStream (Sub)", lang: "sub", defaultSandbox: false, template: "https://rivestream.org/embed?type=anime&id={id}&episode={ep}" },
     { key: "2embed-anime-sub", name: "2Embed Anime (Sub)", lang: "sub", defaultSandbox: false, template: "https://www.2embed.cc/embedanime/{idMal}-episode-{ep}" },
     { key: "zoko-sub", name: "ZokoAnime (Sub)", lang: "sub", defaultSandbox: false, template: "https://zokoanime.video/stream/ani/{id}/{ep}/sub" },
     { key: "zoko-dub", name: "ZokoAnime (Dub)", lang: "dub", defaultSandbox: false, template: "https://zokoanime.video/stream/ani/{id}/{ep}/dub" }
   ],
 apiServers: [
+    { key: "auto-sub", name: "⚡ Auto HLS (Best • Sub)", provider: "auto", lang: "sub" },
+    { key: "auto-dub", name: "⚡ Auto HLS (Best • Dub)", provider: "auto", lang: "dub" },
     { key: "senshi-sub", name: "Senshi (HLS • Sub)", provider: "senshi", lang: "sub" },
     { key: "senshi-dub", name: "Senshi (HLS • Dub)", provider: "senshi", lang: "dub" },
     { key: "reanime-sub", name: "Reanime (HLS • Sub)", provider: "reanime", lang: "sub" },
@@ -66,7 +79,7 @@ apiServers: [
     { key: "anizone-sub", name: "AniZone (HLS • Sub)", provider: "anizone", lang: "sub" },
     { key: "anizone-dub", name: "AniZone (HLS • Dub)", provider: "anizone", lang: "dub" },
     { key: "anikoto-sub", name: "Anikoto (HLS • Sub)", provider: "anikoto", lang: "sub" },
-    { key: "anikoto-dub", "name": "Anikoto (HLS • Dub)", provider: "anikoto", lang: "dub" },
+    { key: "anikoto-dub", name: "Anikoto (HLS • Dub)", provider: "anikoto", lang: "dub" },
     { key: "animegg-sub", name: "AnimeGG (HLS • Sub)", provider: "animegg", lang: "sub" },
     { key: "animegg-dub", name: "AnimeGG (HLS • Dub)", provider: "animegg", lang: "dub" },
     { key: "animenosub-sub", name: "AnimeNoSub (Raw • Sub)", provider: "animenosub", lang: "sub" },
@@ -136,6 +149,7 @@ let audioPreference = "ALL";
 
 let currentAnime = null;
 let currentEpisode = 1;
+const DEFAULT_HLS_PROXY = "https://referercloudflarevexin.venix-ryzen.workers.dev"; // Optional: paste your Cloudflare Worker M3U8 Referer Proxy URL here
 let currentServerType = "embed";
 let currentServerIndex = 0;
 let hlsInstance = null;
@@ -1631,12 +1645,16 @@ function getStreamReferer(s) {
   return s?.referer || s?.headers?.Referer || s?.headers?.referer || "";
 }
 
+function getActiveHlsProxy() {
+  return (localStorage.getItem("vexin_hls_proxy") || DEFAULT_HLS_PROXY || "").trim();
+}
+
 function buildProxiedStreamUrl(rawUrl, referer) {
-  const proxy = (localStorage.getItem("vexin_hls_proxy") || "").trim();
+  const proxy = getActiveHlsProxy();
   if (!proxy || !referer) return rawUrl;
   const sep = proxy.includes("?") ? "&" : "?";
   return `${proxy}${sep}url=${encodeURIComponent(rawUrl)}&referer=${encodeURIComponent(referer)}`;
-}
+}            
 
 function rankAnivexaStreams(streams) {
   const hasProxy = Boolean((localStorage.getItem("vexin_hls_proxy") || "").trim());
@@ -1688,12 +1706,13 @@ async function fetchAllProviderEpisodesCached(anilistId) {
   try {
     const r = await fetchWithTimeout(`${ANIVEXA_API_URL}/episodes/${encodeURIComponent(anilistId)}`, {
       headers: { Accept: "application/json" }
-    }, 18000);
+    }, 35000);
     if (!r.ok) return null;
     const data = await r.json();
     if (data && typeof data === "object") {
       const avail = {};
       for (const p of VALID_ANIVEXA_PROVIDERS) {
+        if (p === "auto") continue; // Auto HLS is a race mode, not a real Anivexa provider — never track its availability.
         if (data[p]) avail[p] = Boolean(data[p]?.episodes?.sub?.length || data[p]?.episodes?.dub?.length);
       }
       anivexaAvailability[anilistId] = avail;
@@ -1705,8 +1724,40 @@ async function fetchAllProviderEpisodesCached(anilistId) {
   return null;
 }
 
-async function resolveAnivexaWatchPayload(srv, anilistId, ep) {
-  const tryFetchJson = async (path, timeout = 22000) => {
+async function resolveAutoHlsPayload(lang, anilistId, ep) {
+  const epMap = await fetchAllProviderEpisodesCached(anilistId);
+  const candidates = API_SERVERS.filter((s) => {
+    if (s.provider === "auto" || s.lang !== lang) return false;
+    if (!epMap) return true;
+    const block = epMap[s.provider];
+    return Boolean(block?.episodes?.[lang]?.length);
+  });
+
+  if (!candidates.length) {
+    throw new Error(`No Anivexa HLS providers have ${lang.toUpperCase()} episodes for AniList ${anilistId}`);
+  }
+
+  logDebug(`Auto HLS racing ${candidates.map((c) => c.provider).join(", ")}...`);
+  const tasks = candidates.map(async (cand) => {
+    const res = await resolveAnivexaWatchPayload(cand, anilistId, ep, epMap);
+    const streams = rankAnivexaStreams(Array.isArray(res?.streams) ? res.streams : (Array.isArray(res?.sources) ? res.sources : []));
+    const direct = streams.filter((s) => getStreamType(s) !== "embed");
+    if (!direct.length) throw new Error(`${cand.name}: no direct HLS`);
+    if (!getActiveHlsProxy() && direct.every((s) => Boolean(getStreamReferer(s)))) {
+      throw new Error(`${cand.name}: requires Referer proxy`);
+    }
+    return { ...res, streams: direct, _matchedServer: cand.name };
+  });
+
+  return await Promise.any(tasks);
+}
+
+async function resolveAnivexaWatchPayload(srv, anilistId, ep, preloadedEpMap = null) {
+  if (srv.provider === "auto") {
+    return await resolveAutoHlsPayload(srv.lang, anilistId, ep);
+  }
+
+  const tryFetchJson = async (path, timeout = 45000) => {
     const url = path.startsWith("http") ? path : `${ANIVEXA_API_URL}${path.startsWith("/") ? "" : "/"}${path}`;
     logDebug(`Fetching Anivexa: ${url}`);
     const r = await fetchWithTimeout(url, { headers: { Accept: "application/json" } }, timeout);
@@ -1717,7 +1768,7 @@ async function resolveAnivexaWatchPayload(srv, anilistId, ep) {
     return await r.json();
   };
 
-  const epMap = await fetchAllProviderEpisodesCached(anilistId);
+  const epMap = preloadedEpMap || await fetchAllProviderEpisodesCached(anilistId);
   const provBlock = epMap?.[srv.provider];
   if (provBlock?.error && !provBlock?.episodes) {
     throw new Error(typeof provBlock.error === "string" ? provBlock.error : `${srv.name} unavailable for this title`);
@@ -1739,7 +1790,7 @@ async function resolveAnivexaWatchPayload(srv, anilistId, ep) {
   } catch (primaryErr) {
     if (srv.provider === "reanime") {
       try {
-        const direct = await tryFetchJson(`/stream/reanime/${encodeURIComponent(anilistId)}/${encodeURIComponent(srv.lang)}/${encodeURIComponent(ep)}`, 18000);
+        const direct = await tryFetchJson(`/stream/reanime/${encodeURIComponent(anilistId)}/${encodeURIComponent(srv.lang)}/${encodeURIComponent(ep)}`, 30000);
         const list = Array.isArray(direct?.streams) ? direct.streams : (Array.isArray(direct?.sources) ? direct.sources : []);
         if (list.length) return direct;
       } catch {}
