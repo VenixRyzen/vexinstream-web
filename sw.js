@@ -1,4 +1,4 @@
-const CACHE_NAME = "vexin-v1.0.4";
+const CACHE_NAME = "vexin-v1.0.5";
 const STATIC_ASSETS = ["./", "./index.html", "./styles.css", "./app.js", "./catalog.json", "./manifest.json"];
 const NETWORK_FIRST_PATHS = /\/(index\.html|styles\.css|app\.js|catalog\.json)?$/;
 

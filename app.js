@@ -578,9 +578,9 @@ function handleCustomBannerFile(input) {
     input.value = "";
     return pushToast("⚠️ Supported formats: PNG, JPG, WebP, GIF, MP4, or WebM.");
   }
-  if (file.size > 15 * 1024 * 1024) {
+  if (file.size > 4 * 1024 * 1024) {
     input.value = "";
-    return pushToast("⚠️ File too large (max 15 MB).");
+    return pushToast("⚠️ File too large (max 4 MB).");
   }
   resetBannerCropState();
   const isVideo = file.type.startsWith("video/");
@@ -771,14 +771,14 @@ async function equipCustomBanner() {
 }
 
 function renderCustomBannerStudio(lvl, p) {
-  const unlocked = lvl >= 30 || Boolean(p?.is_dev);
+  const unlocked = lvl >= 50 || Boolean(p?.is_dev);
   if (!unlocked) {
     return [
       `<div class="custom-banner-box" style="opacity:.72;">`,
       `<div class="custom-banner-head">`,
       `<span class="custom-banner-title">🌌 Custom &amp; Animated Banner</span>`,
       `<span class="cos-item-tag">🔒 Unlocks at Lv. 30</span></div>`,
-      `<div class="custom-banner-sub">Reach Level 30 to upload PNG, JPG, WebP (with crop) or animated GIF / MP4 / WebM banners.</div>`,
+      `<div class="custom-banner-sub">Reach Level 50 to upload PNG, JPG, WebP (with crop) or animated GIF / MP4 / WebM banners.</div>`,
       `</div>`
     ].join("");
   }
@@ -821,7 +821,7 @@ function renderCustomBannerStudio(lvl, p) {
     `<div class="custom-banner-head">`,
     `<span class="custom-banner-title">🌌 Custom &amp; Animated Banner</span>`,
     `<span class="cos-item-tag" style="color:#34d399;border-color:rgba(52,211,153,.35);">✓ Lv. 30 Unlocked</span></div>`,
-    `<div class="custom-banner-sub">Upload PNG, JPG, WebP (with crop) or animated GIF / MP4 / WebM (max 15 MB).</div>`,
+    `<div class="custom-banner-sub">Upload PNG, JPG, WebP (with crop) or animated GIF / MP4 / WebM (max 4 MB).</div>`,
     `<label class="custom-banner-file-label">📁 Choose Photo, GIF, or Video`,
     `<input type="file" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm" style="display:none;" onchange="handleCustomBannerFile(this)"/>`,
     `</label>`,
@@ -953,10 +953,32 @@ async function awardWatchXp(anime, epNum) {
     xpSessionAwarded.add(key);
     return pushToast(`✨ Sign in to bank <strong>+${XP_PER_EPISODE} XP</strong> &amp; unlock cosmetics!`);
   }
+  // Once the server-side daily cap is hit, remember it for the rest of the UTC
+  // day so we stop firing an RPC on every episode. Keyed per user so switching
+  // accounts is not affected.
+  const dailyLockKey = `vexin_xp_cap_${supabaseUser.id}_${new Date().toISOString().slice(0, 10)}`;
+  if (localStorage.getItem(dailyLockKey) === "1") return;
+
   xpSessionAwarded.add(key);
   try {
     const { data, error } = await supabaseClient.rpc("award_watch_xp", { p_anime_id: Number(anime.id), p_episode_num: ep });
     if (error) {
+      // Some server implementations raise on the cap instead of returning a
+      // reason; treat a cap/limit error the same way so the client still backs off.
+      if (/daily|cap|limit/i.test(error.message || "")) {
+        localStorage.setItem(dailyLockKey, "1");
+        pushToast("<strong>Daily XP Cap Reached:</strong> XP will resume at 00:00 UTC.");
+      }
+      xpSessionAwarded.delete(key);
+      return;
+    }
+    if (data?.reason === "daily_cap") {
+      localStorage.setItem(dailyLockKey, "1");
+      pushToast(`<strong>Daily XP Cap Reached:</strong> ${data.daily_xp || 1500}/${data.daily_cap || 1500} XP earned today. Resets at 00:00 UTC.`);
+      return;
+    }
+    // Cooldown is transient — drop the session key so a later attempt can retry.
+    if (data?.reason === "cooldown") {
       xpSessionAwarded.delete(key);
       return;
     }

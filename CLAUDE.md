@@ -46,7 +46,7 @@ Every architectural, visual, and engineering decision should serve the project's
 3. **Multi-Source Server Support:** Resilience through redundancy—combining 25 Anivexa direct HLS/DASH/MP4 server entries across 12 provider families with 21 curated third-party embed servers, automatic provider racing, and fallback chains.
 4. **HLS, DASH & Connection Control:** Native browser playback powered by `HLS.js`, `DASH.js`, a hardened Cloudflare Worker `Referer` proxy, on-the-fly `.srt` to WebVTT subtitle conversion, stall recovery watchdogs, and connection-saver modes (`Auto`, `2G/3G Saver`, `Balanced`, `Max Quality`).
 5. **Anime Discovery & Metadata:** Rich AniList GraphQL integration with Jikan fallback, airing schedules, sidebar release timetables, smart randomizer, maturity preferences, Continue Watching timestamps, My List, and optional AniList OAuth progress sync.
-6. **Deep Personalization & Progression:** Account profiles, XP and leveling (`+50 XP` per episode), 5 unlockable cosmetic slots (Titles, Name Colors, Name Effects, Avatar Frames, Banners), a Level 30+ Custom & Animated Banner Studio (`WebP`, `GIF`, `MP4`, `WebM` with pan/zoom crop), public profiles, and a global leaderboard.
+6. **Deep Personalization & Progression:** Account profiles, XP and leveling (`+50 XP` per episode), 5 unlockable cosmetic slots (Titles, Name Colors, Name Effects, Avatar Frames, Banners), a Level 50+ Custom & Animated Banner Studio (`WebP`, `GIF`, `MP4`, `WebM` with pan/zoom crop), public profiles, and a global leaderboard.
 
 ---
 
@@ -163,11 +163,11 @@ _This table is the authoritative file inventory. It exists so no future session 
 
 ## 4.2 v8.1 — Custom & animated banner studio
 
-- Level 30+ (and verified developer) custom profile banner studio.
+- Level 50+ (and verified developer) custom profile banner studio.
     
 - Client-side HTML5 `<canvas>` pan & zoom (`1.0x–3.0x`) crop exporting `1200px` WebP (`0.9` quality).
     
-- Animated `GIF`, `MP4`, and `WebM` banner upload up to `15 MB` via Supabase Storage with old-file cleanup.
+- Animated `GIF`, `MP4`, and `WebM` banner upload up to `4 MB` via Supabase Storage with old-file cleanup.
     
 
 ## 4.3 v9.0 — Previous deployed baseline (superseded by `vexin-v1.0.3`)
@@ -327,7 +327,7 @@ All features listed below are active parts of VexinStream and must remain functi
 
 - **Auth:** Email/password + Google OAuth (PKCE callback), auto-profile creation trigger (`handle_new_user`).
     
-- **XP & Leveling (`award_watch_xp`):** `+50 XP` per unique `(user_id, anime_id, episode_num)`, level formula `floor(sqrt(xp / 100)) + 1`.
+- **XP & Leveling (`award_watch_xp`):** `+50 XP` per unique `(user_id, anime_id, episode_num)`, level formula `floor(sqrt(xp / 100)) + 1`. A server-side daily cap applies (currently 1,500 XP/day). Once it is hit, the client writes a per-user UTC-day lock to `localStorage` (`vexin_xp_cap_<user_id>_<YYYY-MM-DD>`) and stops sending further award RPCs until the day rolls over.
     
 - **5 Cosmetic Slots (`equip_cosmetic`):**
     
@@ -339,7 +339,7 @@ All features listed below are active parts of VexinStream and must remain functi
         
     - **Avatar Frames:** `none` (L1), `accent-ring` (L3), `gold-crest` (L8), `cyber-pulse` (L14), `legendary-aura` (L20).
         
-    - **Preset Banners:** `sunset-drift` (L1), `sakura-night` (L4), `neon-city` (L8), `aurora-sky` (L12), `starlight-void` (L17), plus `custom` (Level 30+ / Dev).
+    - **Preset Banners:** `sunset-drift` (L1), `sakura-night` (L4), `neon-city` (L8), `aurora-sky` (L12), `starlight-void` (L17), plus `custom` (Level 50+ / Dev).
         
 - **Leaderboard & Public Profiles:** Top 50 public profiles (`is_public = true`), search filter, rank display, and `?user=<uid>` deep links.
     
