@@ -46,41 +46,39 @@ const DEFAULT_CATALOG = {
     { key: "vidlink-dub", name: "VidLink Pro (Dub)", lang: "dub", defaultSandbox: false, template: "https://vidlink.pro/anime/{idMal}/{ep}/dub?primaryColor={accent}&fallback=true" },
     { key: "videasy-sub", name: "Videasy HD (Sub)", lang: "sub", defaultSandbox: false, template: "https://player.videasy.to/anime/{id}/{ep}?color={accent}&overlay=true" },
     { key: "videasy-dub", name: "Videasy HD (Dub)", lang: "dub", defaultSandbox: false, template: "https://player.videasy.to/anime/{id}/{ep}?dub=true&color={accent}&overlay=true" },
-    { key: "vidsrccc-sub", name: "VidSrc.cc (Sub)", lang: "sub", defaultSandbox: true, template: "https://vidsrc.cc/v2/embed/anime/ani{id}/{ep}/sub" },
-    { key: "vidsrccc-dub", name: "VidSrc.cc (Dub)", lang: "dub", defaultSandbox: true, template: "https://vidsrc.cc/v2/embed/anime/ani{id}/{ep}/dub" },
-    { key: "vidsrcicu-sub", name: "VidSrc.icu (Sub)", lang: "sub", defaultSandbox: true, template: "https://vidsrc.icu/embed/anime/{id}/{ep}/0" },
-    { key: "vidsrcicu-dub", name: "VidSrc.icu (Dub)", lang: "dub", defaultSandbox: true, template: "https://vidsrc.icu/embed/anime/{id}/{ep}/1" },
-    { key: "autoembed-sub", name: "AutoEmbed (Sub)", lang: "sub", defaultSandbox: true, template: "https://player.autoembed.cc/embed/anime/{idMal}/{ep}" },
-    { key: "embedsu-sub", name: "Embed.su (Sub)", lang: "sub", defaultSandbox: true, template: "https://embed.su/embed/anime/{idMal}/{ep}" },
-    { key: "multiembed-sub", name: "MultiEmbed (Sub)", lang: "sub", defaultSandbox: true, template: "https://multiembed.mov/?video_id={idMal}&mal=1&s=1&e={ep}" },
+    { key: "vidsrccc-sub", name: "VidSrc.cc (Sub)", lang: "sub", defaultSandbox: false, template: "https://vidsrc.cc/v2/embed/anime/ani{id}/{ep}/sub" },
+    { key: "vidsrccc-dub", name: "VidSrc.cc (Dub)", lang: "dub", defaultSandbox: false, template: "https://vidsrc.cc/v2/embed/anime/ani{id}/{ep}/dub" },
+    { key: "vidsrcicu-sub", name: "VidSrc.icu (Sub)", lang: "sub", defaultSandbox: false, template: "https://vidsrc.icu/embed/anime/{id}/{ep}/0" },
+    { key: "vidsrcicu-dub", name: "VidSrc.icu (Dub)", lang: "dub", defaultSandbox: false, template: "https://vidsrc.icu/embed/anime/{id}/{ep}/1" },
+    { key: "autoembed-sub", name: "AutoEmbed (Sub)", lang: "sub", defaultSandbox: false, template: "https://player.autoembed.cc/embed/anime/{idMal}/{ep}" },
+    { key: "multiembed-sub", name: "MultiEmbed (Sub)", lang: "sub", defaultSandbox: false, template: "https://multiembed.mov/?video_id={idMal}&mal=1&s=1&e={ep}" },
     { key: "rivestream-sub", name: "RiveStream (Sub)", lang: "sub", defaultSandbox: false, template: "https://rivestream.org/embed?type=anime&id={id}&episode={ep}" },
-    { key: "2embed-anime-sub", name: "2Embed Anime (Sub)", lang: "sub", defaultSandbox: false, template: "https://www.2embed.cc/embedanime/{idMal}-episode-{ep}" },
     { key: "zoko-sub", name: "ZokoAnime (Sub)", lang: "sub", defaultSandbox: false, template: "https://zokoanime.video/stream/ani/{id}/{ep}/sub" },
     { key: "zoko-dub", name: "ZokoAnime (Dub)", lang: "dub", defaultSandbox: false, template: "https://zokoanime.video/stream/ani/{id}/{ep}/dub" }
   ],
 apiServers: [
     { key: "auto-sub", name: "⚡ Auto HLS (Best • Sub)", provider: "auto", lang: "sub" },
     { key: "auto-dub", name: "⚡ Auto HLS (Best • Dub)", provider: "auto", lang: "dub" },
-    { key: "senshi-sub", name: "Senshi (HLS • Sub)", provider: "senshi", lang: "sub" },
-    { key: "senshi-dub", name: "Senshi (HLS • Dub)", provider: "senshi", lang: "dub" },
+    { key: "anipm-sub", name: "Ani.pm (HLS • Sub)", provider: "anipm", lang: "sub" },
+    { key: "anipm-dub", name: "Ani.pm (HLS • Dub)", provider: "anipm", lang: "dub" },
+    { key: "animegg-sub", name: "AnimeGG (HLS • Sub)", provider: "animegg", lang: "sub" },
+    { key: "animegg-dub", name: "AnimeGG (HLS • Dub)", provider: "animegg", lang: "dub" },
     { key: "reanime-sub", name: "Reanime (HLS • Sub)", provider: "reanime", lang: "sub" },
     { key: "reanime-dub", name: "Reanime (HLS • Dub)", provider: "reanime", lang: "dub" },
+    { key: "senshi-sub", name: "Senshi (HLS • Sub)", provider: "senshi", lang: "sub" },
+    { key: "senshi-dub", name: "Senshi (HLS • Dub)", provider: "senshi", lang: "dub" },
     { key: "aniwaves-sub", name: "AniWaves (HLS • Sub)", provider: "aniwaves", lang: "sub" },
     { key: "aniwaves-dub", name: "AniWaves (HLS • Dub)", provider: "aniwaves", lang: "dub" },
     { key: "kaa-sub", name: "KickAssAnime (HLS • Sub)", provider: "kaa", lang: "sub" },
     { key: "kaa-dub", name: "KickAssAnime (HLS • Dub)", provider: "kaa", lang: "dub" },
     { key: "mkissa-sub", name: "MKissa (HLS • Sub)", provider: "mkissa", lang: "sub" },
     { key: "mkissa-dub", name: "MKissa (HLS • Dub)", provider: "mkissa", lang: "dub" },
-    { key: "anipm-sub", name: "Ani.pm (HLS • Sub)", provider: "anipm", lang: "sub" },
-    { key: "anipm-dub", name: "Ani.pm (HLS • Dub)", provider: "anipm", lang: "dub" },
     { key: "animedunya-sub", name: "AnimeDunya (HLS • Sub)", provider: "animedunya", lang: "sub" },
     { key: "animedunya-dub", name: "AnimeDunya (HLS • Dub)", provider: "animedunya", lang: "dub" },
     { key: "anizone-sub", name: "AniZone (HLS • Sub)", provider: "anizone", lang: "sub" },
     { key: "anizone-dub", name: "AniZone (HLS • Dub)", provider: "anizone", lang: "dub" },
     { key: "anikoto-sub", name: "Anikoto (HLS • Sub)", provider: "anikoto", lang: "sub" },
     { key: "anikoto-dub", name: "Anikoto (HLS • Dub)", provider: "anikoto", lang: "dub" },
-    { key: "animegg-sub", name: "AnimeGG (HLS • Sub)", provider: "animegg", lang: "sub" },
-    { key: "animegg-dub", name: "AnimeGG (HLS • Dub)", provider: "animegg", lang: "dub" },
     { key: "animenosub-sub", name: "AnimeNoSub (Raw • Sub)", provider: "animenosub", lang: "sub" },
     { key: "animenosub-dub", name: "AnimeNoSub (Raw • Dub)", provider: "animenosub", lang: "dub" },
     { key: "animeonsen-sub", name: "AnimeOnsen (DASH • Sub)", provider: "animeonsen", lang: "sub" }
@@ -190,6 +188,7 @@ let titleLang = localStorage.getItem("vexin_title_lang") || "ENGLISH";
 let themeMode = localStorage.getItem("vexin_theme") || "dark";
 let accentColor = localStorage.getItem("vexin_accent") || "purple";
 let autoNextEnabled = localStorage.getItem("vexin_autonext") !== "false";
+let preferDirectHls = localStorage.getItem("vexin_prefer_hls") !== "false";
 let maturityMode = localStorage.getItem("vexin_maturity") || "SFW";
 // Defensive storage reads: malformed or wrongly-typed stored JSON must never abort initialisation.
 function readStoredJson(storage, key, fallback, expect) {
@@ -1098,6 +1097,15 @@ function updateTitleLang(l) {
   loadSidebarTrending(currentSidebarTab);
 }
 
+function togglePreferDirectHls() {
+  preferDirectHls = !preferDirectHls;
+  localStorage.setItem("vexin_prefer_hls", String(preferDirectHls));
+  updateAppearanceUI();
+  pushToast(preferDirectHls
+    ? "⚡ <strong>Ad-Free Direct HLS First:</strong> Episodes will start in native ad-free HLS automatically."
+    : "▶️ <strong>Embed Player First:</strong> Episodes will open in MegaPlay embed first.");
+}
+
 function toggleAutoNext() {
   autoNextEnabled = !autoNextEnabled;
   localStorage.setItem("vexin_autonext", String(autoNextEnabled));
@@ -1112,6 +1120,7 @@ function updateAppearanceUI() {
   const t = autoNextEnabled ? "ON" : "OFF";
   if ($("autonext-btn")) $("autonext-btn").textContent = `⏭ Auto-Next: ${t}`;
   if ($("setting-autonext-btn")) $("setting-autonext-btn").textContent = t;
+  if ($("setting-prefer-hls-btn")) $("setting-prefer-hls-btn").textContent = preferDirectHls ? "ON" : "OFF";
   document.querySelectorAll("#accent-swatches .swatch").forEach((s) => s.classList.toggle("active", s.dataset.color === accentColor));
   if ($("sandbox-memory-count")) {
     const n = Object.keys(sandboxPrefs).length;
@@ -1644,7 +1653,7 @@ function updateAdShieldUI(srv) {
   const rec = $("adblock-recommend");
   if (currentServerType !== "embed") {
     btn.style.display = "none";
-    txt.innerHTML = "<strong>⚡ Direct HLS Mode:</strong> Clean native stream with 144p–1080p quality, codec &amp; speed controls.";
+    txt.innerHTML = "<strong>⚡ Ad-Free Direct HLS Mode:</strong> Clean native stream with zero pop-ups, 144p–1080p quality, codec &amp; speed controls.";
     rec.style.display = "none";
     return;
   }
@@ -1652,10 +1661,16 @@ function updateAdShieldUI(srv) {
   const on = isServerSandboxed(srv.key);
   btn.className = on ? "shield-on" : "shield-off";
   btn.textContent = on ? "🛡️ Ad-Shield: ON" : "⚠️ Ad-Shield: OFF";
+  const hlsJumpBtn = API_SERVERS.length
+    ? ` <button type="button" style="padding:0.2rem 0.55rem;font-size:0.72rem;margin-left:0.35rem;" onclick="loadApiServer(0)">⚡ Ad-Free HLS</button>`
+    : "";
   txt.innerHTML = on
-    ? `<strong>🛡️ Ad-Shield ON (${escapeHtml(srv.name)}):</strong> Pop-ups blocked. If video won't load, tap <strong>Ad-Shield: ON</strong> to turn OFF or hit <strong>⚡ Next Server</strong>.`
-    : `<strong>▶️ Direct Embed (${escapeHtml(srv.name)}):</strong> Unrestricted player loaded. If buffering or offline, tap <strong>⚡ Next Server</strong>.`;
+    ? `<strong>🛡️ Ad-Shield ON (${escapeHtml(srv.name)}):</strong> Pop-ups blocked. If video black-screens, tap <strong>Ad-Shield: ON</strong> to turn OFF or switch to${hlsJumpBtn}`
+    : `<strong>▶️ Embed Player (${escapeHtml(srv.name)}):</strong> Third-party iframe active. Want zero ads?${hlsJumpBtn}`;
   rec.style.display = !on && !isBraveBrowser ? "block" : "none";
+  if (rec && rec.style.display === "block") {
+    rec.innerHTML = `💡 <strong>No Ads Tip:</strong> Tap <strong>⚡ Ad-Free HLS</strong> above for native ad-free playback, or use <a href="https://brave.com" target="_blank" rel="noopener noreferrer">Brave Browser</a> / <a href="https://ublockorigin.com" target="_blank" rel="noopener noreferrer">uBlock Origin</a>.`;
+  }
 }
 
 function openAnime(anime, ep = 1) {
@@ -1672,8 +1687,11 @@ function openAnime(anime, ep = 1) {
   renderServerButtons();
   renderEpisodeButtons();
   updateWatchlistButton();
-  if (networkMode === "ultralow" && API_SERVERS.length) {
-    return loadApiServer(audioPreference === "DUB" ? Math.max(0, API_SERVERS.findIndex((s) => s.lang === "dub")) : 0);
+  if ((preferDirectHls || networkMode === "ultralow") && API_SERVERS.length) {
+    const apiIdx = audioPreference === "DUB"
+      ? Math.max(0, API_SERVERS.findIndex((s) => s.lang === "dub"))
+      : 0;
+    return loadApiServer(apiIdx);
   }
   const dubIdx = audioPreference === "DUB" ? EMBED_SERVERS.findIndex((s) => s.lang === "dub") : -1;
   loadEmbedServer(dubIdx !== -1 ? dubIdx : 0);
@@ -1849,28 +1867,39 @@ function loadEmbedServer(idx) {
 const switchToPrimaryServer = () => loadEmbedServer(0);
 
 function getStreamType(s) {
-  const raw = (s?.type || "").toLowerCase();
-  if (raw) return raw;
-  const u = (s?.url || "").toLowerCase();
-  if (u.includes(".mpd")) return "dash";
-  if (u.includes(".m3u8")) return "hls";
-  if (u.includes(".mp4")) return "mp4";
-  return "embed";
+  const raw = String(s?.type || "").toLowerCase().trim();
+  const u = String(s?.url || "").toLowerCase();
+  if (raw === "hls" || u.includes(".m3u8")) return "hls";
+  if (raw === "dash" || u.includes(".mpd")) return "dash";
+  if (raw === "mp4" || /\.mp4(\?|$)/i.test(u)) return "mp4";
+  if (raw === "embed") return "embed";
+  if (/\/v1\/object\/|master|playlist|manifest|index\.m3u/i.test(u)) return "hls";
+  return raw || "embed";
 }
 
 function getStreamReferer(s) {
-  return s?.referer || s?.headers?.Referer || s?.headers?.referer || "";
+  if (!s || typeof s !== "object") return "";
+  if (typeof s.referer === "string" && s.referer.trim()) return s.referer.trim();
+  if (s.headers && typeof s.headers === "object") {
+    for (const [k, v] of Object.entries(s.headers)) {
+      if (/^referer$/i.test(k) && typeof v === "string" && v.trim()) return v.trim();
+    }
+  }
+  return "";
 }
 
 function getActiveHlsProxy() {
-  return (localStorage.getItem("vexin_hls_proxy") || DEFAULT_HLS_PROXY || "").trim();
+  const stored = (localStorage.getItem("vexin_hls_proxy") || "").trim();
+  if (stored === "off" || stored === "disabled") return "";
+  return (stored || DEFAULT_HLS_PROXY || "").replace(/\/+$/, "").trim();
 }
 
-function buildProxiedStreamUrl(rawUrl, referer) {
+function buildProxiedStreamUrl(rawUrl, referer, forceProxy = false) {
   const proxy = getActiveHlsProxy();
-  if (!proxy || !referer) return rawUrl;
+  if (!proxy || (!referer && !forceProxy)) return rawUrl;
   const sep = proxy.includes("?") ? "&" : "?";
-  return `${proxy}${sep}url=${encodeURIComponent(rawUrl)}&referer=${encodeURIComponent(referer)}`;
+  const refPart = referer ? `&referer=${encodeURIComponent(referer)}` : "";
+  return `${proxy}${sep}url=${encodeURIComponent(rawUrl)}${refPart}`;
 }            
 
 function rankAnivexaStreams(streams) {
@@ -2014,6 +2043,9 @@ async function resolveAutoHlsPayload(lang, anilistId, ep, signal = null) {
   }
 
   logDebug(`Auto HLS racing ${candidates.map((c) => c.provider).join(", ")}...`);
+  const extraFallbacks = [];
+  let winnerDelivered = false;
+
   const tasks = candidates.map(async (cand) => {
     const res = await resolveAnivexaWatchPayload(cand, anilistId, ep, epMap, signal);
     const streams = rankAnivexaStreams(Array.isArray(res?.streams) ? res.streams : (Array.isArray(res?.sources) ? res.sources : []));
@@ -2022,10 +2054,20 @@ async function resolveAutoHlsPayload(lang, anilistId, ep, signal = null) {
     if (!getActiveHlsProxy() && direct.every((s) => Boolean(getStreamReferer(s)))) {
       throw new Error(`${cand.name}: requires Referer proxy`);
     }
-    return { ...res, streams: direct, _matchedServer: cand.name };
+    const tagged = direct.map((s) => ({
+      ...s,
+      server: s.server || cand.name,
+      subtitles: s.subtitles || res.subtitles || []
+    }));
+    if (winnerDelivered) {
+      extraFallbacks.push(...tagged);
+    }
+    return { ...res, streams: tagged, _matchedServer: cand.name, _extraFallbacks: extraFallbacks };
   });
 
-  return await Promise.any(tasks);
+  const winner = await Promise.any(tasks);
+  winnerDelivered = true;
+  return winner;
 }
 
 async function resolveAnivexaWatchPayload(srv, anilistId, ep, preloadedEpMap = null, signal = null) {
@@ -2144,8 +2186,9 @@ async function loadApiServer(idx, retry = 0, seq = null) {
     box.style.display = "none";
     video.style.display = "block";
     $("hls-hotkey-bar").style.display = "block";
+    const dynamicFallbacks = Array.isArray(sd._extraFallbacks) ? sd._extraFallbacks : [];
     attachSubtitleTracks(video, playableDirect[0].subtitles || sd.subtitles, reqId, abortCtrl.signal);
-    await attachHlsStream(video, playableDirect[0], playableDirect.slice(1), sd.subtitles, retry, reqId);
+    await attachHlsStream(video, playableDirect[0], playableDirect.slice(1), sd.subtitles, retry, reqId, dynamicFallbacks);
     if (reqId !== apiLoadSeq || !currentAnime) return;
     saveWatchHistory(currentAnime, currentEpisode);
     logDebug(`Anivexa stream [${srv.name} / ${playableDirect[0].server || "Direct"} / ${getStreamType(playableDirect[0])}]: ${playableDirect[0].url}`);
@@ -2153,22 +2196,29 @@ async function loadApiServer(idx, retry = 0, seq = null) {
     if (reqId !== apiLoadSeq || !currentAnime || abortCtrl.signal.aborted) return;
     logDebug(`Anivexa Error (${srv.name}): ${err.message}`);
     const nextIdx = findNextSameLangApiIndex(idx, srv.lang);
-    if (retry < 3 && nextIdx !== -1) {
+    if (retry < 2 && nextIdx !== -1) {
       txt.textContent = `⚠️ ${srv.name}: ${err.message} — trying ${API_SERVERS[nextIdx].name}...`;
       return setTimeout(() => {
         if (reqId === apiLoadSeq && currentAnime) loadApiServer(nextIdx, retry + 1, reqId);
-      }, 350);
+      }, 300);
+    }
+    if (preferDirectHls && EMBED_SERVERS.length) {
+      const embIdx = srv.lang === "dub" ? Math.max(0, EMBED_SERVERS.findIndex((s) => s.lang === "dub")) : 0;
+      pushToast(`ℹ️ No Direct HLS available for this episode — switched to <strong>${escapeHtml(EMBED_SERVERS[embIdx].name)}</strong>.`);
+      return loadEmbedServer(embIdx);
     }
     txt.innerHTML = `⚠️ ${escapeHtml(srv.name)}: ${escapeHtml(err.message)}.<br/>Pick a 🟢 green-dot Direct HLS server or an Embed source above.`;
   }
 }
 
-async function attachHlsStream(video, streamObj, fallbackStreams = [], topSubtitles = [], retryCount = 0, reqId = apiLoadSeq) {
+async function attachHlsStream(video, streamObj, fallbackStreams = [], topSubtitles = [], retryCount = 0, reqId = apiLoadSeq, dynamicFallbacks = []) {
   if (reqId !== apiLoadSeq || !currentAnime) return;
   const sObj = typeof streamObj === "string" ? { url: streamObj } : streamObj;
   const referer = getStreamReferer(sObj);
-  const streamUrl = buildProxiedStreamUrl(sObj.url, referer);
-  const streamType = getStreamType(sObj);
+  const hasProxy = Boolean(getActiveHlsProxy());
+  const useProxyNow = Boolean(sObj._forceProxy || (referer && hasProxy && !sObj._triedProxy));
+  const streamUrl = useProxyNow ? buildProxiedStreamUrl(sObj.url, referer, true) : sObj.url;
+  const streamType = sObj._forceType || getStreamType(sObj);
   const extraHeaders = sObj.headers && typeof sObj.headers === "object" ? sObj.headers : {};
   activeStreamUrl = streamUrl;
 
@@ -2184,20 +2234,41 @@ async function attachHlsStream(video, streamObj, fallbackStreams = [], topSubtit
 
   const tryNextCandidate = (reason = "") => {
     if (reqId !== apiLoadSeq || !currentAnime) return;
-    logDebug(`Stream playback failed (${sObj.server || streamType}) [${reason}]: ${sObj.url}`);
-    // If this attempt went through the proxy, retry the same stream directly
-    // once. A proxied failure usually means the proxy or the Referer is the
-    // problem, not the stream — and a direct retry is cheaper than dropping to
-    // the next server.
-    if (!sObj._triedDirect && streamUrl !== sObj.url && sanitizeUrl(sObj.url)) {
-      const directCandidate = { ...sObj, referer: "", headers: {}, _triedDirect: true };
+    logDebug(`Stream playback failed (${sObj.server || streamType}${useProxyNow ? " via proxy" : ""}) [${reason}]: ${sObj.url}`);
+
+    // 1. Proxied -> Direct fallback (when referer-proxied request failed)
+    if (useProxyNow && !sObj._triedDirect && sanitizeUrl(sObj.url)) {
+      const directCandidate = { ...sObj, referer: "", headers: {}, _triedProxy: true, _triedDirect: true, _forceProxy: false };
       if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
       if (dashInstance) { try { dashInstance.reset(); } catch {} dashInstance = null; }
-      attachHlsStream(video, directCandidate, fallbackStreams, topSubtitles, retryCount, reqId);
+      attachHlsStream(video, directCandidate, fallbackStreams, topSubtitles, retryCount, reqId, dynamicFallbacks);
       return;
     }
-    if (fallbackStreams.length) {
-      const next = fallbackStreams[0];
+
+    // 2. Direct -> Cloudflare Worker Proxy fallback (fixes Origin/Referer 403 on signed CDNs like Ani.pm / media.settlar.io)
+    if (!useProxyNow && hasProxy && !sObj._triedProxy && sanitizeUrl(sObj.url)) {
+      const proxyCandidate = { ...sObj, _triedDirect: true, _triedProxy: true, _forceProxy: true };
+      if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
+      if (dashInstance) { try { dashInstance.reset(); } catch {} dashInstance = null; }
+      attachHlsStream(video, proxyCandidate, fallbackStreams, topSubtitles, retryCount, reqId, dynamicFallbacks);
+      return;
+    }
+
+    // 3. Extensionless /v1/object/ URL that turned out to be MP4 instead of M3U8
+    if (/MANIFEST_PARSING_ERROR/i.test(reason) && !sObj._triedMp4 && !/\.m3u8/i.test(sObj.url)) {
+      const mp4Candidate = { ...sObj, _triedMp4: true, _forceType: "mp4", _forceProxy: useProxyNow };
+      if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
+      attachHlsStream(video, mp4Candidate, fallbackStreams, topSubtitles, retryCount, reqId, dynamicFallbacks);
+      return;
+    }
+
+    // 4. Merge any additional raced providers (e.g. AnimeGG finishing behind Ani.pm)
+    const combinedFallbacks = fallbackStreams.length
+      ? [...fallbackStreams, ...dynamicFallbacks.splice(0)]
+      : dynamicFallbacks.splice(0);
+
+    if (combinedFallbacks.length) {
+      const next = combinedFallbacks[0];
       logDebug(`Trying next candidate (${next.server || getStreamType(next)}): ${next.url}`);
       if (getStreamType(next) === "embed") {
         destroyHls();
@@ -2209,17 +2280,21 @@ async function attachHlsStream(video, streamObj, fallbackStreams = [], topSubtit
       if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
       if (dashInstance) { try { dashInstance.reset(); } catch {} dashInstance = null; }
       attachSubtitleTracks(video, next.subtitles || topSubtitles, reqId, activeApiAbortCtrl?.signal || null);
-      attachHlsStream(video, next, fallbackStreams.slice(1), topSubtitles, retryCount, reqId);
+      attachHlsStream(video, next, combinedFallbacks.slice(1), topSubtitles, retryCount, reqId, dynamicFallbacks);
       return;
     }
-    // A raw HLS/DASH manifest must never be mounted in #video-frame: the browser
-    // blocks it ("Unsafe attempt to load URL") and it can never play. Fall
-    // through to the next server / embed source instead.
+
     destroyHls();
     const curSrv = API_SERVERS[currentServerIndex];
     const nextIdx = curSrv ? findNextSameLangApiIndex(currentServerIndex, curSrv.lang) : -1;
     if (retryCount < 2 && nextIdx !== -1) {
       loadApiServer(nextIdx, retryCount + 1, reqId);
+      return;
+    }
+    if (preferDirectHls && EMBED_SERVERS.length) {
+      const embIdx = curSrv?.lang === "dub" ? Math.max(0, EMBED_SERVERS.findIndex((s) => s.lang === "dub")) : 0;
+      pushToast(`ℹ️ Direct HLS unavailable here — switched to <strong>${escapeHtml(EMBED_SERVERS[embIdx].name)}</strong>.`);
+      loadEmbedServer(embIdx);
       return;
     }
     $("hls-status").style.display = "flex";

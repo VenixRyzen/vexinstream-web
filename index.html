@@ -264,8 +264,8 @@
         <div class="announce-left">
           <span class="announce-bolt">⚡</span>
           <div>
-            <div class="announce-kicker">VEXINSTREAM v1.0.6 • XP &amp; RANKINGS LIVE</div>
-            <div class="announce-text">Watch episodes to earn <strong>+50 XP</strong>, unlock titles, frames &amp; banners, and climb the Global Leaderboard!</div>
+            <div class="announce-kicker">VEXINSTREAM v1.1.0 • AD-FREE HLS &amp; UI REWORK</div>
+            <div class="announce-text">Watch episodes ad-free via Direct HLS to earn <strong>+50 XP</strong>, unlock titles, frames &amp; banners, and climb the Global Leaderboard!</div>
           </div>
         </div>
         <div style="display:flex;gap:0.4rem;align-items:center;">
@@ -440,6 +440,10 @@
             <option value="ENGLISH">English (Default)</option>
             <option value="ROMAJI">Romaji</option>
           </select>
+        </div>
+        <div class="setting-row">
+          <div><div class="setting-label">⚡ Default to Ad-Free Direct HLS</div><div class="setting-sub">Start episodes in ad-free native HLS first (auto-falls back to embeds)</div></div>
+          <button class="secondary" id="setting-prefer-hls-btn" onclick="togglePreferDirectHls()">ON</button>
         </div>
         <div class="setting-row">
           <div><div class="setting-label">⏭ Auto-Next Episode (HLS)</div><div class="setting-sub">Advance automatically when episode finishes</div></div>
