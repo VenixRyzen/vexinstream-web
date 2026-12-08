@@ -37,7 +37,7 @@
   <!-- Desktop Left Side Rail -->
   <aside class="side-rail" id="side-rail" aria-label="Primary Navigation">
     <div class="rail-top">
-      <button class="rail-item active" data-tab="home" onclick="switchTab('home')" title="Home">
+      <button class="rail-item active" data-tab="home" onclick="resetHome()" title="Home">
         <span class="rail-indicator"></span>
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
       </button>
@@ -78,7 +78,7 @@
         <button class="rail-item" onclick="toggleTvMode && toggleTvMode()" title="TV Mode">
           <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="13" rx="2"/><path d="M17 2l-5 5-5-5"/></svg>
         </button>
-        <button class="rail-item" onclick="openDevModal && openDevModal()" title="Dev Panel">
+        <button class="rail-item" id="rail-dev-btn" style="display:none;" onclick="openDevModal && openDevModal()" title="Dev Panel">
           <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>
         </button>
         <button class="rail-item" onclick="openSettingsModal && openSettingsModal()" title="Settings">
@@ -289,8 +289,12 @@
         <div class="hero-vignette"></div>
 
         <div class="hero-arrows">
-          <button type="button" class="hero-arrow-btn" onclick="stepHeroSlide(-1)" aria-label="Previous slide">‹</button>
-          <button type="button" class="hero-arrow-btn" onclick="stepHeroSlide(1)" aria-label="Next slide">›</button>
+          <button type="button" class="hero-arrow-btn" onclick="stepHeroSlide(-1)" aria-label="Previous slide" title="Previous">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <button type="button" class="hero-arrow-btn" onclick="stepHeroSlide(1)" aria-label="Next slide" title="Next">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
         </div>
 
         <div class="hero-content">
@@ -298,8 +302,9 @@
           <h1 class="hero-title" id="hero-title">Loading Featured Anime...</h1>
           <p class="hero-desc" id="hero-desc"></p>
           <div class="hero-actions">
-            <button class="primary" id="hero-watch-btn">▶ WATCH NOW</button>
-            <button class="secondary" id="hero-details-btn">ⓘ DETAILS</button>
+            <button type="button" class="primary" id="hero-watch-btn">▶ WATCH NOW</button>
+            <button type="button" class="secondary" id="hero-details-btn">ⓘ DETAILS</button>
+            <button type="button" class="secondary" id="hero-list-btn">+ My List</button>
           </div>
         </div>
 
@@ -347,7 +352,7 @@
         <div class="announce-left">
           <span class="announce-bolt">⚡</span>
           <div>
-            <div class="announce-kicker">VEXINSTREAM v1.1.2 • AD-FREE HLS &amp; UI REWORK</div>
+            <div class="announce-kicker">VEXINSTREAM v1.1.3 • AD-FREE HLS &amp; UI REWORK</div>
             <div class="announce-text">Watch episodes ad-free via Direct HLS to earn <strong>+50 XP</strong>, unlock titles, frames &amp; banners, and climb the Global Leaderboard!</div>
           </div>
         </div>

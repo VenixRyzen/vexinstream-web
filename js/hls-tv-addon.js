@@ -1,5 +1,5 @@
 /* ==========================================================================
-   VexinStream vexin-v1.1.2 — HLS stream-kind/ranking fixes, TV Remote Mode
+   VexinStream vexin-v1.1.3 — HLS stream-kind/ranking fixes, TV Remote Mode
    and the PWA TV/App install modal.
 
    Loaded after app.js (see index.html). app.js is a classic script, so its

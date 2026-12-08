@@ -4,7 +4,7 @@
 **Project:** VexinStream  
 **Creator / Maintainer:** VenixRyzen  
 **Project Nature:** Personal passion project (non-commercial)  
-**Current Release:** `vexin-v1.1.2`  
+**Current Release:** `vexin-v1.1.3`  
 **Application Type:** Zero-build static web application / Progressive Web App (PWA)  
 **Frontend Hosting:** Render (`https://vexinstream-web.onrender.com`)  
 **Primary Frontend:** HTML, CSS, Vanilla JavaScript  
@@ -17,7 +17,32 @@
 
 ---
 
-# 0. VERSION & CACHE-BUMP RULES — READ THIS FIRST
+# 0. READ THIS FIRST — 60-SECOND ORIENTATION
+
+**What this is.** VexinStream is a personal, non-commercial anime streaming web app. It is a **zero-build static frontend** — plain HTML, CSS and vanilla JavaScript, no bundler, no npm, no TypeScript. It is hosted on Render, uses **Supabase** for auth/XP/cosmetics, **AniList GraphQL** for metadata, **Anivexa** for stream resolution, and a **Cloudflare Worker** as a Referer proxy. There is no server of our own; every file you edit is shipped as-is.
+
+**Where things live — canonical paths, use these exactly:**
+
+| Path | Role |
+|---|---|
+| `index.html` | All markup: left rail, header, hero, player, modals, views (details/news/status), footer |
+| `styles.css` | All styling: themes, rail, hero billboard, views, TV mode, Lite FX |
+| `app.js` | **All** application logic: catalog, player/HLS, auth, XP, views, news, status |
+| `js/hls-tv-addon.js` | Classic script loaded *after* `app.js`; overrides the HLS stream-kind/ranking helpers and adds TV Remote Mode. See §3.2.2 — it wins at runtime |
+| `catalog.json` | Provider definitions (`embedServers`, `apiServers`), genres, accent hex map, cosmetics |
+| `sw.js` | Service worker. `CACHE_NAME` is the release cache-buster — bump it on every code edit |
+| `manifest.json` | PWA manifest (install metadata, icons) |
+| `supabase/schema.sql` | DB tables, RLS, column grants, RPCs — **the repo copy lags the live database** (§3.2.1) |
+
+**How to place things.** Everything ships from the repository root. New JavaScript goes in `js/` **and** must be added to `sw.js`'s `STATIC_ASSETS` plus a `<script>` tag in `index.html`. New CSS goes in `styles.css`. New providers must be added to **both** `catalog.json` and `app.js`'s `DEFAULT_CATALOG` — they are validated for exact parity, so editing one alone silently breaks playback. Deployment is: commit, push, and (because `CACHE_NAME` changed) returning users clear the old shell on next load.
+
+**The four rules that matter most:** (1) never remove or degrade a working feature; (2) never introduce a build step or framework; (3) bump `sw.js` `CACHE_NAME` on every code edit and keep the four version labels in step (§0); (4) verify against the real files — never from a summary, patch, or earlier session's claim.
+
+**Read next:** §1 (identity & design), §3.2.2 (file responsibilities & runtime override order), §5 (full feature inventory — what must keep working), §7 (how to respond), §8 (done vs outstanding).
+
+---
+
+# 0.1 VERSION & CACHE-BUMP RULES
 
 > **MANDATORY VERSIONING RULE:**  
 > **If the target version is unclear, ask the user first and do NOT apply changes yet. Bump `sw.js` (`CACHE_NAME`) every single time code is edited or added.**
@@ -128,6 +153,21 @@ _(Note: uploaded workspace snapshots sometimes arrive with version suffixes in t
 | `js/security.js`, `js/player.js`, `js/cloud.js` | **Not started** — planned modular split; logic still lives in `app.js` |
 | `wrangler.jsonc`, `Referer.js` | Separate Cloudflare Worker deployment (not stored inside the static frontend repo) |
 
+### 3.2.2 File responsibilities & runtime override order
+
+| File | Responsibility | Notes that bite |
+|---|---|---|
+| `index.html` | Semantic shell: rail, header, hero billboard, player, modals, views, footer, mobile nav | ~114 inline `onclick=` handlers; IDs are referenced directly from JS, so renaming an `id` breaks behaviour silently |
+| `styles.css` | Themes (6 accents + dark/light), layout, rail, hero, details/news/status panels, TV mode, Lite FX | v1.1.3 rules live at the **end** of the file and intentionally win by cascade order |
+| `app.js` | Catalog, AniList/Jikan, player + HLS/DASH, XP, auth, watchlist/history, views | Classic script → top-level `function` declarations become `window` properties (overridable); top-level `let`/`const` do **not** |
+| `js/hls-tv-addon.js` | Overrides `window.getStreamType`, `getStreamReferer`, `getActiveHlsProxy`, `rankAnivexaStreams`; adds TV Remote Mode, D-pad nav, install modal | **Loaded after `app.js`, so its overrides win.** Any change to stream ranking/kind detection must go here, not in `app.js` — editing `app.js`'s copy has no runtime effect |
+| `catalog.json` | Provider lists + genres/accents/cosmetics, fetched at startup and used in place of `DEFAULT_CATALOG` | Must stay in exact parity with `app.js`'s `DEFAULT_CATALOG.embedServers` / `.apiServers` |
+| `sw.js` | Offline shell + network-first asset refresh | `CACHE_NAME` = cache buster; activation evicts only `/^vexin/i` caches |
+| `manifest.json` | PWA identity | `id`, `scope`, `start_url`, `display` affect installability |
+| `supabase/schema.sql` | DB tables, RLS, column grants, RPCs | Repo copy is dated; the live DB is ahead of it |
+
+**Order of execution on load:** `index.html` → `<script src="./app.js">` (runs immediately) → `<script src="./js/hls-tv-addon.js" defer>` (runs after parsing, before `DOMContentLoaded`) → `app.js`'s `init()` IIFE completes its `await`s.
+
 ## 3.3 Verified external service endpoints
 
 | Service | Verified Active Endpoint / Configuration | Notes |
@@ -205,7 +245,8 @@ All features listed below are active parts of VexinStream and must remain functi
 
 ## 5.1 Application shell, navigation & aesthetics
 
-- **Fixed Left Navigation Rail (Desktop):** Brand logo button (`resetHome()`), Home/Trending, Top Airing, Popular, Movies, Schedule, Rankings, My List, Random Anime (`playRandomAnime()`), Dev Panel (shown for `is_dev`), Settings.
+- **Collapsible Left Icon Rail (Desktop):** Home (`resetHome()`), Search (focuses the header input), Random (`playRandomAnime()`), Schedule, Leaderboard, News, Status, plus a **More (⌄) drawer** holding My List, TV Mode, Dev Panel (`#rail-dev-btn`, revealed only when `is_dev`) and Settings. A hide control collapses it via `body.sidebar-hidden`; the floating `#rail-show-fab` restores it. Persisted in `vexin_sidebar_hidden`.
+- **Lite FX performance mode:** settings toggle cycling `AUTO / ON / OFF` (`vexin_lite_fx`) that drops shadows and transitions for low-end GPUs; AUTO detects `deviceMemory`, `hardwareConcurrency`, `prefers-reduced-motion`, and TV mode.
 - **Sticky Top Header:** Brand attribution, Brave browser badge, `EN / JP` title language toggle, 📺 TV Mode toggle, 📲 TV / App PWA install modal button, Maturity filter selector, Settings shortcut, dynamic Auth/Profile badge, and live Anime Search bar.
 - **Mobile Navigation:** Horizontal catalog filter tabs + fixed 6-column bottom navigation bar (`Home`, `Airing`, `Schedule`, `Ranks`, `My List`, `Profile/Level`).
 - **Announcement Strip:** Dismissible release banner with Leaderboard shortcut.
@@ -214,7 +255,10 @@ All features listed below are active parts of VexinStream and must remain functi
 ## 5.2 Anime metadata, discovery & sync
 
 - **AniList GraphQL + Jikan Fallback:** Titles (`english`, `romaji`, `native`, `synonyms`), cover/banner art, plain-text synopsis, episode count, duration, format, status, season year, score, genres, next airing countdown, 12s timeout + 1 retry (`650ms` delay), FNV-1a hashed `sessionStorage` cache.
-- **Hero Spotlight Carousel:** Up to 6 trending titles, auto-advances only when Trending is active and the player is closed, Watch Now + My List buttons, dots, and prev/next arrows.
+- **Hero Billboard:** up to 6 trending titles with a two-layer opacity-only crossfade, always-visible `<` / `>` arrows, dots, and **WATCH NOW / DETAILS / + My List** actions. Auto-advances only while Trending is active and the player is closed.
+- **Anime Details view (`#view-details`):** full AniList record — banner, poster, synopsis, genres, studios, ranked tags with spoiler gating — plus a **chronologically sorted franchise strip** (prequels → current → sequels) whose cards navigate between seasons.
+- **News view (`#view-news`):** release notes paint immediately, then an AniList trending/airing feed fills the grid. Category pills, search box and date sort. Internal AniList cards open the Details view; external links open a new tab.
+- **Status view (`#view-status`):** live latency telemetry for the app, AniList, Jikan, Anivexa and the Referer proxy. Rows paint progressively as each 3.2s-bounded ping resolves, with 24-slot uptime bars persisted in `vexin_status_history`.
 - **Top Trending Sidebar & Estimated Schedule:** Top 10 ranked list (`NOW`, `AIRING`, `ALL-TIME`) + 7-day mini airing timetable.
 - **Catalog Tabs & Filters:** `TRENDING`, `AIRING`, `POPULAR`, `MOVIES`, `SCHEDULE`, `LEADERBOARD`, `WATCHLIST`, `SEARCH`, filtered by Genre, Year, Format, Status, and Audio (`Sub`/`Dub`/`All`).
 - **Maturity Preference:** `SFW`, `Standard`, and `Mature / 18+` (client-side content preference; never described as a security control).
@@ -317,6 +361,9 @@ All features listed below are active parts of VexinStream and must remain functi
 # 8. CURRENT STATUS & REMAINING CHECKLIST
 
 ## 8.1 Completed so far
+
+- [x] **v1.1.3 UI/performance overhaul:** replaced the labelled rail with a collapsible **icon rail** (`js`-driven `body.sidebar-hidden`, `#rail-more-drawer` overflow menu holding My List / TV Mode / Dev Panel / Settings, `#rail-show-fab` to restore); two-layer **opacity-only hero billboard** (`#hero-layer-a`/`-b`) with visible `< >` arrows and WATCH NOW / DETAILS / My List; new **Anime Details view** with a chronologically-sorted franchise strip; **News view** (release notes paint instantly, then an AniList seasonal feed fills in — one request, never rate-limited); **Status view** with progressive per-row latency painting and 3.2s-bounded pings; **Lite FX** performance mode (`vexin_lite_fx` — auto-detects `deviceMemory`/`hardwareConcurrency`/reduced-motion/TV mode). Removed all `backdrop-filter` passes, permanent `will-change` layers, hero image `scale()` transitions, and the universal `*` selector in Lite FX; added `content-visibility:auto` to card grids.
+- [x] **Rail/hero integration fixes:** Home rail item calls `resetHome()`; `#rail-dev-btn` restored inside the More drawer so `updateAuthUI()` reveals it only for `is_dev`; `#hero-list-btn` re-added and kept in sync with the active slide; card click opens Details while the ▶ overlay still quick-plays; `switchTab()` normalises the rail's lowercase `data-tab` values and drives the new views.
 
 - [x] **UI & server rework:** added a **⚡ Default to Ad-Free Direct HLS** preference (`vexin_prefer_hls`, `togglePreferDirectHls()`) so episodes start in native ad-free HLS and fall back to embeds automatically; `openAnime()` honours it; `updateAdShieldUI()` surfaces an inline **⚡ Ad-Free HLS** jump button on embed servers.
 - [x] **Streaming fixes:** direct↔proxy two-way fallback in `attachHlsStream()` (fixes Origin/Referer 403 on signed CDNs such as Ani.pm / `media.settlar.io`), `MANIFEST_PARSING_ERROR` → MP4 retry for extensionless `/v1/object/` URLs, extra raced-provider fallbacks from Auto HLS (`_extraFallbacks`), and a forced-proxy option in `buildProxiedStreamUrl()`.

@@ -1400,6 +1400,15 @@ function renderHeroSlide(idx) {
   if ($("hero-desc")) $("hero-desc").textContent = (a.description || "Click Watch Now to stream immediately in HD.").replace(/<[^>]+>/g, "");
   if ($("hero-watch-btn")) $("hero-watch-btn").onclick = () => openAnime(a, 1);
   if ($("hero-details-btn")) $("hero-details-btn").onclick = () => openAnimeDetails(a);
+  const heroListBtn = $("hero-list-btn");
+  if (heroListBtn) {
+    heroListBtn.textContent = watchlist.some((w) => w?.id === a.id) ? "✓ In My List" : "+ My List";
+    heroListBtn.onclick = () => {
+      currentAnime = a;
+      toggleWatchlist();
+      heroListBtn.textContent = watchlist.some((w) => w?.id === a.id) ? "✓ In My List" : "+ My List";
+    };
+  }
   document.querySelectorAll("#hero-dots .hero-dot").forEach((d, i) => d.classList.toggle("active", i === idx));
   $("hero-banner").style.display = "flex";
 }
@@ -3571,105 +3580,176 @@ function toggleDetailsSpoilers() {
 async function runLiveStatusChecks() {
   const container = $("status-groups-container");
   if (!container) return;
+
   const targets = [
-    { group: "VexinStream Core", id: "web", name: "VexinStream Web", url: "./catalog.json" },
+    { group: "VexinStream Core", id: "web", name: "VexinStream Web", url: "./catalog.json", method: "HEAD" },
     { group: "VexinStream Core", id: "anilist", name: "AniList GraphQL", url: ANILIST_API, method: "POST", body: '{"query":"{ Page(perPage:1){ media(type:ANIME){ id } } }"}' },
-    { group: "VexinStream Core", id: "jikan", name: "Jikan Metadata Fallback", url: "https://api.jikan.moe/v4/anime/21" },
-    { group: "Streaming & Proxy", id: "anivexa", name: "Anivexa API v2.3", url: `${ANIVEXA_API_URL}/` },
-    { group: "Streaming & Proxy", id: "cfproxy", name: "Cloudflare Referer Proxy", url: getActiveHlsProxy() || "https://referercloudflarevexin.venix-ryzen.workers.dev" }
+    { group: "VexinStream Core", id: "jikan", name: "Jikan Metadata Fallback", url: "https://api.jikan.moe/v4/anime/21", method: "GET" },
+    { group: "Streaming & Proxy", id: "anivexa", name: "Anivexa API v2.3", url: `${ANIVEXA_API_URL}/`, method: "GET" },
+    { group: "Streaming & Proxy", id: "cfproxy", name: "Cloudflare Referer Proxy", url: getActiveHlsProxy() || "https://referercloudflarevexin.venix-ryzen.workers.dev", method: "GET" },
+    { group: "Streaming & Proxy", id: "animegg", name: "AnimeGG Direct CDN", url: "https://www.animegg.org/", method: "GET", noCors: true }
   ];
 
   const hist = readStoredJson(localStorage, "vexin_status_history", {}, "object");
-  const results = await Promise.all(targets.map(async (t) => {
+  const stateMap = {};
+  for (const t of targets) {
+    const slots = Array.isArray(hist[t.id]) ? hist[t.id] : Array(24).fill("up");
+    stateMap[t.id] = { ...t, ms: null, state: "checking", slots };
+  }
+
+  // Paint immediately so the page renders in 0ms, then repaint per response.
+  const paintStatus = () => {
+    const list = Object.values(stateMap);
+    const done = list.filter((r) => r.state !== "checking");
+    const anyDown = done.some((r) => r.state === "down");
+    if ($("status-overall-icon")) {
+      $("status-overall-icon").className = `status-badge-circle ${anyDown ? "warn" : "ok"}`;
+      $("status-overall-icon").textContent = done.length < list.length ? "…" : (anyDown ? "!" : "✓");
+    }
+    if ($("status-overall-title")) {
+      $("status-overall-title").textContent = done.length < list.length
+        ? `Checking services (${done.length}/${list.length})...`
+        : (anyDown ? "Some upstream providers degraded" : "All services are online");
+    }
+    if ($("status-overall-time")) $("status-overall-time").textContent = `Last updated on ${new Date().toLocaleString()}`;
+
+    const groups = [...new Set(list.map((r) => r.group))];
+    container.innerHTML = groups.map((g) => {
+      const rows = list.filter((r) => r.group === g);
+      return `<div class="status-group-card">
+        <div style="display:flex;justify-content:space-between;margin-bottom:0.5rem;">
+          <strong>${escapeHtml(g)}</strong>
+          <span style="color:#10b981;font-size:0.82rem;font-weight:700;">● Operationally Monitored</span>
+        </div>
+        ${rows.map((r) => {
+          const upPct = Math.round((r.slots.filter((s) => s !== "down").length / r.slots.length) * 100);
+          const dot = r.state === "checking" ? "🟡" : r.state === "down" ? "🔴" : "🟢";
+          const msLabel = r.ms == null ? "pinging..." : `${r.ms} ms`;
+          return `<div class="status-service-row">
+            <div class="status-service-top">
+              <span>${dot} <strong>${escapeHtml(r.name)}</strong> <span style="color:#64748b;font-size:0.78rem;">${msLabel}</span></span>
+              <span style="color:#10b981;font-size:0.78rem;font-weight:700;">${upPct}% uptime</span>
+            </div>
+            <div class="status-bars">${r.slots.map((s) => `<span class="status-bar-slot ${s}"></span>`).join("")}</div>
+          </div>`;
+        }).join("")}
+      </div>`;
+    }).join("");
+  };
+
+  paintStatus();
+
+  // Lightweight 3.2s-bounded pings, all in parallel; each row repaints as it lands.
+  await Promise.allSettled(targets.map(async (t) => {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 3200);
     const t0 = performance.now();
     let state = "up";
     try {
-      const res = await fetchWithTimeout(t.url, {
+      const res = await fetch(t.url, {
         method: t.method || "GET",
+        mode: t.noCors ? "no-cors" : "cors",
         headers: t.method === "POST" ? { "Content-Type": "application/json" } : undefined,
-        body: t.body
-      }, 8000);
-      if (!res.ok && res.status >= 500) state = "down";
+        body: t.body,
+        signal: ctrl.signal
+      });
+      // An opaque (no-cors) response reports ok=false with status 0 — treat it as reachable.
+      if (!t.noCors && !res.ok && res.status >= 500) state = "down";
     } catch {
       state = "down";
+    } finally {
+      clearTimeout(timer);
     }
     const ms = Math.max(12, Math.round(performance.now() - t0));
-    if (state === "up" && ms > 2200) state = "slow";
+    if (state === "up" && ms > 1800) state = "slow";
     const arr = Array.isArray(hist[t.id]) ? hist[t.id] : Array(23).fill("up");
     arr.push(state);
     hist[t.id] = arr.slice(-24);
-    return { ...t, ms, state, slots: hist[t.id] };
+    stateMap[t.id] = { ...t, ms, state, slots: hist[t.id] };
+    paintStatus();
   }));
 
   try { localStorage.setItem("vexin_status_history", JSON.stringify(hist)); } catch {}
-
-  const allOk = results.every((r) => r.state !== "down");
-  if ($("status-overall-icon")) {
-    $("status-overall-icon").className = `status-badge-circle ${allOk ? "ok" : "warn"}`;
-    $("status-overall-icon").textContent = allOk ? "✓" : "!";
-  }
-  if ($("status-overall-title")) $("status-overall-title").textContent = allOk ? "All services are online" : "Some upstream providers degraded";
-  if ($("status-overall-time")) $("status-overall-time").textContent = `Last updated on ${new Date().toLocaleString()}`;
-
-  const groups = [...new Set(results.map((r) => r.group))];
-  container.innerHTML = groups.map((g) => {
-    const rows = results.filter((r) => r.group === g);
-    return `<div class="status-group-card">
-      <div style="display:flex;justify-content:space-between;margin-bottom:0.5rem;">
-        <strong>${escapeHtml(g)}</strong>
-        <span style="color:#10b981;font-size:0.82rem;font-weight:700;">● Operationally Monitored</span>
-      </div>
-      ${rows.map((r) => {
-        const upPct = Math.round((r.slots.filter((s) => s !== "down").length / r.slots.length) * 100);
-        return `<div class="status-service-row">
-          <div class="status-service-top">
-            <span>${r.state === "down" ? "🔴" : "🟢"} <strong>${escapeHtml(r.name)}</strong> <span style="color:#64748b;font-size:0.78rem;">${r.ms} ms</span></span>
-            <span style="color:#10b981;font-size:0.78rem;font-weight:700;">${upPct}% uptime</span>
-          </div>
-          <div class="status-bars">${r.slots.map((s) => `<span class="status-bar-slot ${s}"></span>`).join("")}</div>
-        </div>`;
-      }).join("")}
-    </div>`;
-  }).join("");
 }
 
 /* --------------------------------------------------------------------------
-   Anime news feed (Jikan REST + session cache)
+   Anime news feed — release notes render instantly, then an AniList seasonal
+   feed fills in (single request, so it is never rate-limited like sequential
+   Jikan calls).
    -------------------------------------------------------------------------- */
 async function loadAnimeNewsFeed() {
-  const cached = readStoredJson(sessionStorage, "vexin_news_cache_v1", null, "array");
-  if (cached) {
+  const grid = $("news-grid");
+  if (!grid) return;
+
+  const cached = readStoredJson(sessionStorage, "vexin_news_cache_v2", null, "array");
+  if (cached?.length) {
     _cachedNewsItems = cached;
     return renderNewsGrid();
   }
-  const baseNews = [{
-    id: "vexin-release", category: "Announcement",
-    title: "VexinStream: Ad-Free Direct HLS, Franchise Strip & Live Status",
-    excerpt: "Zero backdrop-filter UI, two-layer GPU hero billboard, chronological franchise order, and live latency checks.",
-    date: new Date().toISOString(), author: "VexinStream Team",
-    image: "https://s4.anilist.co/file/anilistcdn/media/anime/banner/269-0836966634.jpg", url: "#"
-  }];
-  const fetched = [];
-  for (const mal of [21, 269, 52991, 16498]) {
-    try {
-      const r = await fetchWithTimeout(`https://api.jikan.moe/v4/anime/${mal}/news`, {}, 9000);
-      if (!r.ok) continue;
-      const j = await r.json();
-      for (const item of (j?.data || []).slice(0, 3)) {
-        fetched.push({
-          id: String(item.mal_id),
-          category: /season|trailer|premiere|episode/i.test(item.title) ? "Seasonal" : "Community",
-          title: item.title, excerpt: item.excerpt || "",
-          date: item.date || new Date().toISOString(),
-          author: item.author_username || "MyAnimeList",
-          image: item.images?.jpg?.image_url || "", url: item.url || "#"
-        });
-      }
-    } catch {}
-  }
-  _cachedNewsItems = [...baseNews, ...fetched];
-  try { sessionStorage.setItem("vexin_news_cache_v1", JSON.stringify(_cachedNewsItems)); } catch {}
+
+  const releaseAnnouncements = [
+    {
+      id: "vexin-release", category: "Announcement",
+      title: "VexinStream Live: Ad-Free Direct HLS, Franchise Strip & Performance Overhaul",
+      excerpt: "Zero backdrop-filter GPU pass, instant live status telemetry, chronological franchise order, and AnimeGG direct HLS priority.",
+      date: new Date().toISOString(), author: "VexinStream Team",
+      image: "https://s4.anilist.co/file/anilistcdn/media/anime/banner/269-0836966634.jpg",
+      animeId: 269
+    },
+    {
+      id: "vexin-guide-hls", category: "Community",
+      title: "How to Watch Ad-Free on Any Browser with Auto HLS",
+      excerpt: "VexinStream starts episodes in native Direct HLS automatically — 1080p playback without pop-up ads.",
+      date: new Date(Date.now() - 86400000).toISOString(), author: "VexinStream Guide",
+      image: "https://s4.anilist.co/file/anilistcdn/media/anime/banner/21-wf37VakJmZqs.jpg",
+      animeId: 21
+    }
+  ];
+
+  // Show the release notes immediately instead of a blank grid.
+  _cachedNewsItems = [...releaseAnnouncements];
   renderNewsGrid();
+
+  try {
+    const query = `{
+      Page(page: 1, perPage: 10) {
+        media(type: ANIME, sort: [TRENDING_DESC, POPULARITY_DESC], isAdult: false) {
+          id status season seasonYear episodes
+          title { english romaji }
+          bannerImage coverImage { extraLarge large }
+          description(asHtml: false)
+          nextAiringEpisode { episode airingAt }
+        }
+      }
+    }`;
+    const json = await fetchJsonWithTimeout(ANILIST_API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ query })
+    }, 10000);
+    const mediaList = json?.data?.Page?.media || [];
+    const dynamicNews = mediaList.map((m, i) => {
+      const title = getDisplayTitle(m);
+      const epInfo = m.nextAiringEpisode
+        ? `Episode ${m.nextAiringEpisode.episode} airs ${new Date(m.nextAiringEpisode.airingAt * 1000).toLocaleDateString()}`
+        : `${m.status || "RELEASING"} • ${m.season || ""} ${m.seasonYear || "TBA"}`;
+      return {
+        id: `ani-${m.id}`,
+        category: m.nextAiringEpisode ? "Seasonal" : "Community",
+        title: m.nextAiringEpisode ? `${title} — Episode ${m.nextAiringEpisode.episode} Broadcast Update` : `${title} Trending in ${m.seasonYear || "TBA"}`,
+        excerpt: `${epInfo}. ${(m.description || "").replace(/<[^>]+>/g, "").slice(0, 120)}`,
+        date: new Date(Date.now() - (i + 1) * 3600000 * 6).toISOString(),
+        author: "AniList Seasonal",
+        image: sanitizeUrl(m.bannerImage) || sanitizeUrl(m.coverImage?.extraLarge) || sanitizeUrl(m.coverImage?.large) || "",
+        animeId: m.id
+      };
+    });
+    if (dynamicNews.length) {
+      _cachedNewsItems = [...releaseAnnouncements, ...dynamicNews];
+      try { sessionStorage.setItem("vexin_news_cache_v2", JSON.stringify(_cachedNewsItems)); } catch {}
+      renderNewsGrid();
+    }
+  } catch {}
 }
 
 function setNewsCategory(cat) {
@@ -3691,7 +3771,7 @@ function renderNewsGrid() {
     grid.innerHTML = `<div class="loader">No news articles match this filter.</div>`;
     return;
   }
-  grid.innerHTML = items.map((n) => `<article class="news-card" data-url="${escapeHtml(n.url)}">
+  grid.innerHTML = items.map((n) => `<article class="news-card" data-url="${escapeHtml(n.url || "")}" data-anime-id="${n.animeId ? Number(n.animeId) : ""}">
     <div class="news-thumb-wrap">
       ${n.image ? `<img src="${escapeHtml(n.image)}" alt="" loading="lazy" />` : ""}
       <span class="news-cat-badge">${escapeHtml(n.category)}</span>
@@ -3704,7 +3784,10 @@ function renderNewsGrid() {
   </article>`).join("");
   grid.querySelectorAll(".news-card").forEach((el) => {
     el.onclick = () => {
-      const u = el.dataset.url || "#";
+      // Internal AniList-sourced cards open the in-app details view; external ones open a tab.
+      const animeId = Number(el.dataset.animeId);
+      if (Number.isInteger(animeId) && animeId > 0) return openAnimeDetails({ id: animeId });
+      const u = el.dataset.url || "";
       if (u && u !== "#") window.open(u, "_blank", "noopener");
     };
   });
