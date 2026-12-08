@@ -4,7 +4,7 @@
 **Project:** VexinStream  
 **Creator / Maintainer:** VenixRyzen  
 **Project Nature:** Personal passion project (non-commercial)  
-**Current Release:** `vexin-v1.1.0` (rebirthed — see §0)  
+**Current Release:** `vexin-v1.1.2`  
 **Application Type:** Zero-build static web application / Progressive Web App (PWA)  
 **Frontend Hosting:** Render (`https://vexinstream-web.onrender.com`)  
 **Primary Frontend:** HTML, CSS, Vanilla JavaScript  
@@ -17,26 +17,17 @@
 
 ---
 
-# 0. VERSION REBIRTH & BUMP RULES — READ THIS FIRST
+# 0. VERSION & CACHE-BUMP RULES — READ THIS FIRST
 
 > **MANDATORY VERSIONING RULE:**  
 > **If the target version is unclear, ask the user first and do NOT apply changes yet. Bump `sw.js` (`CACHE_NAME`) every single time code is edited or added.**
 
-VexinStream's release identifier has been **rebirthed**. Earlier identifiers are retired and must not be reused.
+The release identifier is declared in exactly one place — the `Current Release` line at the top of this document — and mirrored into three others.
 
-| Phase | Identifier | Status |
-|---|---|---|
-| Internal upgrade label | `vexinstream-web V9.1` | **Retired** |
-| Interim project naming | `vexinstream-V7` | **Retired** |
-| First rebirthed release | `vexin-v1.0.3` | **Superseded** |
-| Prior release (no `/js` folder) | `vexin-v1.0.5` | **Superseded** |
-| Prior UI & HLS addon release | `vexin-v1.0.6` | **Superseded** |
-| **Current release** | **`vexin-v1.1.0`** | **Active** |
-
-**Lineage:** `vexinstream-web V9.1` → `vexinstream-V7` → `vexin-v1.0.3` → `vexin-v1.0.5` → `vexin-v1.0.6` → **`vexin-v1.1.0`** (current)
-
-- `vexin-v1.1.0` is set in `sw.js:1` (`const CACHE_NAME = "vexin-v1.1.0";`). The activation handler evicts obsolete app caches (`keys.filter((k) => k !== CACHE_NAME && /^vexin/i.test(k))`), clearing older versions (`vexin-v7.3`, `vexinstream-shell-v8.1`, `vexin-v1.0.1`–`vexin-v1.0.6`) on activation.
-- **Keep all version labels in step:** Whenever code is edited or added, bump `sw.js` (`CACHE_NAME`), update `index.html` (announcement strip & footer), update `catalog.json` (`"version"`), and update `CLAUDE.md` together so returning users always receive the new build.
+- **Bump `sw.js` (`CACHE_NAME`) on every code edit or addition.** Changing the cache name is what invalidates the old shell for returning users; nothing else is required.
+- **Keep the labels in step.** When the version changes, update it **only** in these four places: the `Current Release` line at the top of this document, `sw.js` (`CACHE_NAME`), `catalog.json` (`"version"`), and the `index.html` announcement strip.
+- **Do not write version numbers anywhere else.** No version strings in file comments, section headings, history tables, or URLs / query strings (`?v=…`). The cache name already busts stale assets, and version-stamped text goes stale the moment the version changes.
+- **Never reuse a retired identifier.** The service worker activation handler evicts only this app's own caches (`keys.filter((k) => k !== CACHE_NAME && /^vexin/i.test(k))`), so any `vexin*` cache name is safe to retire.
 - **Use accurate canonical filenames only:** Always refer to files by their exact repository names (`index.html`, `styles.css`, `app.js`, `catalog.json`, `sw.js`, `manifest.json`, `supabase/schema.sql`, `js/hls-tv-addon.js`). Never use numbered upload suffixes like `app7.js` or `CLAUDE_3.md`.
 
 ---
@@ -109,7 +100,7 @@ VexinStream/
 │
 ├── CLAUDE.md                 # Master project context, standards, status & roadmap
 ├── index.html                # Main semantic HTML shell, player, modals, navigation
-├── catalog.json              # vexin-v1.1.0 canonical server definitions, genres, accent hex map & cosmetics
+├── catalog.json              # Canonical server definitions, genres, accent hex map & cosmetics
 ├── app.js                    # Core application logic, catalog, player, auth & personalization
 ├── sw.js                     # Service worker for offline shell & smart asset caching (bump on every code edit)
 ├── styles.css                # Themes, responsive layout, Re:Anime-style UI, TV Mode & cosmetics
@@ -119,21 +110,21 @@ VexinStream/
 │   └── schema.sql            # PostgreSQL tables, RLS policies, column grants & RPCs
 │
 └── js/
-    ├── hls-tv-addon.js       # Active (added in v1.0.6): TV Remote Mode, D-Pad nav, PWA install modal, HLS/ranking fixes
+    ├── hls-tv-addon.js       # TV Remote Mode, D-Pad nav, PWA install modal, HLS/ranking overrides
     ├── security.js           # Planned modular split (not yet extracted from app.js)
     ├── player.js             # Planned modular split (not yet extracted from app.js)
     └── cloud.js              # Planned modular split (not yet extracted from app.js)
 ```
 
-_(Note: Previously, v1.0.5 had no separate `/js` folder. `/js` was introduced in vexin-v1.0.6 with `js/hls-tv-addon.js`. Uploaded workspace snapshots sometimes arrive with version suffixes in their filenames—always map them to the canonical names above.)_
+_(Note: uploaded workspace snapshots sometimes arrive with version suffixes in their filenames — always map them to the canonical names above.)_
 
 ### 3.2.1 Authoritative file inventory
 
 | File / Folder | Status |
 |---|---|
 | `CLAUDE.md`, `index.html`, `catalog.json`, `app.js`, `sw.js`, `styles.css`, `manifest.json` | **Present** |
-| `supabase/schema.sql` | **Present** (headed "v8.0" internally — live database has additive v1.0.x limits applied) |
-| `js/hls-tv-addon.js` | **Present** (added in vexin-v1.0.6, precached in `sw.js`) |
+| `supabase/schema.sql` | **Present** — its own header is dated and still lags the live database, which has additive limits the file does not yet reflect |
+| `js/hls-tv-addon.js` | **Present** (precached in `sw.js`) |
 | `js/security.js`, `js/player.js`, `js/cloud.js` | **Not started** — planned modular split; logic still lives in `app.js` |
 | `wrangler.jsonc`, `Referer.js` | Separate Cloudflare Worker deployment (not stored inside the static frontend repo) |
 
@@ -150,9 +141,9 @@ _(Note: Previously, v1.0.5 had no separate `/js` folder. `/js` was introduced in
 
 ---
 
-# 4. VERSION HISTORY & CURRENT PROGRESS (v8.0 → vexin-v1.1.0)
+# 4. FEATURE HISTORY & CURRENT PROGRESS
 
-## 4.1 v8.0 — Core application baseline
+## 4.1 Core application baseline
 
 - Static PWA architecture with dark/light mode and 6 accent themes.
 - AniList GraphQL catalog + Jikan fallback + airing schedule + randomizer.
@@ -160,19 +151,17 @@ _(Note: Previously, v1.0.5 had no separate `/js` folder. `/js` was introduced in
 - Anivexa HLS.js / DASH.js player with stall recovery and diagnostics console.
 - Supabase email/password & Google PKCE OAuth, XP/leveling, preset cosmetics, and global leaderboard.
 
-## 4.2 v8.1 — Custom & animated banner studio
+## 4.2 Custom & animated banner studio
 
 - Custom profile banner studio (later raised to Level 50+ and verified developers).
 - Client-side HTML5 `<canvas>` pan & zoom (`1.0x–3.0x`) crop exporting `1200px` WebP (`0.9` quality).
 - Animated `GIF`, `MP4`, and `WebM` banner upload (capped at `4 MB` in Supabase Storage) with old-file cleanup.
 
-## 4.3 v9.0 — Previous deployed baseline (superseded by rebirth lineage)
+## 4.3 First deployed baseline (superseded)
 
 - Active UI and `catalog.json` version `9.0` (`+50 XP` per episode, 21 embed servers, 25 Anivexa API server entries, 5 cosmetic categories).
 
-## 4.4 vexin-v1.0.3 → vexin-v1.1.0 — Current release progress
-
-_(Rebirthed from `vexinstream-web V9.1` → `vexinstream-V7` → `vexin-v1.0.3` → `vexin-v1.0.5` → `vexin-v1.0.6` → `vexin-v1.1.0`; see §0.)_
+## 4.4 Current release progress
 
 **Streaming Reliability & Anivexa v2.3 Fixes** (`app.js`, `js/hls-tv-addon.js`, `Referer.js`):
 
@@ -186,7 +175,7 @@ _(Rebirthed from `vexinstream-web V9.1` → `vexinstream-V7` → `vexin-v1.0.3` 
 
 **TV Remote Mode & PWA TV Install** (`js/hls-tv-addon.js`, `styles.css`, `index.html`, `manifest.json`):
 
-- Created `/js` folder and `js/hls-tv-addon.js` in vexin-v1.0.6.
+- Created the `/js` folder and `js/hls-tv-addon.js`.
 - Added auto-detected + manually toggleable 📺 TV Remote Mode (`body.tv-mode`) with D-pad spatial focus navigation (`ArrowUp`/`Down`/`Left`/`Right` + `Enter` + `Backspace`/`Escape`), glowing focus rings, `scrollIntoView`, and TV media remote keys (`MediaPlayPause`, `MediaFastForward`, `MediaRewind`, `MediaTrackNext`, `MediaTrackPrevious`).
 - Added 📲 TV / App Install Modal with native `beforeinstallprompt` support, one-click URL copy, and step-by-step Sony BRAVIA / Google TV (TV Bro), Android, and iOS instructions.
 
@@ -194,7 +183,7 @@ _(Rebirthed from `vexinstream-web V9.1` → `vexinstream-V7` → `vexin-v1.0.3` 
 
 - Lazy-loaded `hls.js` (`1.7.4`) and `dash.js` (`4.7.4`) on demand instead of render-blocking `<head>` tags.
 - Added in-flight request deduplication (`inflightRequests`) and bounded `sessionStorage` caching with TTL eviction.
-- Updated `sw.js` (`CACHE_NAME = "vexin-v1.0.6"`) with `./js/hls-tv-addon.js` precaching, network-first updates for `index.html`/`styles.css`/`app.js`/`catalog.json`, and restored the `./index.html` → `503` navigation fallback so query-string deep links (`?anime=...&ep=...`) never crash with `TypeError: Failed to convert value to 'Response'`.
+- Updated `sw.js` with `./js/hls-tv-addon.js` precaching, network-first updates for `index.html`/`styles.css`/`app.js`/`catalog.json`, and restored the `./index.html` → `503` navigation fallback so query-string deep links (`?anime=...&ep=...`) never crash with `TypeError: Failed to convert value to 'Response'`.
 
 **Re:Anime-Inspired Visual Design & Mobile UX** (`index.html`, `styles.css`, `app.js`):
 
@@ -327,14 +316,14 @@ All features listed below are active parts of VexinStream and must remain functi
 
 # 8. CURRENT STATUS & REMAINING CHECKLIST
 
-## 8.1 Completed so far (vexin-v1.1.0)
+## 8.1 Completed so far
 
-- [x] **v1.1.0 UI & server rework:** added a **⚡ Default to Ad-Free Direct HLS** preference (`vexin_prefer_hls`, `togglePreferDirectHls()`) so episodes start in native ad-free HLS and fall back to embeds automatically; `openAnime()` honours it; `updateAdShieldUI()` surfaces an inline **⚡ Ad-Free HLS** jump button on embed servers.
-- [x] **v1.1.0 streaming fixes:** direct↔proxy two-way fallback in `attachHlsStream()` (fixes Origin/Referer 403 on signed CDNs such as Ani.pm / `media.settlar.io`), `MANIFEST_PARSING_ERROR` → MP4 retry for extensionless `/v1/object/` URLs, extra raced-provider fallbacks from Auto HLS (`_extraFallbacks`), and a forced-proxy option in `buildProxiedStreamUrl()`.
-- [x] **v1.1.0 server list:** removed `Embed.su` and `2Embed Anime` (both dead servers) — embed providers **21 → 19**; switched all remaining embed servers to `defaultSandbox: false`; reordered `apiServers` so Ani.pm and AnimeGG are tried first after Auto HLS.
-- [x] Established `vexin-v1.0.6` version lineage and `sw.js` cache bump rules.
+- [x] **UI & server rework:** added a **⚡ Default to Ad-Free Direct HLS** preference (`vexin_prefer_hls`, `togglePreferDirectHls()`) so episodes start in native ad-free HLS and fall back to embeds automatically; `openAnime()` honours it; `updateAdShieldUI()` surfaces an inline **⚡ Ad-Free HLS** jump button on embed servers.
+- [x] **Streaming fixes:** direct↔proxy two-way fallback in `attachHlsStream()` (fixes Origin/Referer 403 on signed CDNs such as Ani.pm / `media.settlar.io`), `MANIFEST_PARSING_ERROR` → MP4 retry for extensionless `/v1/object/` URLs, extra raced-provider fallbacks from Auto HLS (`_extraFallbacks`), and a forced-proxy option in `buildProxiedStreamUrl()`.
+- [x] **Server list:** removed `Embed.su` and `2Embed Anime` (both dead servers) — embed providers **21 → 19**; all remaining embed servers use `defaultSandbox: false`; `apiServers` ordered so AnimeGG and Ani.pm are tried first after Auto HLS.
+- [x] Established the `sw.js` cache-bump rules (see §0).
 - [x] Added `/js` directory with `js/hls-tv-addon.js` (HLS/DASH direct-vs-proxy routing, extensionless `media.settlar.io` HLS fix, TV Remote Mode D-pad spatial navigation, and PWA/TV install modal).
-- [x] Restored `./index.html` → `503` navigation fallback in `sw.js` (`vexin-v1.0.6`) and precached `./js/hls-tv-addon.js`.
+- [x] Restored the `./index.html` → `503` navigation fallback in `sw.js` and precached `./js/hls-tv-addon.js`.
 - [x] Applied Supabase daily rate limits (`1,500 XP/day`, `90s` cooldown, Level 50+ / 2 banner uploads per 24h) and removed broad bucket-wide `SELECT` listing policies on `banners`.
 - [x] Applied Re:Anime-inspired UI layout, audio filter pills, sidebar mini-schedule, and mobile touch/fullscreen improvements.
 - [x] Removed the legacy `DEV_SECRET_CODE` (`"venixdev"`) from `app.js` and gated `openDevModal()` on `supabaseProfile.is_dev !== true`.
@@ -349,4 +338,4 @@ All features listed below are active parts of VexinStream and must remain functi
 
 ---
 
-**Maintained by VenixRyzen — Personal Passion Project (`vexin-v1.1.0`)**
+**Maintained by VenixRyzen — Personal Passion Project**

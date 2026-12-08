@@ -1,5 +1,5 @@
 {
-  "version": "1.1.0",
+  "version": "1.1.2",
   "xpPerEpisode": 50,
   "baseGenres": ["Action","Adventure","Comedy","Drama","Fantasy","Horror","Mecha","Music","Mystery","Psychological","Romance","Sci-Fi","Slice of Life","Sports","Supernatural","Thriller"],
   "accentHex": {"purple":"7c5cff","cyan":"06b6d4","crimson":"ef4444","emerald":"10b981","amber":"f59e0b","pink":"ec4899"},
@@ -28,10 +28,10 @@
   "apiServers": [
     { "key": "auto-sub", "name": "⚡ Auto HLS (Best • Sub)", "provider": "auto", "lang": "sub" },
     { "key": "auto-dub", "name": "⚡ Auto HLS (Best • Dub)", "provider": "auto", "lang": "dub" },
+    { "key": "animegg-sub", "name": "AnimeGG (Direct • Sub)", "provider": "animegg", "lang": "sub" },
+    { "key": "animegg-dub", "name": "AnimeGG (Direct • Dub)", "provider": "animegg", "lang": "dub" },
     { "key": "anipm-sub", "name": "Ani.pm (HLS • Sub)", "provider": "anipm", "lang": "sub" },
     { "key": "anipm-dub", "name": "Ani.pm (HLS • Dub)", "provider": "anipm", "lang": "dub" },
-    { "key": "animegg-sub", "name": "AnimeGG (HLS • Sub)", "provider": "animegg", "lang": "sub" },
-    { "key": "animegg-dub", "name": "AnimeGG (HLS • Dub)", "provider": "animegg", "lang": "dub" },
     { "key": "reanime-sub", "name": "Reanime (HLS • Sub)", "provider": "reanime", "lang": "sub" },
     { "key": "reanime-dub", "name": "Reanime (HLS • Dub)", "provider": "reanime", "lang": "dub" },
     { "key": "senshi-sub", "name": "Senshi (HLS • Sub)", "provider": "senshi", "lang": "sub" },

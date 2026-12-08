@@ -1378,30 +1378,28 @@ function renderHeroSlide(idx) {
   const a = heroSlides[idx];
   if (!a) return;
   heroSlideIndex = idx;
-  const bg = sanitizeUrl(a.bannerImage) || getCoverImage(a);
-  $("hero-backdrop").style.backgroundImage = bg ? `url('${bg.replace(/'/g, "%27")}')` : "none";
-  $("hero-title").textContent = getDisplayTitle(a);
-  $("hero-alt-title").textContent = getSecondaryTitle(a);
-  const score = a.averageScore ? (a.averageScore / 10).toFixed(1) : "N/A";
-  $("hero-badges-row").innerHTML = [
-    `<span class="hero-stat-pill star">★ ${score}</span>`,
-    `<span class="hero-stat-pill">${escapeHtml(a.format || "TV")}</span>`,
-    a.seasonYear ? `<span class="hero-stat-pill">${a.seasonYear}</span>` : "",
-    a.episodes ? `<span class="hero-stat-pill">${a.episodes} Eps</span>` : "",
-    ...(a.genres || []).slice(0, 3).map((g) => `<span class="hero-stat-pill">${escapeHtml(g)}</span>`)
-  ].join("");
-  $("hero-desc").textContent = (a.description || "Click Watch Now to stream immediately in HD.").replace(/<[^>]+>/g, "");
-  $("hero-watch-btn").onclick = () => openAnime(a, 1);
-  const saved = watchlist.some((x) => x?.id === a.id);
-  const lb = $("hero-list-btn");
-  lb.textContent = saved ? "✓ IN MY LIST" : "+ MY LIST";
-  lb.onclick = () => {
-    const ex = watchlist.some((x) => x?.id === a.id);
-    watchlist = ex ? watchlist.filter((x) => x?.id !== a.id) : [a, ...watchlist];
-    localStorage.setItem("vexin_watchlist", JSON.stringify(watchlist));
-    renderHeroSlide(heroSlideIndex);
-    pushToast(ex ? "Removed from My List" : "<strong>★ Added to My List!</strong>");
-  };
+  const img = sanitizeUrl(a.bannerImage) || getCoverImage(a) || "";
+
+  // Two-layer GPU crossfade: write the incoming slide into the inactive layer,
+  // then flip .active so the compositor crossfades opacity + scale only.
+  const layerA = $("hero-layer-a");
+  const layerB = $("hero-layer-b");
+  if (layerA && layerB) {
+    const incoming = _heroActiveLayer === "a" ? layerB : layerA;
+    const outgoing = incoming === layerA ? layerB : layerA;
+    incoming.style.backgroundImage = img ? `url("${img.replace(/"/g, "%22")}")` : "none";
+    incoming.style.backgroundPosition = a.bannerImage ? "center 22%" : "center 18%";
+    incoming.classList.add("active");
+    outgoing.classList.remove("active");
+    _heroActiveLayer = incoming === layerA ? "a" : "b";
+  }
+
+  const score = a.averageScore ? `★ ${(a.averageScore / 10).toFixed(1)}` : "★ NEW";
+  if ($("hero-meta")) $("hero-meta").textContent = `${score} • ${a.format || "TV"} • ${a.seasonYear || "TBA"}`;
+  if ($("hero-title")) $("hero-title").textContent = getDisplayTitle(a);
+  if ($("hero-desc")) $("hero-desc").textContent = (a.description || "Click Watch Now to stream immediately in HD.").replace(/<[^>]+>/g, "");
+  if ($("hero-watch-btn")) $("hero-watch-btn").onclick = () => openAnime(a, 1);
+  if ($("hero-details-btn")) $("hero-details-btn").onclick = () => openAnimeDetails(a);
   document.querySelectorAll("#hero-dots .hero-dot").forEach((d, i) => d.classList.toggle("active", i === idx));
   $("hero-banner").style.display = "flex";
 }
@@ -1557,10 +1555,15 @@ function renderGrid(list) {
       `<div class="card-body"><div class="card-title">${escapeHtml(t)}</div>`,
       `<div class="card-meta">${a.seasonYear || ""} • ${escapeHtml((a.genres || []).slice(0, 2).join(", "))}</div></div>`
     ].join("");
-    card.onclick = () => {
-      const h = watchHistory.find((x) => x?.id === a.id);
-      openAnime(a, h ? h.ep : 1);
-    };
+    card.onclick = () => openAnimeDetails(a);
+    const playOverlay = card.querySelector(".card-play-overlay");
+    if (playOverlay) {
+      playOverlay.onclick = (ev) => {
+        ev.stopPropagation();
+        const h = watchHistory.find((x) => x?.id === a.id);
+        openAnime(a, h ? h.ep : 1);
+      };
+    }
     grid.appendChild(card);
   });
 }
@@ -2301,6 +2304,19 @@ async function attachHlsStream(video, streamObj, fallbackStreams = [], topSubtit
     $("hls-status-text").innerHTML = `⚠️ Stream blocked (${escapeHtml(reason || "403 / Offline")}). Pick a 🟢 green-dot Direct HLS server or Embed source above.`;
   };
 
+  // Fast-fail: if the candidate has produced no metadata at all (readyState 0)
+  // after ~4s, treat it as dead — e.g. an Ani.pm signed URL returning 403 —
+  // instead of letting the anti-buffer watchdog grind for ~25s.
+  // crossOrigin is only needed when external WebVTT tracks are attached;
+  // leaving it set makes direct <video> loads fail CORS-Origin on some CDNs.
+  if (!video.querySelector("track")) video.removeAttribute("crossorigin");
+  const initTimeout = setTimeout(() => {
+    if (reqId === apiLoadSeq && video.readyState === 0 && !video.error) {
+      tryNextCandidate("Stream startup timeout");
+    }
+  }, 4200);
+  video.addEventListener("loadedmetadata", () => clearTimeout(initTimeout), { once: true });
+
   const applyCustomXhrHeaders = (xhr) => {
     Object.entries(extraHeaders).forEach(([k, v]) => {
       if (!v || /^(referer|origin|host|user-agent|cookie)$/i.test(k)) return;
@@ -2564,20 +2580,77 @@ function showCatalogView() {
 }
 
 function switchTab(tab) {
-  currentTab = tab;
-  setActiveNavTab(tab);
-  if (tab === "SCHEDULE") {
-    $("hero-banner").style.display = $("content-layout").style.display = $("leaderboard-section").style.display = "none";
-    $("schedule-section").style.display = "block";
+  // The left rail uses lowercase data-tab values; normalise them to the app's
+  // tab names so both the rail and the header/mobile nav drive the same state.
+  const raw = String(tab || "").toLowerCase();
+  const TAB_MAP = {
+    home: "TRENDING", trending: "TRENDING", search: "SEARCH", schedule: "SCHEDULE",
+    leaderboard: "LEADERBOARD", watchlist: "WATCHLIST", airing: "AIRING",
+    popular: "POPULAR", movies: "MOVIES", news: "NEWS", status: "STATUS", details: "DETAILS"
+  };
+  const RAIL_KEY = {
+    TRENDING: "home", SEARCH: "search", SCHEDULE: "schedule", LEADERBOARD: "leaderboard",
+    WATCHLIST: "watchlist", NEWS: "news", STATUS: "status", DETAILS: "details"
+  };
+  currentTab = TAB_MAP[raw] || String(tab || "").toUpperCase();
+  setActiveNavTab(currentTab);
+  const railKey = RAIL_KEY[currentTab] || raw;
+  document.querySelectorAll(".side-rail .rail-item[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === railKey));
+
+  const content = $("content-layout");
+  const schedule = $("schedule-section");
+  const board = $("leaderboard-section");
+  const hero = $("hero-banner");
+  const details = $("view-details");
+  const news = $("view-news");
+  const status = $("view-status");
+  const hidePanel = (el) => { if (el) el.hidden = true; };
+
+  if (currentTab === "NEWS") {
+    content.style.display = schedule.style.display = board.style.display = "none";
+    hero.style.display = "none";
+    hidePanel(details); hidePanel(status);
+    if (news) news.hidden = false;
+    return loadAnimeNewsFeed();
+  }
+  if (currentTab === "STATUS") {
+    content.style.display = schedule.style.display = board.style.display = "none";
+    hero.style.display = "none";
+    hidePanel(details); hidePanel(news);
+    if (status) status.hidden = false;
+    return runLiveStatusChecks();
+  }
+  if (currentTab === "DETAILS") {
+    content.style.display = schedule.style.display = board.style.display = "none";
+    hero.style.display = "none";
+    hidePanel(news); hidePanel(status);
+    if (details) details.hidden = false;
+    return;
+  }
+
+  hidePanel(details); hidePanel(news); hidePanel(status);
+
+  // "SEARCH" is not a catalog feed — the rail's Search item focuses the header
+  // input instead (loadCatalog("SEARCH") would silently render a popularity list).
+  if (currentTab === "SEARCH") {
+    showCatalogView();
+    const inp = $("search-input");
+    if (inp) { inp.focus(); inp.select?.(); }
+    return;
+  }
+
+  if (currentTab === "SCHEDULE") {
+    hero.style.display = content.style.display = board.style.display = "none";
+    schedule.style.display = "block";
     return setScheduleToday();
   }
-  if (tab === "LEADERBOARD") {
-    $("hero-banner").style.display = $("content-layout").style.display = $("schedule-section").style.display = "none";
-    $("leaderboard-section").style.display = "block";
+  if (currentTab === "LEADERBOARD") {
+    hero.style.display = content.style.display = schedule.style.display = "none";
+    board.style.display = "block";
     return loadLeaderboard();
   }
   showCatalogView();
-  tab === "WATCHLIST" ? renderWatchlist() : loadCatalog(tab);
+  currentTab === "WATCHLIST" ? renderWatchlist() : loadCatalog(currentTab);
 }
 
 function resetHome() {
@@ -3277,9 +3350,374 @@ async function initSidebarSchedule(dayOffset = 0) {
   }
 }
 
+/* --------------------------------------------------------------------------
+   Lite FX performance mode — trims shadows/transitions for low-end GPUs and
+   TV boxes. Stored as `vexin_lite_fx` ("auto" | "on" | "off").
+   -------------------------------------------------------------------------- */
+let liteFxMode = localStorage.getItem("vexin_lite_fx") || "auto";
+
+function applyLiteFxMode() {
+  const isLowEnd =
+    (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
+    (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    document.body.classList.contains("tv-mode");
+  const active = liteFxMode === "on" || (liteFxMode === "auto" && isLowEnd);
+  document.body.classList.toggle("lite-fx", active);
+  const btn = $("setting-litefx-btn");
+  if (btn) btn.textContent = liteFxMode.toUpperCase();
+}
+
+function cycleLiteFxMode() {
+  const order = ["auto", "on", "off"];
+  liteFxMode = order[(order.indexOf(liteFxMode) + 1) % order.length];
+  localStorage.setItem("vexin_lite_fx", liteFxMode);
+  applyLiteFxMode();
+}
+
+/* --------------------------------------------------------------------------
+   Rail drawer / sidebar collapse
+   -------------------------------------------------------------------------- */
+let _heroActiveLayer = "b"; // "b" so the first render writes into #hero-layer-a (already .active in markup → no first-paint flash)
+let _currentNewsCat = "all";
+let _cachedNewsItems = [];
+let _showSpoilerTags = false;
+let _lastDetailsMedia = null;
+
+function toggleRailMoreDrawer() {
+  const drawer = $("rail-more-drawer");
+  const btn = $("rail-more-btn");
+  if (!drawer) return;
+  const open = drawer.hidden;
+  drawer.hidden = !open;
+  if (btn) btn.setAttribute("aria-expanded", String(open));
+}
+
+function toggleSidebarHidden(hide) {
+  document.body.classList.toggle("sidebar-hidden", hide);
+  localStorage.setItem("vexin_sidebar_hidden", hide ? "1" : "0");
+  const fab = $("rail-show-fab");
+  if (fab) fab.hidden = !hide;
+}
+
+/* --------------------------------------------------------------------------
+   Anime Details view + chronologically ordered franchise strip
+   -------------------------------------------------------------------------- */
+async function openAnimeDetails(anime) {
+  if (!anime?.id) return;
+  switchTab("details");
+  _showSpoilerTags = false;
+  const box = $("details-container");
+  if (!box) return;
+  box.innerHTML = `<div class="details-card">Loading anime details &amp; related seasons...</div>`;
+
+  const query = `query ($id: Int) {
+    Media(id: $id, type: ANIME) {
+      id idMal title { romaji english native } synonyms
+      bannerImage coverImage { extraLarge large }
+      description(asHtml: false) format episodes duration status season seasonYear
+      startDate { year month day } averageScore genres
+      studios(isMain: true) { nodes { name } }
+      tags { name rank isMediaSpoiler }
+      relations {
+        edges {
+          relationType
+          node {
+            id idMal type format episodes seasonYear
+            startDate { year month day }
+            title { romaji english native }
+            bannerImage coverImage { extraLarge large }
+          }
+        }
+      }
+    }
+  }`;
+
+  try {
+    const data = await fetchJsonWithTimeout(ANILIST_API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ query, variables: { id: Number(anime.id) } })
+    }, 12000);
+    _lastDetailsMedia = data?.data?.Media || data?.Media || anime;
+    renderAnimeDetailsHTML(_lastDetailsMedia);
+  } catch {
+    _lastDetailsMedia = anime;
+    renderAnimeDetailsHTML(anime);
+  }
+}
+
+function buildChronologicalFranchise(m) {
+  const allowed = new Set(["PREQUEL", "SEQUEL", "PARENT", "SIDE_STORY", "SPIN_OFF", "ALTERNATIVE", "SUMMARY"]);
+  const dateNum = (d, y) => ((d?.year || y || 9999) * 10000) + ((d?.month || 1) * 100) + (d?.day || 1);
+  const items = [{
+    id: m.id, idMal: m.idMal, title: m.title, format: m.format || "TV",
+    seasonYear: m.seasonYear, startDate: m.startDate, episodes: m.episodes,
+    bannerImage: m.bannerImage, coverImage: m.coverImage,
+    relationType: "SEASON 1 / CURRENT", isCurrent: true
+  }];
+  const seen = new Set([m.id]);
+  for (const edge of m.relations?.edges || []) {
+    const n = edge?.node;
+    if (!n || n.type !== "ANIME" || !allowed.has(edge.relationType) || seen.has(n.id)) continue;
+    seen.add(n.id);
+    items.push({ ...n, relationType: edge.relationType.replace("_", " "), isCurrent: false });
+  }
+  return items.sort((a, b) => dateNum(a.startDate, a.seasonYear) - dateNum(b.startDate, b.seasonYear));
+}
+
+function renderAnimeDetailsHTML(m) {
+  const box = $("details-container");
+  if (!box) return;
+  const banner = sanitizeUrl(m.bannerImage) || sanitizeUrl(m.coverImage?.extraLarge) || sanitizeUrl(m.coverImage?.large) || "";
+  const poster = sanitizeUrl(m.coverImage?.extraLarge) || sanitizeUrl(m.coverImage?.large) || "";
+  const title = getDisplayTitle(m);
+  const altTitles = [m.title?.romaji, m.title?.native, ...(m.synonyms || []).slice(0, 3)].filter(Boolean);
+  const studios = (m.studios?.nodes || []).map((s) => s.name);
+  const tags = (m.tags || []).slice().sort((a, b) => (b.rank || 0) - (a.rank || 0));
+  const spoilerCount = tags.filter((t) => t.isMediaSpoiler).length;
+  const franchise = buildChronologicalFranchise(m);
+  const startStr = m.startDate?.year
+    ? `${m.startDate.year}-${String(m.startDate.month || 1).padStart(2, "0")}-${String(m.startDate.day || 1).padStart(2, "0")}`
+    : "TBA";
+
+  box.innerHTML = `
+    <div class="details-hero-banner" style="background-image:url('${banner.replace(/'/g, "%27")}')"></div>
+    <div class="details-header-grid">
+      <img class="details-poster" src="${escapeHtml(poster)}" alt="${escapeHtml(title)}" />
+      <div>
+        <h1 style="margin:0;font-size:1.85rem;">${escapeHtml(title)}</h1>
+        <div class="details-subtitle">${escapeHtml(m.title?.romaji || "")}</div>
+        <p style="color:#cbd5e1;font-size:0.9rem;line-height:1.55;">${escapeHtml((m.description || "No synopsis available.").replace(/<[^>]+>/g, ""))}</p>
+        <div class="details-chips">
+          ${(m.genres || []).map((g) => `<span class="details-chip">${escapeHtml(g)}</span>`).join("")}
+        </div>
+        <div class="hero-actions" style="margin-top:0.8rem;">
+          <button class="primary" id="details-watch-btn">▶ Watch Now</button>
+          <button class="secondary" id="details-list-btn">+ Add to List</button>
+          <button class="secondary" onclick="switchTab('home')">← Back</button>
+        </div>
+        <div class="details-chips">
+          <span class="details-chip">${escapeHtml(m.format || "TV")}</span>
+          <span class="details-chip">${m.episodes || "?"} episodes</span>
+          <span class="details-chip">${m.duration || 24} min</span>
+          <span class="details-chip">${escapeHtml(m.status || "RELEASING")}</span>
+          <span class="details-chip">${escapeHtml((m.season || "") + " " + (m.seasonYear || ""))}</span>
+        </div>
+      </div>
+    </div>
+    <div class="details-body-grid">
+      <aside class="details-meta-sidebar">
+        <div class="details-meta-item"><span>Type</span><strong>${escapeHtml(m.format || "ANIME")}</strong></div>
+        <div class="details-meta-item"><span>Episodes</span><strong>${m.episodes || "?"}</strong></div>
+        <div class="details-meta-item"><span>Duration</span><strong>${m.duration || 24} min</strong></div>
+        <div class="details-meta-item"><span>Status</span><strong>${escapeHtml(m.status || "Unknown")}</strong></div>
+        <div class="details-meta-item"><span>Start Date</span><strong>${startStr}</strong></div>
+        <div class="details-meta-item"><span>Season</span><strong>${escapeHtml((m.season || "") + " " + (m.seasonYear || ""))}</strong></div>
+        <a href="https://anilist.co/anime/${Number(m.id)}" target="_blank" rel="noopener noreferrer" style="font-size:0.8rem;color:var(--accent);">AniList ↗</a>
+        ${m.idMal ? `<a href="https://myanimelist.net/anime/${Number(m.idMal)}" target="_blank" rel="noopener noreferrer" style="font-size:0.8rem;color:var(--accent);">MyAnimeList ↗</a>` : ""}
+      </aside>
+      <div>
+        <div class="details-card">
+          <h3 style="margin:0 0 0.5rem;font-size:0.95rem;">Alternative Titles</h3>
+          <div class="details-chips">${altTitles.map((t) => `<span class="details-chip">${escapeHtml(t)}</span>`).join("")}</div>
+          <h3 style="margin:0.9rem 0 0.5rem;font-size:0.95rem;">Studios</h3>
+          <div class="details-chips">${(studios.length ? studios : ["TBA"]).map((s) => `<span class="details-chip">${escapeHtml(s)}</span>`).join("")}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:0.9rem;">
+            <h3 style="margin:0;font-size:0.95rem;">Tags</h3>
+            ${spoilerCount ? `<button class="secondary" style="font-size:0.75rem;padding:0.2rem 0.55rem;" onclick="toggleDetailsSpoilers()">${_showSpoilerTags ? "Hide" : "Show"} ${spoilerCount} spoiler tags</button>` : ""}
+          </div>
+          <div class="tag-pill-grid">
+            ${tags.filter((t) => _showSpoilerTags || !t.isMediaSpoiler).slice(0, 22).map((t) => `<span class="tag-pill ${t.isMediaSpoiler ? "spoiler" : ""}">${escapeHtml(t.name)}<b>${t.rank}%</b></span>`).join("")}
+          </div>
+        </div>
+        <div class="details-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h3 style="margin:0;font-size:0.95rem;">📺 RELATED SEASONS &amp; SERIES</h3>
+            <span style="font-size:0.75rem;color:#94a3b8;">${franchise.length} ENTRIES</span>
+          </div>
+          <div class="franchise-grid">
+            ${franchise.map((f) => {
+              const fBg = sanitizeUrl(f.bannerImage) || sanitizeUrl(f.coverImage?.extraLarge) || sanitizeUrl(f.coverImage?.large) || "";
+              return `<div class="franchise-card ${f.isCurrent ? "current" : ""}" onclick="openAnimeDetails({id:${Number(f.id)}})">
+                <div class="franchise-card-bg" style="background-image:url('${fBg.replace(/'/g, "%27")}')"></div>
+                <div class="franchise-card-rel">${escapeHtml(f.relationType)}</div>
+                <div class="franchise-card-title">${escapeHtml(getDisplayTitle(f))}</div>
+                <div class="franchise-card-sub">${escapeHtml(f.format || "TV")} • ${f.seasonYear || "TBA"}</div>
+              </div>`;
+            }).join("")}
+          </div>
+        </div>
+      </div>
+    </div>`;
+
+  const watchBtn = $("details-watch-btn");
+  if (watchBtn) watchBtn.onclick = () => openAnime(m, 1);
+  const listBtn = $("details-list-btn");
+  if (listBtn) listBtn.onclick = () => {
+    currentAnime = m;
+    if (typeof toggleWatchlist === "function") toggleWatchlist();
+  };
+}
+
+function toggleDetailsSpoilers() {
+  _showSpoilerTags = !_showSpoilerTags;
+  if (_lastDetailsMedia) renderAnimeDetailsHTML(_lastDetailsMedia);
+}
+
+/* --------------------------------------------------------------------------
+   Live web & server status
+   -------------------------------------------------------------------------- */
+async function runLiveStatusChecks() {
+  const container = $("status-groups-container");
+  if (!container) return;
+  const targets = [
+    { group: "VexinStream Core", id: "web", name: "VexinStream Web", url: "./catalog.json" },
+    { group: "VexinStream Core", id: "anilist", name: "AniList GraphQL", url: ANILIST_API, method: "POST", body: '{"query":"{ Page(perPage:1){ media(type:ANIME){ id } } }"}' },
+    { group: "VexinStream Core", id: "jikan", name: "Jikan Metadata Fallback", url: "https://api.jikan.moe/v4/anime/21" },
+    { group: "Streaming & Proxy", id: "anivexa", name: "Anivexa API v2.3", url: `${ANIVEXA_API_URL}/` },
+    { group: "Streaming & Proxy", id: "cfproxy", name: "Cloudflare Referer Proxy", url: getActiveHlsProxy() || "https://referercloudflarevexin.venix-ryzen.workers.dev" }
+  ];
+
+  const hist = readStoredJson(localStorage, "vexin_status_history", {}, "object");
+  const results = await Promise.all(targets.map(async (t) => {
+    const t0 = performance.now();
+    let state = "up";
+    try {
+      const res = await fetchWithTimeout(t.url, {
+        method: t.method || "GET",
+        headers: t.method === "POST" ? { "Content-Type": "application/json" } : undefined,
+        body: t.body
+      }, 8000);
+      if (!res.ok && res.status >= 500) state = "down";
+    } catch {
+      state = "down";
+    }
+    const ms = Math.max(12, Math.round(performance.now() - t0));
+    if (state === "up" && ms > 2200) state = "slow";
+    const arr = Array.isArray(hist[t.id]) ? hist[t.id] : Array(23).fill("up");
+    arr.push(state);
+    hist[t.id] = arr.slice(-24);
+    return { ...t, ms, state, slots: hist[t.id] };
+  }));
+
+  try { localStorage.setItem("vexin_status_history", JSON.stringify(hist)); } catch {}
+
+  const allOk = results.every((r) => r.state !== "down");
+  if ($("status-overall-icon")) {
+    $("status-overall-icon").className = `status-badge-circle ${allOk ? "ok" : "warn"}`;
+    $("status-overall-icon").textContent = allOk ? "✓" : "!";
+  }
+  if ($("status-overall-title")) $("status-overall-title").textContent = allOk ? "All services are online" : "Some upstream providers degraded";
+  if ($("status-overall-time")) $("status-overall-time").textContent = `Last updated on ${new Date().toLocaleString()}`;
+
+  const groups = [...new Set(results.map((r) => r.group))];
+  container.innerHTML = groups.map((g) => {
+    const rows = results.filter((r) => r.group === g);
+    return `<div class="status-group-card">
+      <div style="display:flex;justify-content:space-between;margin-bottom:0.5rem;">
+        <strong>${escapeHtml(g)}</strong>
+        <span style="color:#10b981;font-size:0.82rem;font-weight:700;">● Operationally Monitored</span>
+      </div>
+      ${rows.map((r) => {
+        const upPct = Math.round((r.slots.filter((s) => s !== "down").length / r.slots.length) * 100);
+        return `<div class="status-service-row">
+          <div class="status-service-top">
+            <span>${r.state === "down" ? "🔴" : "🟢"} <strong>${escapeHtml(r.name)}</strong> <span style="color:#64748b;font-size:0.78rem;">${r.ms} ms</span></span>
+            <span style="color:#10b981;font-size:0.78rem;font-weight:700;">${upPct}% uptime</span>
+          </div>
+          <div class="status-bars">${r.slots.map((s) => `<span class="status-bar-slot ${s}"></span>`).join("")}</div>
+        </div>`;
+      }).join("")}
+    </div>`;
+  }).join("");
+}
+
+/* --------------------------------------------------------------------------
+   Anime news feed (Jikan REST + session cache)
+   -------------------------------------------------------------------------- */
+async function loadAnimeNewsFeed() {
+  const cached = readStoredJson(sessionStorage, "vexin_news_cache_v1", null, "array");
+  if (cached) {
+    _cachedNewsItems = cached;
+    return renderNewsGrid();
+  }
+  const baseNews = [{
+    id: "vexin-release", category: "Announcement",
+    title: "VexinStream: Ad-Free Direct HLS, Franchise Strip & Live Status",
+    excerpt: "Zero backdrop-filter UI, two-layer GPU hero billboard, chronological franchise order, and live latency checks.",
+    date: new Date().toISOString(), author: "VexinStream Team",
+    image: "https://s4.anilist.co/file/anilistcdn/media/anime/banner/269-0836966634.jpg", url: "#"
+  }];
+  const fetched = [];
+  for (const mal of [21, 269, 52991, 16498]) {
+    try {
+      const r = await fetchWithTimeout(`https://api.jikan.moe/v4/anime/${mal}/news`, {}, 9000);
+      if (!r.ok) continue;
+      const j = await r.json();
+      for (const item of (j?.data || []).slice(0, 3)) {
+        fetched.push({
+          id: String(item.mal_id),
+          category: /season|trailer|premiere|episode/i.test(item.title) ? "Seasonal" : "Community",
+          title: item.title, excerpt: item.excerpt || "",
+          date: item.date || new Date().toISOString(),
+          author: item.author_username || "MyAnimeList",
+          image: item.images?.jpg?.image_url || "", url: item.url || "#"
+        });
+      }
+    } catch {}
+  }
+  _cachedNewsItems = [...baseNews, ...fetched];
+  try { sessionStorage.setItem("vexin_news_cache_v1", JSON.stringify(_cachedNewsItems)); } catch {}
+  renderNewsGrid();
+}
+
+function setNewsCategory(cat) {
+  _currentNewsCat = cat;
+  document.querySelectorAll("#news-cat-pills .pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.cat === cat));
+  renderNewsGrid();
+}
+
+function renderNewsGrid() {
+  const grid = $("news-grid");
+  if (!grid) return;
+  const q = ($("news-search-input")?.value || "").trim().toLowerCase();
+  const sort = $("news-sort-select")?.value || "newest";
+  const items = _cachedNewsItems
+    .filter((n) => (_currentNewsCat === "all" || n.category === _currentNewsCat) && (!q || n.title.toLowerCase().includes(q) || (n.excerpt || "").toLowerCase().includes(q)))
+    .sort((a, b) => (sort === "newest" ? new Date(b.date) - new Date(a.date) : new Date(a.date) - new Date(b.date)));
+
+  if (!items.length) {
+    grid.innerHTML = `<div class="loader">No news articles match this filter.</div>`;
+    return;
+  }
+  grid.innerHTML = items.map((n) => `<article class="news-card" data-url="${escapeHtml(n.url)}">
+    <div class="news-thumb-wrap">
+      ${n.image ? `<img src="${escapeHtml(n.image)}" alt="" loading="lazy" />` : ""}
+      <span class="news-cat-badge">${escapeHtml(n.category)}</span>
+    </div>
+    <div class="news-card-body">
+      <div class="news-card-title">${escapeHtml(n.title)}</div>
+      <div class="news-card-excerpt">${escapeHtml(n.excerpt || "")}</div>
+      <div class="news-card-footer"><span>${new Date(n.date).toLocaleDateString()}</span><span>${escapeHtml(n.author)}</span></div>
+    </div>
+  </article>`).join("");
+  grid.querySelectorAll(".news-card").forEach((el) => {
+    el.onclick = () => {
+      const u = el.dataset.url || "#";
+      if (u && u !== "#") window.open(u, "_blank", "noopener");
+    };
+  });
+}
+
+if (localStorage.getItem("vexin_sidebar_hidden") === "1") {
+  toggleSidebarHidden(true);
+}
+
 (async function init() {
   fetch(`${ANIVEXA_API_URL}/`, { mode: "no-cors", cache: "no-store" }).catch(() => {});
   detectSupportedCodecs();
+  applyLiteFxMode();
   initPlayerTouchGestures();
   initSidebarSchedule();
   await loadCatalogConfig();

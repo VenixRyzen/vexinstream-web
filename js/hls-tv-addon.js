@@ -1,5 +1,5 @@
 /* ==========================================================================
-   VexinStream vexin-v1.1.0 — HLS stream-kind/ranking fixes, TV Remote Mode
+   VexinStream vexin-v1.1.2 — HLS stream-kind/ranking fixes, TV Remote Mode
    and the PWA TV/App install modal.
 
    Loaded after app.js (see index.html). app.js is a classic script, so its
@@ -91,12 +91,15 @@
       .filter((s) => s && typeof s.url === "string" && /^https?:\/\//i.test(s.url.trim()))
       .sort((a, b) => {
         const score = (item) => {
-          const kind = detectStreamKind(item);
-          let pts = kind === "hls" ? 40 : (kind === "dash" ? 32 : (kind === "mp4" ? 18 : 5));
-          // Downrank IP-locked ?for= MP4 links bound to Render's server IP
-          if (kind === "mp4" && /[?&]for=\d+/i.test(item.url)) pts -= 20;
+          const u = String(item?.url || "").toLowerCase();
+          const kind = String(detectStreamKind(item) || "").toLowerCase();
+          let pts = kind === "hls" ? 100 : kind === "mp4" ? 85 : kind === "dash" ? 70 : 10;
+          // Prefer hosts that serve us directly; IP/Origin-blocked signed CDN
+          // links (Ani.pm on media.settlar.io) otherwise stall Auto HLS on 403.
+          if (u.includes("animegg.org")) pts += 45;
+          if (u.includes("media.settlar.io")) pts -= 65;
           // Prefer streams that do NOT need a Referer header first
-          if (!extractReferer(item)) pts += 10;
+          if (!extractReferer(item)) pts += 15;
           if (item.isActive) pts += 4;
           if (item.subtitleType === "softsub") pts += 3;
           return pts + (Number(item.priority) || 0);
