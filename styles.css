@@ -491,3 +491,41 @@ footer{border-top:1px solid var(--border);padding:1.5rem 1.25rem;text-align:cent
   /* keep the fixed bottom nav from covering the footer */
   .site-footer{padding:1.5rem .85rem calc(6rem + env(safe-area-inset-bottom))}
 }
+
+/* ==========================================================================
+   TV Remote Mode (10-foot TV interface & D-Pad focus rings)
+   Toggled by js/hls-tv-addon.js — body.tv-mode
+   ========================================================================== */
+body.tv-mode{
+  font-size:18px;
+}
+body.tv-mode :focus-visible,
+body.tv-mode .card:focus,
+body.tv-mode .cw-card:focus,
+body.tv-mode .sched-mini-row:focus,
+body.tv-mode .trend-item:focus,
+body.tv-mode button:focus{
+  outline:3px solid var(--accent)!important;
+  outline-offset:3px;
+  box-shadow:0 0 0 6px rgba(124,92,255,.28),0 10px 28px rgba(0,0,0,.55)!important;
+  transform:translateY(-3px) scale(1.02);
+  transition:transform .14s ease,box-shadow .14s ease;
+  z-index:5;
+}
+body.tv-mode .player-actions button,
+body.tv-mode .srv-btn,
+body.tv-mode .ep-btn,
+body.tv-mode .tab-btn{
+  min-height:48px;
+  padding:.6rem .95rem;
+  font-size:.92rem;
+}
+body.tv-mode .card-title{
+  font-size:.98rem;
+}
+/* The top mobile tabs and the fixed bottom bar are touch affordances that
+   steal D-pad focus order on a TV; hide them while TV Mode is on. */
+body.tv-mode .mobile-nav-tabs,
+body.tv-mode .mobile-bottom-nav{
+  display:none!important;
+}

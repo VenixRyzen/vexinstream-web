@@ -1,6 +1,8 @@
 {
   "name": "VexinStream \u2014 Watch Anime Free",
   "short_name": "VexinStream",
+  "id": "/",
+  "prefer_related_applications": false,
   "description": "Multi-source HD anime streaming web app with Ad-Shield, XP leveling, and AniList sync. Created by VenixRyzen.",
   "start_url": "./index.html",
   "scope": "./",

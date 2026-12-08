@@ -71,6 +71,8 @@
             <button class="install-btn" id="header-install-btn" onclick="triggerInstallPWA()">📲 Install</button>
             <button class="secondary hide-xs" id="maturity-pill-btn" onclick="openSettingsModal()" title="Content Maturity Filter">🛡️ SFW</button>
             <button class="secondary icon-btn" onclick="openSettingsModal()" title="Settings & Themes">⚙️</button>
+            <button type="button" class="secondary hide-xs" id="tv-mode-btn" onclick="toggleTvMode()" title="Toggle TV D-Pad Remote Mode">📺 TV Mode</button>
+            <button type="button" class="secondary hide-xs" id="tv-install-btn" onclick="openTvInstallModal()" title="Install VexinStream on TV or Mobile">📲 TV / App</button>
             <button class="signin-cta" id="auth-btn" onclick="handleAuthButtonClick()">SIGN IN</button>
           </div>
         </div>
@@ -262,7 +264,7 @@
         <div class="announce-left">
           <span class="announce-bolt">⚡</span>
           <div>
-            <div class="announce-kicker">VEXINSTREAM v1.0.3 • XP &amp; RANKINGS LIVE</div>
+            <div class="announce-kicker">VEXINSTREAM v1.0.6 • XP &amp; RANKINGS LIVE</div>
             <div class="announce-text">Watch episodes to earn <strong>+50 XP</strong>, unlock titles, frames &amp; banners, and climb the Global Leaderboard!</div>
           </div>
         </div>
@@ -564,6 +566,7 @@
 
   <div id="toast-stack" aria-live="polite"></div>
   <script src="./app.js"></script>
+  <script src="./js/hls-tv-addon.js" defer></script>
 
 </body>
 </html>

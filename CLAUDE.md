@@ -4,7 +4,7 @@
 **Project:** VexinStream  
 **Creator / Maintainer:** VenixRyzen  
 **Project Nature:** Personal passion project (non-commercial)  
-**Current Release:** `vexin-v1.0.3` (rebirthed — see §0)  
+**Current Release:** `vexin-v1.0.6` (rebirthed — see §0)  
 **Application Type:** Zero-build static web application / Progressive Web App (PWA)  
 **Frontend Hosting:** Render (`https://vexinstream-web.onrender.com`)  
 **Primary Frontend:** HTML, CSS, Vanilla JavaScript  
@@ -25,13 +25,14 @@ VexinStream's release identifier has been **rebirthed**. The earlier identifiers
 |---|---|---|
 | Internal upgrade label | `vexinstream-web V9.1` | **Retired** |
 | Interim project naming | `vexinstream-V7` | **Retired** |
-| **Current release (new)** | **`vexin-v1.0.3`** | **Active** |
+| First rebirthed release | `vexin-v1.0.3` | **Superseded** |
+| **Current release** | **`vexin-v1.0.6`** | **Active** |
 
-**Lineage:** `vexinstream-web V9.1` → `vexinstream-V7` → **`vexin-v1.0.3`** (new)
+**Lineage:** `vexinstream-web V9.1` → `vexinstream-V7` → `vexin-v1.0.3` → **`vexin-v1.0.6`** (current)
 
-`vexin-v1.0.3` is currently the service-worker cache identifier, set in exactly one place: `sw.js:1` (`const CACHE_NAME = "vexin-v1.0.3";`). The activation handler evicts only this app's own obsolete caches (`keys.filter((k) => k !== CACHE_NAME && /^vexin/i.test(k))`), so earlier identifiers (`vexin-v7.3`, `vexinstream-shell-v8.1`, `vexin-v1.0.1`, `vexin-v1.0.2`) are matched by that filter and cleared on activation.
+`vexin-v1.0.6` is currently the service-worker cache identifier, set in exactly one place: `sw.js:1` (`const CACHE_NAME = "vexin-v1.0.6";`). The activation handler evicts only this app's own obsolete caches (`keys.filter((k) => k !== CACHE_NAME && /^vexin/i.test(k))`), so earlier identifiers (`vexin-v7.3`, `vexinstream-shell-v8.1`, `vexin-v1.0.1`, `vexin-v1.0.2`, `vexin-v1.0.3`, `vexin-v1.0.5`) are matched by that filter and cleared on activation.
 
-**Labels aligned at v1.0.3:** the `index.html` announcement strip, `catalog.json`'s `version` field and `sw.js`'s `CACHE_NAME` all now read v1.0.3. Per §7.1, keep them in step — when the release identifier changes, update every occurrence together (announcement strip, `catalog.json`, `CACHE_NAME`, this document) so returning users actually receive the new build.
+**Labels aligned at v1.0.6:** the `index.html` announcement strip, `catalog.json`'s `version` field and `sw.js`'s `CACHE_NAME` all read v1.0.6. Per §7.1, keep them in step — when the release identifier changes, update every occurrence together (announcement strip, `catalog.json`, `CACHE_NAME`, this document) so returning users actually receive the new build.
 
 ---
 
@@ -72,7 +73,7 @@ VexinStream is an established, feature-rich application—not a blank prototype 
 12. If a security fix changes legacy behavior (such as removing hardcoded frontend secrets), preserve the legitimate owner workflow through server-verified authorization.
 13. Do not expose secrets, access tokens, private credentials, service-role keys, or OAuth client secrets in frontend code, logs, or documentation.
 14. Do not modify production database policies without inspecting existing schema definitions.
-15. Do not claim the entire vexin-v1.0.3 upgrade is complete until all implementation, deployment, and regression checks are actually finished.
+15. Do not claim the entire vexin-v1.0.6 upgrade is complete until all implementation, deployment, and regression checks are actually finished.
 
 ## 2.2 Project owner's technical workflow
 
@@ -105,15 +106,16 @@ VexinStream/
 ├── index.html                # Main semantic HTML shell, player, modals, navigation
 ├── styles.css                # Themes, responsive layout, Re:Anime-style UI & cosmetics
 ├── app.js                    # Core application logic, catalog, player, auth & personalization
-├── catalog.json              # vexin-v1.0.3 canonical server definitions, genres, accent hex map & cosmetics
+├── catalog.json              # vexin-v1.0.6 canonical server definitions, genres, accent hex map & cosmetics
 ├── manifest.json             # PWA manifest, icons, display & theme metadata
 ├── sw.js                     # Service worker for offline shell & smart asset caching
 │
 ├── wrangler.jsonc            # Cloudflare Workers config (for Referer proxy deployment)
 ├── Referer.js                # Cloudflare Worker HLS Referer & playlist rewriting proxy
 │
-├── js/                       # Planned vexin-v1.0.3 modular split (not yet extracted from app.js)
-│   ├── security.js
+├── js/
+│   ├── hls-tv-addon.js       # TV Remote Mode, D-Pad nav, PWA install modal, stream-kind/ranking overrides
+│   ├── security.js           # Planned modular split (not yet extracted from app.js)
 │   ├── player.js
 │   └── cloud.js
 │
@@ -131,7 +133,7 @@ _(Note: uploaded workspace snapshots sometimes arrive with version suffixes in t
 | `supabase/schema.sql` | **Present** (headed "v8.0" internally — may lag the live database) |
 | `wrangler.jsonc`, `Referer.js`, `AnivexaGuide.txt` | **Not in this repository.** The Cloudflare Worker is deployed separately and its source has never been supplied. §4.4 and §8 items describing Worker hardening come from an external snapshot, not from code here. |
 | `js/security.js`, `js/player.js`, `js/cloud.js` | **Not started** — `app.js` is still monolithic |
-| `supabase/migrations/`, `supabase/tests/` | **Not present** — a migration and its test file were authored and reviewed during v1.0.3 work, then deleted at the owner's request |
+| `supabase/migrations/`, `supabase/tests/` | **Not present** — a migration and its test file were authored and reviewed during earlier v1.0.x work, then deleted at the owner's request |
 
 _This table is the authoritative file inventory. It exists so no future session mistakes a described file for a present one; delete it only if you no longer want that distinction._
 
@@ -146,7 +148,7 @@ _This table is the authoritative file inventory. It exists so no future session 
 |**Supabase Project**|`https://vcluslrajxsgwkporcqq.supabase.co`|Auth, PostgreSQL profiles/XP/cosmetics, Storage (`banners` bucket)|
 |**Cloudflare Worker**|`https://referercloudflarevexin.venix-ryzen.workers.dev`|HLS `Referer` header & `.m3u8` segment/key rewriting proxy|
 
-# 4. VERSION HISTORY & CURRENT PROGRESS (v8.0 → vexin-v1.0.3)
+# 4. VERSION HISTORY & CURRENT PROGRESS (v8.0 → vexin-v1.0.6)
 
 ## 4.1 v8.0 — Core application baseline
 
@@ -170,14 +172,14 @@ _This table is the authoritative file inventory. It exists so no future session 
 - Animated `GIF`, `MP4`, and `WebM` banner upload up to `4 MB` via Supabase Storage with old-file cleanup.
     
 
-## 4.3 v9.0 — Previous deployed baseline (superseded by `vexin-v1.0.3`)
+## 4.3 v9.0 — Previous deployed baseline (superseded by `vexin-v1.0.6`)
 
 - Active UI and `catalog.json` version `9.0` (`+50 XP` per episode, 21 embed servers, 25 Anivexa API server entries, 5 cosmetic categories).
     
 - Inspected database schema (`supabase/schema.sql`), service worker (`sw.js`), and Cloudflare Worker (`Referer.js`).
     
 
-## 4.4 vexin-v1.0.3 — Security, streaming reliability, performance & Re:Anime UI upgrade (In Progress)
+## 4.4 vexin-v1.0.6 — Security, streaming reliability, performance & Re:Anime UI upgrade (In Progress)
 
 *(Rebirthed from `vexinstream-web V9.1` → `vexinstream-V7`; see §0.)*
 
@@ -217,7 +219,7 @@ The following improvements have been **designed and drafted in patches** during 
         
     - Added bounded `sessionStorage` caching (`readSessionCache` / `writeSessionCache`) with TTL expiration and oldest-entry eviction on `QuotaExceededError`.
         
-    - Upgraded `sw.js` (`vexin-v1.0.3`) to include `styles.css` in network-first updates, cache only `res.ok` responses, and fall back to `./index.html` on navigation requests with query parameters (`?anime=...&ep=...`) so offline/cold-start loads never reject with `TypeError: Failed to convert value to 'Response'`.
+    - Upgraded `sw.js` (`vexin-v1.0.6`) to include `styles.css` in network-first updates, cache only `res.ok` responses, and fall back to `./index.html` on navigation requests with query parameters (`?anime=...&ep=...`) so offline/cold-start loads never reject with `TypeError: Failed to convert value to 'Response'`.
         
 4. **Re:Anime-Inspired Visual Design & Mobile UX (`index.html`, `styles.css`, `app.js`):**
     
@@ -412,7 +414,7 @@ All features listed below are active parts of VexinStream and must remain functi
 6. **Remaining issues** — Open items and next priorities.
     
 
-# 8. CURRENT STATUS & REMAINING vexin-v1.0.3 CHECKLIST
+# 8. CURRENT STATUS & REMAINING vexin-v1.0.6 CHECKLIST
 
 ## 8.1 Completed & drafted so far
 
@@ -422,18 +424,18 @@ All features listed below are active parts of VexinStream and must remain functi
     
 - [x] Drafted hardened `Referer.js` with guaranteed CORS headers on error, `.m3u8` `URI="..."` key/map rewriting, and SSRF IP filtering.
     
-- [x] Drafted `sw.js` (`vexin-v1.0.3`) fixing `styles.css` cache updates and offline/cold-start query-string navigation (`?anime=...&ep=...`).
+- [x] Drafted `sw.js` (`vexin-v1.0.6`) fixing `styles.css` cache updates and offline/cold-start query-string navigation (`?anime=...&ep=...`).
     
 - [x] Drafted `app.js`, `index.html`, and `styles.css` patches for HLS race-condition cancellation, Reanime `/stream/` route priority, IP-locked MP4 downranking, `.srt` → WebVTT conversion, lazy-loaded `HLS.js`/`DASH.js`, `DEV_SECRET_CODE` removal, `sanitizeUrl()`, mobile touch gestures/fullscreen, and Re:Anime-inspired full-bleed hero + compact server filter + sidebar mini-schedule + anchored footer.
     
 - [x] Drafted additive Supabase SQL migration for `custom_banner_url` constraints, `'custom'` banner equip support, and `award_watch_xp` rate/bounds protection.
     
 
-## 8.2 Pending deployment & remaining vexin-v1.0.3 tasks
+## 8.2 Pending deployment & remaining vexin-v1.0.6 tasks
 
 - [ ] **Deploy Cloudflare Worker:** Commit `wrangler.jsonc` + updated `Referer.js` and verify `200`/`502` responses include `Access-Control-Allow-Origin: *`.
     
-- [ ] **Deploy Frontend to Render:** Apply the Re:Anime layout + HLS reliability patches to `index.html`, `styles.css`, `app.js`, and `sw.js` (`vexin-v1.0.3`), push to Render, and clear old browser Service Worker cache once.
+- [ ] **Deploy Frontend to Render:** Apply the Re:Anime layout + HLS reliability patches to `index.html`, `styles.css`, `app.js`, `js/hls-tv-addon.js`, and `sw.js` (`vexin-v1.0.6`), push to Render, and clear old browser Service Worker cache once.
     
 - [ ] **Run Supabase SQL Migration:** Execute the additive migration in Supabase SQL Editor and confirm `is_dev = true` is set on VenixRyzen's row in `public.profiles`.
     
@@ -441,9 +443,9 @@ All features listed below are active parts of VexinStream and must remain functi
     
 - [ ] **Pin Subresource Integrity (SRI):** Add `integrity` and `crossorigin="anonymous"` hashes to external CDN script tags.
     
-- [ ] **Incremental ES Module Split (Optional):** Extract `js/security.js`, `js/player.js`, and `js/cloud.js` from `app.js` once vexin-v1.0.3 runtime changes are verified in production.
+- [ ] **Incremental ES Module Split (Optional):** Extract `js/security.js`, `js/player.js`, and `js/cloud.js` from `app.js` once vexin-v1.0.6 runtime changes are verified in production.
     
 - [ ] **Full Regression Pass:** Verify all 25 Anivexa server entries, 21 embed servers, mobile iOS/Android playback, and Supabase auth/XP/banner flows end-to-end.
     
 
-**Maintained by VenixRyzen — Personal Passion Project (`vexin-v1.0.3`)**
+**Maintained by VenixRyzen — Personal Passion Project (`vexin-v1.0.6`)**

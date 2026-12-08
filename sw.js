@@ -1,5 +1,5 @@
-const CACHE_NAME = "vexin-v1.0.5";
-const STATIC_ASSETS = ["./", "./index.html", "./styles.css", "./app.js", "./catalog.json", "./manifest.json"];
+const CACHE_NAME = "vexin-v1.0.6";
+const STATIC_ASSETS = ["./", "./index.html", "./styles.css", "./app.js", "./js/hls-tv-addon.js", "./catalog.json", "./manifest.json"];
 const NETWORK_FIRST_PATHS = /\/(index\.html|styles\.css|app\.js|catalog\.json)?$/;
 
 self.addEventListener("install", (event) => {
@@ -31,7 +31,11 @@ self.addEventListener("fetch", (event) => {
           }
           return res;
         })
-        .catch(() => caches.match(event.request))
+        .catch(async () =>
+          (await caches.match(event.request)) ||
+          (event.request.mode === "navigate" ? await caches.match("./index.html") : null) ||
+          new Response("Offline", { status: 503, headers: { "Content-Type": "text/plain" } })
+        )
     );
     return;
   }
@@ -43,6 +47,6 @@ self.addEventListener("fetch", (event) => {
         caches.open(CACHE_NAME).then((c) => c.put(event.request, copy));
       }
       return res;
-    }))
+    }).catch(() => new Response("", { status: 504 })))
   );
 });
