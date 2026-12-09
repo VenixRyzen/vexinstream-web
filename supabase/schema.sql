@@ -1,331 +1,448 @@
--- ==========================================================================
--- VexinStream v8.0 — Supabase Database Schema, RLS Policies & RPCs
--- Created by VenixRyzen
--- ==========================================================================
+-- ============================================================================
+-- VexinStream v1.1.9 — Complete Supabase Schema, RLS, Triggers, RPCs & Storage
+-- Safe to re-run on existing projects (drops legacy function signatures first).
+-- ============================================================================
 
-CREATE TABLE IF NOT EXISTS public.profiles (
-  id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
-  display_name text NOT NULL DEFAULT 'Viewer',
+create extension if not exists pgcrypto;
+
+-- ----------------------------------------------------------------------------
+-- 1. PROFILES TABLE (XP, Leveling, Cosmetics, Custom Owner Styling, Dev Flag)
+-- ----------------------------------------------------------------------------
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  display_name text not null default 'Viewer',
   avatar_url text,
-  xp integer NOT NULL DEFAULT 0 CHECK (xp >= 0),
-  level integer NOT NULL DEFAULT 1 CHECK (level >= 1),
-  episodes_watched integer NOT NULL DEFAULT 0 CHECK (episodes_watched >= 0),
-  is_public boolean NOT NULL DEFAULT true,
-  is_dev boolean NOT NULL DEFAULT false,
+  xp bigint not null default 0 check (xp >= 0),
+  episodes_watched integer not null default 0 check (episodes_watched >= 0),
+  is_public boolean not null default true,
+  is_dev boolean not null default false,
+  equipped_title text not null default 'newcomer',
+  equipped_name_color text not null default 'default',
+  equipped_name_effect text not null default 'none',
+  equipped_avatar_frame text not null default 'none',
+  equipped_banner text not null default 'sunset-drift',
   custom_title text,
   custom_name_color text,
-  equipped_title text NOT NULL DEFAULT 'newcomer',
-  equipped_name_color text NOT NULL DEFAULT 'default',
-  equipped_name_effect text NOT NULL DEFAULT 'none',
-  equipped_avatar_frame text NOT NULL DEFAULT 'none',
-  equipped_banner text NOT NULL DEFAULT 'sunset-drift',
-  created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now()
+  custom_banner_url text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
 );
 
--- Safe column upgrades if profiles table already existed from an earlier version
-ALTER TABLE public.profiles
-  ADD COLUMN IF NOT EXISTS display_name text NOT NULL DEFAULT 'Viewer',
-  ADD COLUMN IF NOT EXISTS avatar_url text,
-  ADD COLUMN IF NOT EXISTS xp integer NOT NULL DEFAULT 0,
-  ADD COLUMN IF NOT EXISTS level integer NOT NULL DEFAULT 1,
-  ADD COLUMN IF NOT EXISTS episodes_watched integer NOT NULL DEFAULT 0,
-  ADD COLUMN IF NOT EXISTS is_public boolean NOT NULL DEFAULT true,
-  ADD COLUMN IF NOT EXISTS is_dev boolean NOT NULL DEFAULT false,
-  ADD COLUMN IF NOT EXISTS custom_title text,
-  ADD COLUMN IF NOT EXISTS custom_name_color text,
-  ADD COLUMN IF NOT EXISTS equipped_title text NOT NULL DEFAULT 'newcomer',
-  ADD COLUMN IF NOT EXISTS equipped_name_color text NOT NULL DEFAULT 'default',
-  ADD COLUMN IF NOT EXISTS equipped_name_effect text NOT NULL DEFAULT 'none',
-  ADD COLUMN IF NOT EXISTS equipped_avatar_frame text NOT NULL DEFAULT 'none',
-  ADD COLUMN IF NOT EXISTS equipped_banner text NOT NULL DEFAULT 'sunset-drift',
-  ADD COLUMN IF NOT EXISTS created_at timestamptz NOT NULL DEFAULT now(),
-  ADD COLUMN IF NOT EXISTS updated_at timestamptz NOT NULL DEFAULT now();
+-- Upgrade older schema columns in-place if profiles already existed
+alter table public.profiles add column if not exists display_name text not null default 'Viewer';
+alter table public.profiles add column if not exists avatar_url text;
+alter table public.profiles add column if not exists xp bigint not null default 0;
+alter table public.profiles add column if not exists episodes_watched integer not null default 0;
+alter table public.profiles add column if not exists is_public boolean not null default true;
+alter table public.profiles add column if not exists is_dev boolean not null default false;
+alter table public.profiles add column if not exists equipped_title text not null default 'newcomer';
+alter table public.profiles add column if not exists equipped_name_color text not null default 'default';
+alter table public.profiles add column if not exists equipped_name_effect text not null default 'none';
+alter table public.profiles add column if not exists equipped_avatar_frame text not null default 'none';
+alter table public.profiles add column if not exists equipped_banner text not null default 'sunset-drift';
+alter table public.profiles add column if not exists custom_title text;
+alter table public.profiles add column if not exists custom_name_color text;
+alter table public.profiles add column if not exists custom_banner_url text;
+alter table public.profiles add column if not exists created_at timestamptz not null default now();
+alter table public.profiles add column if not exists updated_at timestamptz not null default now();
 
-CREATE TABLE IF NOT EXISTS public.watch_xp_log (
-  user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
-  anime_id integer NOT NULL,
-  episode_num integer NOT NULL,
-  xp_awarded integer NOT NULL DEFAULT 50,
-  awarded_at timestamptz NOT NULL DEFAULT now(),
-  PRIMARY KEY (user_id, anime_id, episode_num)
+create index if not exists idx_profiles_public_xp
+  on public.profiles (is_public, xp desc);
+
+-- ----------------------------------------------------------------------------
+-- 2. WATCH XP AUDIT LOG (Prevents duplicate XP farming per anime/episode)
+-- ----------------------------------------------------------------------------
+create table if not exists public.watch_xp_logs (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  media_id integer not null,
+  episode integer not null,
+  xp_awarded integer not null default 50,
+  created_at timestamptz not null default now(),
+  unique (user_id, media_id, episode)
 );
 
-CREATE TABLE IF NOT EXISTS public.cosmetics (
-  category text NOT NULL,
-  id text NOT NULL,
-  label text NOT NULL,
-  required_level integer NOT NULL DEFAULT 1,
-  PRIMARY KEY (category, id)
-);
+create index if not exists idx_watch_xp_logs_user
+  on public.watch_xp_logs (user_id, created_at desc);
 
-INSERT INTO public.cosmetics (category, id, label, required_level) VALUES
-  ('title', 'newcomer', 'Newcomer', 1),
-  ('title', 'sub-enjoyer', 'Sub Enjoyer', 2),
-  ('title', 'binge-watcher', 'Binge Watcher', 4),
-  ('title', 'night-owl', 'Night Owl', 6),
-  ('title', 'sakuga-hunter', 'Sakuga Hunter', 9),
-  ('title', 'vexin-vanguard', 'Vexin Vanguard', 12),
-  ('title', 'anime-archivist', 'Anime Archivist', 16),
-  ('title', 'venix-elite', 'Venix Elite', 20),
+-- ----------------------------------------------------------------------------
+-- 3. HELPER FUNCTION & TRIGGERS
+-- ----------------------------------------------------------------------------
+drop function if exists public.level_from_xp(integer);
+drop function if exists public.level_from_xp(numeric);
+drop function if exists public.level_from_xp(bigint);
 
-  ('name_color', 'default', 'Default', 1),
-  ('name_color', 'cyber-cyan', 'Cyber Cyan', 2),
-  ('name_color', 'sakura-pink', 'Sakura Pink', 3),
-  ('name_color', 'emerald-mint', 'Emerald Mint', 5),
-  ('name_color', 'royal-gold', 'Royal Gold', 7),
-  ('name_color', 'sunset-gradient', 'Sunset Gradient', 10),
-  ('name_color', 'nebula-gradient', 'Nebula Gradient', 13),
-  ('name_color', 'prismatic-rgb', 'Prismatic RGB', 18),
+create or replace function public.level_from_xp(p_xp bigint)
+returns integer
+language sql
+immutable
+as $$
+  select greatest(1, floor(sqrt(greatest(0, coalesce(p_xp, 0))::numeric / 100.0))::integer + 1);
+$$;
 
-  ('name_effect', 'none', 'None', 1),
-  ('name_effect', 'soft-glow', 'Soft Glow', 6),
-  ('name_effect', 'neon-pulse', 'Neon Pulse', 11),
-  ('name_effect', 'shimmer-sweep', 'Shimmer Sweep', 15),
-  ('name_effect', 'chromatic-wave', 'Chromatic Wave', 20),
+create or replace function public.touch_updated_at()
+returns trigger
+language plpgsql
+as $$
+begin
+  new.updated_at := now();
+  return new;
+end;
+$$;
 
-  ('avatar_frame', 'none', 'None', 1),
-  ('avatar_frame', 'accent-ring', 'Accent Ring', 3),
-  ('avatar_frame', 'gold-crest', 'Gold Crest', 8),
-  ('avatar_frame', 'cyber-pulse', 'Cyber Pulse', 14),
-  ('avatar_frame', 'legendary-aura', 'Legendary Aura', 20),
+drop trigger if exists trg_profiles_updated_at on public.profiles;
+create trigger trg_profiles_updated_at
+  before update on public.profiles
+  for each row execute function public.touch_updated_at();
 
-  ('banner', 'sunset-drift', 'Sunset Drift', 1),
-  ('banner', 'sakura-night', 'Sakura Night', 4),
-  ('banner', 'neon-city', 'Neon City', 8),
-  ('banner', 'aurora-sky', 'Aurora Sky', 12),
-  ('banner', 'starlight-void', 'Starlight Void', 17)
-ON CONFLICT (category, id) DO UPDATE
-SET label = EXCLUDED.label, required_level = EXCLUDED.required_level;
+-- Prevent regular clients from mutating is_dev, xp, episodes_watched, or dev-only
+-- custom styling directly via REST .update(); SECURITY DEFINER RPCs bypass this.
+create or replace function public.guard_profile_privileged_columns()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if current_user in ('authenticated', 'anon') then
+    if new.is_dev is distinct from old.is_dev then
+      raise exception 'is_dev cannot be modified from client';
+    end if;
+    if coalesce(old.is_dev, false) = false then
+      new.xp := old.xp;
+      new.episodes_watched := old.episodes_watched;
+      new.custom_title := old.custom_title;
+      new.custom_name_color := old.custom_name_color;
+    end if;
+  end if;
+  return new;
+end;
+$$;
 
--- Row-Level Security
-ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.watch_xp_log ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.cosmetics ENABLE ROW LEVEL SECURITY;
+drop trigger if exists trg_guard_profile_privileged_columns on public.profiles;
+create trigger trg_guard_profile_privileged_columns
+  before update on public.profiles
+  for each row execute function public.guard_profile_privileged_columns();
 
-DROP POLICY IF EXISTS "profiles_select_public_or_self" ON public.profiles;
-CREATE POLICY "profiles_select_public_or_self" ON public.profiles
-  FOR SELECT USING (is_public = true OR auth.uid() = id);
-
-DROP POLICY IF EXISTS "profiles_insert_self" ON public.profiles;
-CREATE POLICY "profiles_insert_self" ON public.profiles
-  FOR INSERT WITH CHECK (auth.uid() = id);
-
-DROP POLICY IF EXISTS "profiles_update_self" ON public.profiles;
-CREATE POLICY "profiles_update_self" ON public.profiles
-  FOR UPDATE USING (auth.uid() = id) WITH CHECK (auth.uid() = id);
-
-DROP POLICY IF EXISTS "watch_xp_log_select_self" ON public.watch_xp_log;
-CREATE POLICY "watch_xp_log_select_self" ON public.watch_xp_log
-  FOR SELECT USING (auth.uid() = user_id);
-
-DROP POLICY IF EXISTS "cosmetics_select_all" ON public.cosmetics;
-CREATE POLICY "cosmetics_select_all" ON public.cosmetics
-  FOR SELECT USING (true);
-
--- Column-level security: users cannot directly tamper with xp, level, or is_dev
-REVOKE UPDATE ON public.profiles FROM authenticated;
-GRANT SELECT, INSERT ON public.profiles TO authenticated;
-GRANT SELECT ON public.profiles TO anon;
-GRANT UPDATE (display_name, avatar_url, is_public, updated_at) ON public.profiles TO authenticated;
-
--- Auto-create profile on signup
-CREATE OR REPLACE FUNCTION public.handle_new_user()
-RETURNS trigger
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = public
-AS $$
-DECLARE
+-- Auto-create profile row on new auth.users signup
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
   v_name text;
-BEGIN
-  v_name := COALESCE(
-    NULLIF(btrim(new.raw_user_meta_data->>'display_name'), ''),
-    NULLIF(btrim(new.raw_user_meta_data->>'full_name'), ''),
-    NULLIF(btrim(new.raw_user_meta_data->>'name'), ''),
-    split_part(COALESCE(new.email, 'Viewer'), '@', 1)
-  );
-  INSERT INTO public.profiles (id, display_name, avatar_url)
-  VALUES (
+begin
+  v_name := nullif(trim(coalesce(
+    new.raw_user_meta_data ->> 'display_name',
+    new.raw_user_meta_data ->> 'full_name',
+    new.raw_user_meta_data ->> 'name',
+    split_part(coalesce(new.email, 'Viewer'), '@', 1)
+  )), '');
+
+  insert into public.profiles (id, display_name, avatar_url)
+  values (
     new.id,
-    left(v_name, 28),
-    COALESCE(new.raw_user_meta_data->>'avatar_url', new.raw_user_meta_data->>'picture')
+    left(coalesce(v_name, 'Viewer'), 28),
+    new.raw_user_meta_data ->> 'avatar_url'
   )
-  ON CONFLICT (id) DO NOTHING;
-  RETURN new;
-END;
+  on conflict (id) do nothing;
+
+  return new;
+end;
 $$;
 
-DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
-CREATE TRIGGER on_auth_user_created
-  AFTER INSERT ON auth.users
-  FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
 
--- Award XP RPC (+50 XP per unique anime_id + episode_num)
-CREATE OR REPLACE FUNCTION public.award_watch_xp(p_anime_id integer, p_episode_num integer)
-RETURNS jsonb
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = public
-AS $$
-DECLARE
-  v_uid uuid := auth.uid();
-  v_inserted integer := 0;
-  v_xp integer;
-  v_level integer;
-  v_eps integer;
-BEGIN
-  IF v_uid IS NULL THEN
-    RAISE EXCEPTION 'Not authenticated';
-  END IF;
+-- Backfill any existing auth.users missing a profile row
+insert into public.profiles (id, display_name, avatar_url)
+select
+  u.id,
+  left(coalesce(nullif(trim(u.raw_user_meta_data ->> 'display_name'), ''), split_part(coalesce(u.email, 'Viewer'), '@', 1), 'Viewer'), 28),
+  u.raw_user_meta_data ->> 'avatar_url'
+from auth.users u
+on conflict (id) do nothing;
 
-  INSERT INTO public.watch_xp_log (user_id, anime_id, episode_num, xp_awarded)
-  VALUES (v_uid, p_anime_id, GREATEST(1, p_episode_num), 50)
-  ON CONFLICT (user_id, anime_id, episode_num) DO NOTHING;
+-- ----------------------------------------------------------------------------
+-- 4. ROW LEVEL SECURITY (RLS)
+-- ----------------------------------------------------------------------------
+alter table public.profiles enable row level security;
+alter table public.watch_xp_logs enable row level security;
 
-  GET DIAGNOSTICS v_inserted = ROW_COUNT;
+drop policy if exists "Public profiles are viewable by everyone" on public.profiles;
+create policy "Public profiles are viewable by everyone"
+  on public.profiles for select
+  using (is_public = true or auth.uid() = id);
 
-  IF v_inserted > 0 THEN
-    UPDATE public.profiles
-    SET
-      xp = xp + 50,
-      level = floor(sqrt((xp + 50)::numeric / 100))::integer + 1,
-      episodes_watched = episodes_watched + 1,
-      updated_at = now()
-    WHERE id = v_uid
-    RETURNING xp, level, episodes_watched INTO v_xp, v_level, v_eps;
+drop policy if exists "Users can insert own profile" on public.profiles;
+create policy "Users can insert own profile"
+  on public.profiles for insert
+  with check (auth.uid() = id);
 
-    RETURN jsonb_build_object(
-      'awarded', true,
-      'xp_gained', 50,
-      'xp', v_xp,
-      'level', v_level,
-      'episodes_watched', v_eps
-    );
-  ELSE
-    SELECT xp, level, episodes_watched INTO v_xp, v_level, v_eps
-    FROM public.profiles WHERE id = v_uid;
+drop policy if exists "Users can update own profile" on public.profiles;
+create policy "Users can update own profile"
+  on public.profiles for update
+  using (auth.uid() = id)
+  with check (auth.uid() = id);
 
-    RETURN jsonb_build_object(
-      'awarded', false,
-      'xp_gained', 0,
-      'xp', COALESCE(v_xp, 0),
-      'level', COALESCE(v_level, 1),
-      'episodes_watched', COALESCE(v_eps, 0)
-    );
-  END IF;
-END;
-$$;
+drop policy if exists "Users can read own watch XP logs" on public.watch_xp_logs;
+create policy "Users can read own watch XP logs"
+  on public.watch_xp_logs for select
+  using (auth.uid() = user_id);
 
-REVOKE ALL ON FUNCTION public.award_watch_xp(integer, integer) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.award_watch_xp(integer, integer) TO authenticated;
+-- ----------------------------------------------------------------------------
+-- 5. RPC: EQUIP COSMETICS (Level-gated, matches catalog.json v1.1.9)
+-- ----------------------------------------------------------------------------
+drop function if exists public.equip_cosmetic(text, text);
 
--- Equip Cosmetic RPC (enforces level requirement)
-CREATE OR REPLACE FUNCTION public.equip_cosmetic(p_category text, p_value text)
-RETURNS jsonb
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = public
-AS $$
-DECLARE
-  v_uid uuid := auth.uid();
-  v_req_level integer;
-  v_user_xp integer;
-  v_user_level integer;
-  v_row public.profiles;
-BEGIN
-  IF v_uid IS NULL THEN
-    RAISE EXCEPTION 'Not authenticated';
-  END IF;
-
-  SELECT required_level INTO v_req_level
-  FROM public.cosmetics
-  WHERE category = p_category AND id = p_value;
-
-  IF v_req_level IS NULL THEN
-    RAISE EXCEPTION 'Invalid cosmetic item';
-  END IF;
-
-  SELECT xp INTO v_user_xp FROM public.profiles WHERE id = v_uid;
-  v_user_level := floor(sqrt(GREATEST(0, COALESCE(v_user_xp, 0))::numeric / 100))::integer + 1;
-
-  IF v_user_level < v_req_level THEN
-    RAISE EXCEPTION 'Requires Level %', v_req_level;
-  END IF;
-
-  IF p_category = 'title' THEN
-    UPDATE public.profiles SET equipped_title = p_value, updated_at = now() WHERE id = v_uid RETURNING * INTO v_row;
-  ELSIF p_category = 'name_color' THEN
-    UPDATE public.profiles SET equipped_name_color = p_value, updated_at = now() WHERE id = v_uid RETURNING * INTO v_row;
-  ELSIF p_category = 'name_effect' THEN
-    UPDATE public.profiles SET equipped_name_effect = p_value, updated_at = now() WHERE id = v_uid RETURNING * INTO v_row;
-  ELSIF p_category = 'avatar_frame' THEN
-    UPDATE public.profiles SET equipped_avatar_frame = p_value, updated_at = now() WHERE id = v_uid RETURNING * INTO v_row;
-  ELSIF p_category = 'banner' THEN
-    UPDATE public.profiles SET equipped_banner = p_value, updated_at = now() WHERE id = v_uid RETURNING * INTO v_row;
-  ELSE
-    RAISE EXCEPTION 'Unsupported cosmetic category';
-  END IF;
-
-  RETURN to_jsonb(v_row);
-END;
-$$;
-
-REVOKE ALL ON FUNCTION public.equip_cosmetic(text, text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.equip_cosmetic(text, text) TO authenticated;
-
--- Owner / Dev Panel RPC (locked to is_dev = true)
-CREATE OR REPLACE FUNCTION public.dev_update_profile(
-  p_xp integer,
-  p_episodes_watched integer DEFAULT NULL,
-  p_custom_title text DEFAULT NULL,
-  p_custom_name_color text DEFAULT NULL
+create or replace function public.equip_cosmetic(
+  p_category text,
+  p_value text
 )
-RETURNS jsonb
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = public
-AS $$
-DECLARE
+returns public.profiles
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
   v_uid uuid := auth.uid();
-  v_is_dev boolean;
-  v_xp integer := GREATEST(0, LEAST(COALESCE(p_xp, 0), 10000000));
-  v_level integer := floor(sqrt(v_xp::numeric / 100))::integer + 1;
-  v_title text := NULLIF(left(btrim(COALESCE(p_custom_title, '')), 32), '');
-  v_color text := NULLIF(left(btrim(COALESCE(p_custom_name_color, '')), 80), '');
-  v_row public.profiles;
-BEGIN
-  IF v_uid IS NULL THEN
-    RAISE EXCEPTION 'Not authenticated';
-  END IF;
+  v_profile public.profiles;
+  v_lvl integer;
+  v_req integer := 1;
+begin
+  if v_uid is null then
+    raise exception 'Authentication required';
+  end if;
 
-  SELECT is_dev INTO v_is_dev FROM public.profiles WHERE id = v_uid;
-  IF COALESCE(v_is_dev, false) IS NOT TRUE THEN
-    RAISE EXCEPTION 'Unauthorized: Owner/Dev access only';
-  END IF;
+  select * into v_profile from public.profiles where id = v_uid;
+  if not found then
+    raise exception 'Profile not found';
+  end if;
 
-  IF v_color IS NOT NULL
-     AND v_color !~* '^#[0-9a-f]{6}$'
-     AND v_color !~* '^linear-gradient\(90deg,\s*#[0-9a-f]{6},\s*#[0-9a-f]{6}\)$' THEN
-    RAISE EXCEPTION 'Invalid custom color format';
-  END IF;
+  v_lvl := public.level_from_xp(v_profile.xp);
 
-  UPDATE public.profiles
-  SET
-    xp = v_xp,
-    level = v_level,
-    episodes_watched = COALESCE(GREATEST(0, p_episodes_watched), episodes_watched),
-    custom_title = v_title,
-    custom_name_color = v_color,
-    updated_at = now()
-  WHERE id = v_uid
-  RETURNING * INTO v_row;
+  if p_category = 'title' then
+    v_req := case p_value
+      when 'newcomer' then 1
+      when 'sub-enjoyer' then 2
+      when 'binge-watcher' then 4
+      when 'night-owl' then 6
+      when 'sakuga-hunter' then 9
+      when 'vexin-vanguard' then 12
+      when 'anime-archivist' then 16
+      when 'venix-elite' then 20
+      else null
+    end;
+    if v_req is null then raise exception 'Invalid title: %', p_value; end if;
+    if v_lvl < v_req then raise exception 'Requires Level %', v_req; end if;
+    update public.profiles set equipped_title = p_value where id = v_uid returning * into v_profile;
 
-  RETURN to_jsonb(v_row);
-END;
+  elsif p_category = 'name_color' then
+    v_req := case p_value
+      when 'default' then 1
+      when 'cyber-cyan' then 2
+      when 'sakura-pink' then 3
+      when 'emerald-mint' then 5
+      when 'royal-gold' then 7
+      when 'sunset-gradient' then 10
+      when 'nebula-gradient' then 13
+      when 'prismatic-rgb' then 18
+      else null
+    end;
+    if v_req is null then raise exception 'Invalid name color: %', p_value; end if;
+    if v_lvl < v_req then raise exception 'Requires Level %', v_req; end if;
+    update public.profiles set equipped_name_color = p_value where id = v_uid returning * into v_profile;
+
+  elsif p_category = 'name_effect' then
+    v_req := case p_value
+      when 'none' then 1
+      when 'soft-glow' then 6
+      when 'neon-pulse' then 11
+      when 'shimmer-sweep' then 15
+      when 'chromatic-wave' then 20
+      else null
+    end;
+    if v_req is null then raise exception 'Invalid name effect: %', p_value; end if;
+    if v_lvl < v_req then raise exception 'Requires Level %', v_req; end if;
+    update public.profiles set equipped_name_effect = p_value where id = v_uid returning * into v_profile;
+
+  elsif p_category = 'avatar_frame' then
+    v_req := case p_value
+      when 'none' then 1
+      when 'accent-ring' then 3
+      when 'gold-crest' then 8
+      when 'cyber-pulse' then 14
+      when 'legendary-aura' then 20
+      else null
+    end;
+    if v_req is null then raise exception 'Invalid avatar frame: %', p_value; end if;
+    if v_lvl < v_req then raise exception 'Requires Level %', v_req; end if;
+    update public.profiles set equipped_avatar_frame = p_value where id = v_uid returning * into v_profile;
+
+  elsif p_category = 'banner' then
+    if p_value = 'custom' then
+      if coalesce(v_profile.custom_banner_url, '') = '' then
+        raise exception 'Upload a custom banner first';
+      end if;
+      update public.profiles set equipped_banner = 'custom' where id = v_uid returning * into v_profile;
+    else
+      v_req := case p_value
+        when 'sunset-drift' then 1
+        when 'sakura-night' then 4
+        when 'neon-city' then 8
+        when 'aurora-sky' then 12
+        when 'starlight-void' then 17
+        else null
+      end;
+      if v_req is null then raise exception 'Invalid banner: %', p_value; end if;
+      if v_lvl < v_req then raise exception 'Requires Level %', v_req; end if;
+      update public.profiles set equipped_banner = p_value where id = v_uid returning * into v_profile;
+    end if;
+
+  else
+    raise exception 'Unknown cosmetic category: %', p_category;
+  end if;
+
+  return v_profile;
+end;
 $$;
 
-REVOKE ALL ON FUNCTION public.dev_update_profile(integer, integer, text, text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.dev_update_profile(integer, integer, text, text) TO authenticated;
+-- ----------------------------------------------------------------------------
+-- 6. RPC: AWARD WATCH XP (+50 XP per unique anime+episode watched)
+-- ----------------------------------------------------------------------------
+drop function if exists public.award_watch_xp(integer, integer);
+drop function if exists public.award_watch_xp(integer, integer, integer);
 
-NOTIFY pgrst, 'reload schema';
+create or replace function public.award_watch_xp(
+  p_media_id integer,
+  p_episode integer,
+  p_xp integer default 50
+)
+returns public.profiles
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_profile public.profiles;
+  v_gain integer := greatest(1, least(coalesce(p_xp, 50), 250));
+  v_inserted integer := 0;
+begin
+  if v_uid is null then
+    raise exception 'Authentication required';
+  end if;
+
+  insert into public.watch_xp_logs (user_id, media_id, episode, xp_awarded)
+  values (v_uid, p_media_id, p_episode, v_gain)
+  on conflict (user_id, media_id, episode) do nothing;
+
+  get diagnostics v_inserted = row_count;
+
+  if v_inserted > 0 then
+    update public.profiles
+       set xp = xp + v_gain,
+           episodes_watched = episodes_watched + 1
+     where id = v_uid
+     returning * into v_profile;
+  else
+    select * into v_profile from public.profiles where id = v_uid;
+  end if;
+
+  return v_profile;
+end;
+$$;
+
+-- ----------------------------------------------------------------------------
+-- 7. RPC: OWNER DEV PANEL (Strictly checks profiles.is_dev = true)
+-- ----------------------------------------------------------------------------
+drop function if exists public.dev_update_profile(integer, integer, text, text);
+drop function if exists public.dev_update_profile(bigint, integer, text, text);
+
+create or replace function public.dev_update_profile(
+  p_xp bigint,
+  p_episodes_watched integer,
+  p_custom_title text default null,
+  p_custom_name_color text default null
+)
+returns public.profiles
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_is_dev boolean := false;
+  v_profile public.profiles;
+begin
+  if v_uid is null then
+    raise exception 'Authentication required';
+  end if;
+
+  select coalesce(is_dev, false) into v_is_dev
+    from public.profiles
+   where id = v_uid;
+
+  if not v_is_dev then
+    raise exception 'Unauthorized: developer privileges required';
+  end if;
+
+  update public.profiles
+     set xp = greatest(0, coalesce(p_xp, 0)),
+         episodes_watched = greatest(0, coalesce(p_episodes_watched, 0)),
+         custom_title = nullif(left(trim(coalesce(p_custom_title, '')), 32), ''),
+         custom_name_color = nullif(left(trim(coalesce(p_custom_name_color, '')), 64), '')
+   where id = v_uid
+   returning * into v_profile;
+
+  return v_profile;
+end;
+$$;
+
+grant execute on function public.level_from_xp(bigint) to anon, authenticated;
+grant execute on function public.equip_cosmetic(text, text) to authenticated;
+grant execute on function public.award_watch_xp(integer, integer, integer) to authenticated;
+grant execute on function public.dev_update_profile(bigint, integer, text, text) to authenticated;
+
+-- ----------------------------------------------------------------------------
+-- 8. STORAGE BUCKET FOR CUSTOM PROFILE BANNERS
+-- ----------------------------------------------------------------------------
+insert into storage.buckets (id, name, public)
+values ('profile-banners', 'profile-banners', true)
+on conflict (id) do update set public = true;
+
+drop policy if exists "Public banner images are readable" on storage.objects;
+create policy "Public banner images are readable"
+  on storage.objects for select
+  using (bucket_id = 'profile-banners');
+
+drop policy if exists "Users can upload own banner" on storage.objects;
+create policy "Users can upload own banner"
+  on storage.objects for insert
+  to authenticated
+  with check (
+    bucket_id = 'profile-banners'
+    and (storage.foldername(name))[1] = auth.uid()::text
+  );
+
+drop policy if exists "Users can update own banner" on storage.objects;
+create policy "Users can update own banner"
+  on storage.objects for update
+  to authenticated
+  using (
+    bucket_id = 'profile-banners'
+    and (storage.foldername(name))[1] = auth.uid()::text
+  );
+
+drop policy if exists "Users can delete own banner" on storage.objects;
+create policy "Users can delete own banner"
+  on storage.objects for delete
+  to authenticated
+  using (
+    bucket_id = 'profile-banners'
+    and (storage.foldername(name))[1] = auth.uid()::text
+  );

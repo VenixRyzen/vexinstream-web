@@ -424,7 +424,7 @@ footer{border-top:1px solid var(--border);padding:1.5rem 1.25rem;text-align:cent
 .custom-banner-actions{display:flex;gap:.5rem;flex-wrap:wrap}
 
 /* ==========================================================================
-   v9.1 Redesign — adapted to VexinStream's real markup
+   Redesign — adapted to VexinStream's real markup
    --------------------------------------------------------------------------
    Deliberately NOT included from the original spec:
      * body/main flex shell — .app-shell is already
@@ -437,7 +437,7 @@ footer{border-top:1px solid var(--border);padding:1.5rem 1.25rem;text-align:cent
        would break light mode.
    ========================================================================== */
 
-/* Hero is styled by the v1.1.2 billboard rules at the end of this file
+/* Hero is styled by the billboard rules at the end of this file
    (#hero-banner.hero-billboard) — the earlier full-bleed override was removed
    because its negative margins fought the billboard's width/border-radius. */
 
@@ -520,7 +520,7 @@ body.tv-mode .mobile-bottom-nav{
   display:none!important;
 }
 /* ==========================================================================
-   VEXINSTREAM v1.1.3 — FAST COMPOSITOR, VISIBLE HERO ARROWS & LIGHTWEIGHT UI
+   VEXINSTREAM — FAST COMPOSITOR, VISIBLE HERO ARROWS & LIGHTWEIGHT UI
    Zero backdrop-filter passes, no permanent will-change layers, opacity-only
    hero crossfade, scoped Lite FX (no universal * selector).
    ========================================================================== */
@@ -804,5 +804,4 @@ body.watching-mode #content-layout { display: none !important; }
   body.watching-mode #view-details, body.watching-mode #view-news,
   body.watching-mode #view-status { display: none !important; }
   body.watching-mode #player-section { display: block !important; margin-top: 0.4rem !important; margin-bottom: 2rem !important; }
-  body.watching-mode body { overflow: hidden; }
 }

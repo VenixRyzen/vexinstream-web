@@ -4,7 +4,7 @@
 **Project:** VexinStream  
 **Creator / Maintainer:** VenixRyzen  
 **Project Nature:** Personal passion project (non-commercial)  
-**Current Release:** `vexin-v1.1.8`  
+**Current Release:** `vexin-v1.1.9`  
 **Application Type:** Zero-build static web application / Progressive Web App (PWA)  
 **Frontend Hosting:** Render (`https://vexinstream-web.onrender.com`)  
 **Primary Frontend:** HTML, CSS, Vanilla JavaScript  
@@ -65,7 +65,7 @@ Every architectural, visual, and engineering decision should serve the project's
 
 1. **Web Design & Aesthetic Craft:** Cinema-grade dark/light visual hierarchy inspired by modern anime platforms (such as Re:Anime), featuring full-bleed hero artwork with smooth directional vignettes, borderless rounded poster cards, curated discovery shelves, crisp typography, TV Big-Screen Remote Mode, and custom accent themes.
 2. **Performance & Optimization:** Zero-build static delivery, lazy-loaded heavy media engines (`hls.js` and `dash.js` loaded only when needed), request deduplication, bounded `sessionStorage` caches with TTL eviction, and hardware-friendly playback on budget and TV devices.
-3. **Multi-Source Server Support:** Resilience through redundancy—combining 25 Anivexa direct HLS/DASH/MP4 server entries across 12 provider families with 21 curated third-party embed servers, automatic provider racing, and fallback chains.
+3. **Multi-Source Server Support:** Resilience through redundancy—combining 31 Anivexa direct HLS/DASH/MP4 server entries across 15 provider families with 19 curated third-party embed servers, automatic provider racing, and fallback chains.
 4. **HLS, DASH & Connection Control:** Native browser playback powered by `HLS.js`, `DASH.js`, a hardened Cloudflare Worker `Referer` proxy, on-the-fly `.srt` to WebVTT subtitle conversion, stall recovery watchdogs, and connection-saver modes (`Auto`, `2G/3G Saver`, `Balanced`, `Max Quality`).
 5. **Anime Discovery & Metadata:** Rich AniList GraphQL integration with Jikan fallback, airing schedules, sidebar release timetables, smart randomizer, maturity preferences, Continue Watching timestamps, My List, and optional AniList OAuth progress sync.
 6. **Deep Personalization & Progression:** Account profiles, XP and leveling (`+50 XP` per episode, `1,500 XP/day` cap), 5 unlockable cosmetic slots (Titles, Name Colors, Name Effects, Avatar Frames, Banners), a Level 50+ Custom & Animated Banner Studio (`WebP`, `GIF`, `MP4`, `WebM` with pan/zoom crop), public profiles, and a global leaderboard.
@@ -158,9 +158,9 @@ _(Note: uploaded workspace snapshots sometimes arrive with version suffixes in t
 | File | Responsibility | Notes that bite |
 |---|---|---|
 | `index.html` | Semantic shell: rail, header, hero billboard, player, modals, views, footer, mobile nav | ~114 inline `onclick=` handlers; IDs are referenced directly from JS, so renaming an `id` breaks behaviour silently |
-| `styles.css` | Themes (6 accents + dark/light), layout, rail, hero, details/news/status panels, TV mode, Lite FX | v1.1.3 rules live at the **end** of the file and intentionally win by cascade order |
+| `styles.css` | Themes (6 accents + dark/light), layout, rail, hero, details/news/status panels, TV mode, Lite FX | Later additions live at the **end** of the file and intentionally win by cascade order — append new rules there |
 | `app.js` | Catalog, AniList/Jikan, player + HLS/DASH, XP, auth, watchlist/history, views | Classic script → top-level `function` declarations become `window` properties (overridable); top-level `let`/`const` do **not** |
-| `js/hls-tv-addon.js` | Overrides `window.getStreamType`, `getStreamReferer`, `getActiveHlsProxy`, `rankAnivexaStreams`; adds TV Remote Mode, D-pad nav, install modal | **Loaded after `app.js`, so its overrides win.** Any change to stream ranking/kind detection must go here, not in `app.js` — editing `app.js`'s copy has no runtime effect |
+| `js/hls-tv-addon.js` | Overrides `window.getStreamType`, `getStreamReferer`, `getActiveHlsProxy`, `rankAnivexaStreams`; adds TV Remote Mode, D-pad nav, install modal | **Loaded after `app.js`, so its overrides win.** Any change to stream ranking/kind detection must go here, not in `app.js` — editing `app.js`'s copy has no runtime effect. `detectStreamKind` returns `"subtitle"` for caption tracks and `rankAnivexaStreams(streams, expectedLang)` is language-aware; keep both in sync with any new provider |
 | `catalog.json` | Provider lists + genres/accents/cosmetics, fetched at startup and used in place of `DEFAULT_CATALOG` | Must stay in exact parity with `app.js`'s `DEFAULT_CATALOG.embedServers` / `.apiServers` |
 | `sw.js` | Offline shell + network-first asset refresh | `CACHE_NAME` = cache buster; activation evicts only `/^vexin/i` caches |
 | `manifest.json` | PWA identity | `id`, `scope`, `start_url`, `display` affect installability |
@@ -237,6 +237,19 @@ _(Note: uploaded workspace snapshots sometimes arrive with version suffixes in t
 - Enforced `1,500 XP/day` (30 episodes per UTC day) + 90-second cooldown + `pg_advisory_xact_lock` concurrency protection in `award_watch_xp`, with client-side UTC-day lock (`vexin_xp_cap_<user_id>_<YYYY-MM-DD>`).
 - Removed the legacy `DEV_SECRET_CODE` (`"venixdev"`) from `app.js` and gated `openDevModal()` on `supabaseProfile.is_dev !== true`.
 
+**Provider Refresh, Sub/Dub Lock & Auto HLS Racing** (`app.js`, `catalog.json`, `js/hls-tv-addon.js`, `styles.css`, `index.html`):
+
+- Provider lineup refreshed: `MKissa` and `Senshi` removed; `AniHQ`, `PahE Anime` (pahenime), `AnimeHeaven`, `Mmani` and `AnimeSalt` added. `VALID_ANIVEXA_PROVIDERS`, `DEFAULT_CATALOG.apiServers` and `catalog.json` `apiServers` all updated together (31 entries / 15 families); embed servers untouched at 19.
+- `rankAnivexaStreams(streams, expectedLang)` now takes the requested audio language. It drops entries that explicitly declare the other language, but falls back to the unfiltered list when that would empty the provider, so a mislabelled provider never becomes unplayable. Both call sites (`resolveAutoHlsPayload`, `loadApiServer`) pass the server's `lang`.
+- Subtitle tracks are filtered: `isSubtitlePlaylist()` recognizes explicit subtitle types/labels, `.vtt`/`.srt`/`.ass`/`.ssa` URLs, `…/subtitles/…` directories and `sub-1/index.m3u8`-style track playlists; `detectStreamKind()` returns `"subtitle"` for them **before** the `.m3u8` → `hls` rule, so HLS.js never receives a video-less track. A bare `/sub/` segment is deliberately not matched — it usually means subbed audio.
+- Ranking penalties rebalanced: `playlist.ok === false` −150, `isActive === false` −60, `media.settlar.io` / `beta.cno.to` −140, animegg.org +55, no-Referer +20, active +5, softsub +3, kinds hls 105 / mp4 95 / dash 75.
+- `extractReferer()` reports `""` for `animegg.org` (outer and proxied target URL), so AnimeGG is tried direct-first while the rest of the proxy-first/direct-fallback chain is unchanged.
+- `resolveAutoHlsPayload()` races all eligible providers in a single `Promise.any()` with staggered starts (`AUTO_HLS_WAVES` + `AUTO_HLS_STAGGER_MS`, `autoHlsStartDelay()`): preferred providers are asked immediately, the second wave joins ~900 ms later, everything else at ~1.8 s. A slow provider can never head-of-line block the ones behind it.
+- `cycleNextServer()` is language-locked: it walks forward within the current audio language (wrapping through the other source type) so Next Server can no longer swap a Sub stream for a Dub one.
+- Fixed the Details view page metadata: `openAnimeDetails()` now calls `updatePageMetadata(anime)`, and `updatePageMetadata()` only adds "Episode N" / `?ep=` when it is given a real positive episode number — the old code emitted "Episode undefined" and `?ep=undefined`.
+- Removed the dead `body.watching-mode body { overflow: hidden; }` rule from `styles.css`; it could never match (no nested `body`), and scroll-locking the page while the player is in normal flow would clip player controls on short desktop viewports.
+- **Unverified:** no browser run was performed for this release. Playback, provider availability and D-pad behaviour are structurally checked only.
+
 ---
 
 # 5. COMPLETE FEATURE INVENTORY (MUST PRESERVE)
@@ -284,10 +297,11 @@ All features listed below are active parts of VexinStream and must remain functi
 12. `2Embed Anime` (Sub)
 13. `ZokoAnime` (Sub/Dub)
 
-**25 Anivexa API v2.3 Server Entries (`catalog.json`):**
+**31 Anivexa API v2.3 Server Entries (`catalog.json`):**
 
 - `Auto HLS (Best • Sub / Dub)` parallel provider race
-- 12 provider families: `Senshi`, `Reanime`, `AniWaves`, `KickAssAnime (kaa)`, `MKissa`, `Ani.pm (anipm)`, `AnimeDunya`, `AniZone`, `Anikoto`, `AnimeGG`, `AnimeNoSub` (Raw), `AnimeOnsen` (DASH)
+- 15 provider families: `AnimeGG` (direct-first), `Anikoto`, `Reanime`, `AniHQ`, `PahE Anime` (pahenime), `AnimeHeaven`, `Mmani`, `AnimeSalt`, `AniWaves`, `KickAssAnime (kaa)`, `AnimeDunya`, `AniZone`, `Ani.pm (anipm)`, `AnimeNoSub` (Raw), `AnimeOnsen` (DASH)
+- `MKissa` and `Senshi` were retired; `VALID_ANIVEXA_PROVIDERS` in `app.js` drops any provider it does not list, so a new provider must be added there **and** to both `catalog.json` and `DEFAULT_CATALOG`.
 
 **Per-Server Ad-Shield (`vexin_sandbox_prefs`):** Per-key iframe `sandbox` toggle (`allow-scripts allow-same-origin allow-forms allow-presentation`) with individual ON/OFF and reset controls.
 
@@ -362,7 +376,7 @@ All features listed below are active parts of VexinStream and must remain functi
 
 ## 8.1 Completed so far
 
-- [x] **v1.1.3 UI/performance overhaul:** replaced the labelled rail with a collapsible **icon rail** (`js`-driven `body.sidebar-hidden`, `#rail-more-drawer` overflow menu holding My List / TV Mode / Dev Panel / Settings, `#rail-show-fab` to restore); two-layer **opacity-only hero billboard** (`#hero-layer-a`/`-b`) with visible `< >` arrows and WATCH NOW / DETAILS / My List; new **Anime Details view** with a chronologically-sorted franchise strip; **News view** (release notes paint instantly, then an AniList seasonal feed fills in — one request, never rate-limited); **Status view** with progressive per-row latency painting and 3.2s-bounded pings; **Lite FX** performance mode (`vexin_lite_fx` — auto-detects `deviceMemory`/`hardwareConcurrency`/reduced-motion/TV mode). Removed all `backdrop-filter` passes, permanent `will-change` layers, hero image `scale()` transitions, and the universal `*` selector in Lite FX; added `content-visibility:auto` to card grids.
+- [x] **UI/performance overhaul:** replaced the labelled rail with a collapsible **icon rail** (`js`-driven `body.sidebar-hidden`, `#rail-more-drawer` overflow menu holding My List / TV Mode / Dev Panel / Settings, `#rail-show-fab` to restore); two-layer **opacity-only hero billboard** (`#hero-layer-a`/`-b`) with visible `< >` arrows and WATCH NOW / DETAILS / My List; new **Anime Details view** with a chronologically-sorted franchise strip; **News view** (release notes paint instantly, then an AniList seasonal feed fills in — one request, never rate-limited); **Status view** with progressive per-row latency painting and 3.2s-bounded pings; **Lite FX** performance mode (`vexin_lite_fx` — auto-detects `deviceMemory`/`hardwareConcurrency`/reduced-motion/TV mode). Removed all `backdrop-filter` passes, permanent `will-change` layers, hero image `scale()` transitions, and the universal `*` selector in Lite FX; added `content-visibility:auto` to card grids.
 - [x] **Rail/hero integration fixes:** Home rail item calls `resetHome()`; `#rail-dev-btn` restored inside the More drawer so `updateAuthUI()` reveals it only for `is_dev`; `#hero-list-btn` re-added and kept in sync with the active slide; card click opens Details while the ▶ overlay still quick-plays; `switchTab()` normalises the rail's lowercase `data-tab` values and drives the new views.
 
 - [x] **UI & server rework:** added a **⚡ Default to Ad-Free Direct HLS** preference (`vexin_prefer_hls`, `togglePreferDirectHls()`) so episodes start in native ad-free HLS and fall back to embeds automatically; `openAnime()` honours it; `updateAdShieldUI()` surfaces an inline **⚡ Ad-Free HLS** jump button on embed servers.
@@ -374,13 +388,17 @@ All features listed below are active parts of VexinStream and must remain functi
 - [x] Applied Supabase daily rate limits (`1,500 XP/day`, `90s` cooldown, Level 50+ / 2 banner uploads per 24h) and removed broad bucket-wide `SELECT` listing policies on `banners`.
 - [x] Applied Re:Anime-inspired UI layout, audio filter pills, sidebar mini-schedule, and mobile touch/fullscreen improvements.
 - [x] Removed the legacy `DEV_SECRET_CODE` (`"venixdev"`) from `app.js` and gated `openDevModal()` on `supabaseProfile.is_dev !== true`.
-- [x] **v1.1.8 player & watching-mode adaptation:** repaired `attachHlsStream()`'s startup fast-fail block (it referenced undefined `stream`/`rawUrl`/`lowerUrl`, throwing on every call — proxy/direct routing and staged fallbacks live in `useProxyNow` + `tryNextCandidate()`); added the `ⓘ Details` player button (`openCurrentAnimeDetails()`, which `closePlayer()`s first so a stream never keeps playing behind the Details view); pointed `setWatchingMode()` and the `body.watching-mode` CSS at the real selectors (`#content-layout`, `.announce-strip`) and made catalog/strip isolation work at every width; `js/hls-tv-addon.js` now decodes proxied `?url=` targets in `detectStreamKind()` and down-ranks streams whose Anivexa `playlist.ok === false`; `sw.js` serves the addon network-first.
+- [x] **Player & watching-mode adaptation:** repaired `attachHlsStream()`'s startup fast-fail block (it referenced undefined `stream`/`rawUrl`/`lowerUrl`, throwing on every call — proxy/direct routing and staged fallbacks live in `useProxyNow` + `tryNextCandidate()`); added the `ⓘ Details` player button (`openCurrentAnimeDetails()`, which `closePlayer()`s first so a stream never keeps playing behind the Details view); pointed `setWatchingMode()` and the `body.watching-mode` CSS at the real selectors (`#content-layout`, `.announce-strip`) and made catalog/strip isolation work at every width; `js/hls-tv-addon.js` now decodes proxied `?url=` targets in `detectStreamKind()` and down-ranks streams whose Anivexa `playlist.ok === false`; `sw.js` serves the addon network-first.
   - **Unverified:** this release has not been exercised in a real browser yet; playback is confirmed structurally, not live.
+- [x] **Provider refresh & Sub/Dub lock:** `MKissa`/`Senshi` retired, `AniHQ`/`PahE Anime`/`AnimeHeaven`/`Mmani`/`AnimeSalt` added (31 API entries, 15 families, 19 embed servers); subtitle-playlist filtering and a `"subtitle"` stream kind in `js/hls-tv-addon.js`; language-aware `rankAnivexaStreams(streams, expectedLang)` with a non-destructive fallback; AnimeGG direct-first via `extractReferer()`; Auto HLS staggered racing in one `Promise.any()`; language-locked `cycleNextServer()`; Details-view title/OG metadata fixed (`updatePageMetadata()` now requires a positive episode number); dead `body.watching-mode body` CSS rule removed.
+  - **Unverified:** no browser run for this release. Playback and provider health are structurally checked only.
+  - **Deliberately not applied** from the drafted patch: the `xhrSetup` segment-rewrite (it referenced an out-of-scope `rawUrl`, and the Cloudflare Worker already rewrites `.m3u8` segments/keys/maps), the `isMediaManifestOrFile` guard inside `loadApiServer` (`detectStreamKind` already keeps `.m3u8`/`.mp4`/`.mpd` out of embeds, and `tryNextCandidate` is not in scope there), and the `runLiveStatusChecks()` rewrite (it probed an unverified `/episodes/:provider/:ep?map=false` shape — CLAUDE.md §2.1(7)).
+  - **Left in place:** `app.js`'s own one-argument `rankAnivexaStreams()` copy (always overridden at runtime by the addon; changing it would create a second source of truth) and the now-unreachable `mkissa` guard in `resolveAnivexaWatchPayload()` (harmless).
 
 ## 8.2 Remaining tasks (bump the cache version on every code edit)
 
 - [ ] **Sync `supabase/schema.sql` in repo:** Ensure the local `supabase/schema.sql` file matches the live Supabase `award_watch_xp`, `equip_cosmetic`, `custom_banner_url`, and `banners` storage policies.
-- [ ] **Verify HLS & TV Mode live:** Confirm Cloudflare Worker `Referer.js` deployment and test Auto HLS, Ani.pm, Senshi, KickAssAnime, and TV D-pad controls on Render and Sony BRAVIA VU3.
+- [ ] **Verify HLS & TV Mode live:** Confirm Cloudflare Worker `Referer.js` deployment and test Auto HLS, new providers (AniHQ, PahE Anime, AnimeHeaven, Mmani, AnimeSalt, AnimeGG), and TV D-pad controls on Render and Sony BRAVIA VU3.
 - [ ] **Replace Inline HTML Event Handlers & Add CSP:** Migrate inline `onclick=` / `onchange=` attributes in `index.html` to delegated `addEventListener` bindings and add a compatible Content Security Policy.
 - [ ] **Pin Subresource Integrity (SRI):** Add `integrity` and `crossorigin="anonymous"` hashes to external CDN script tags.
 - [ ] **Incremental ES Module Split:** Extract `js/security.js`, `js/player.js`, and `js/cloud.js` from `app.js` once runtime verification is complete.

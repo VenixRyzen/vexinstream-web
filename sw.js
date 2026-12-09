@@ -1,4 +1,4 @@
-const CACHE_NAME = "vexin-v1.1.8";
+const CACHE_NAME = "vexin-v1.1.9";
 const STATIC_ASSETS = ["./", "./index.html", "./styles.css", "./app.js", "./js/hls-tv-addon.js", "./catalog.json", "./manifest.json"];
 const NETWORK_FIRST_PATHS = /\/(index\.html|styles\.css|app\.js|catalog\.json|js\/hls-tv-addon\.js)?$/;
 

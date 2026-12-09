@@ -6,8 +6,9 @@ const SUPABASE_URL = "https://vcluslrajxsgwkporcqq.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_rw52jeNwyNvzLkb-zVXBLQ_NYENSgWS";
 
 const VALID_ANIVEXA_PROVIDERS = new Set([
-  "auto", "mkissa", "reanime", "anikoto", "animegg", "animenosub",
-  "anizone", "aniwaves", "senshi", "kaa", "animedunya", "animeonsen", "anipm"
+  "auto", "animegg", "anikoto", "reanime", "anihq", "pahenime",
+  "animeheaven", "mmani", "animesalt", "aniwaves", "kaa", "animedunya",
+  "anizone", "anipm", "animenosub", "animeonsen"
 ]);
 
 const MEDIA_FIELDS = `
@@ -28,7 +29,7 @@ const DEFAULT_CATALOG = {
     purple: "7c5cff", cyan: "06b6d4", crimson: "ef4444",
     emerald: "10b981", amber: "f59e0b", pink: "ec4899"
   },
-  // CANONICAL EMBED PROVIDER SCHEMA (vexin-v1.0.3) — used identically by app.js and catalog.json.
+  // CANONICAL EMBED PROVIDER SCHEMA — used identically by app.js and catalog.json.
   //   key            unique + stable; also the storage key for `vexin_sandbox_prefs`
   //   name           display label
   //   lang           "sub" | "dub"
@@ -59,26 +60,32 @@ const DEFAULT_CATALOG = {
 apiServers: [
     { key: "auto-sub", name: "⚡ Auto HLS (Best • Sub)", provider: "auto", lang: "sub" },
     { key: "auto-dub", name: "⚡ Auto HLS (Best • Dub)", provider: "auto", lang: "dub" },
-    { key: "anipm-sub", name: "Ani.pm (HLS • Sub)", provider: "anipm", lang: "sub" },
-    { key: "anipm-dub", name: "Ani.pm (HLS • Dub)", provider: "anipm", lang: "dub" },
-    { key: "animegg-sub", name: "AnimeGG (HLS • Sub)", provider: "animegg", lang: "sub" },
-    { key: "animegg-dub", name: "AnimeGG (HLS • Dub)", provider: "animegg", lang: "dub" },
+    { key: "animegg-sub", name: "AnimeGG (Direct • Sub)", provider: "animegg", lang: "sub" },
+    { key: "animegg-dub", name: "AnimeGG (Direct • Dub)", provider: "animegg", lang: "dub" },
+    { key: "anikoto-sub", name: "Anikoto (HLS • Sub)", provider: "anikoto", lang: "sub" },
+    { key: "anikoto-dub", name: "Anikoto (HLS • Dub)", provider: "anikoto", lang: "dub" },
     { key: "reanime-sub", name: "Reanime (HLS • Sub)", provider: "reanime", lang: "sub" },
     { key: "reanime-dub", name: "Reanime (HLS • Dub)", provider: "reanime", lang: "dub" },
-    { key: "senshi-sub", name: "Senshi (HLS • Sub)", provider: "senshi", lang: "sub" },
-    { key: "senshi-dub", name: "Senshi (HLS • Dub)", provider: "senshi", lang: "dub" },
+    { key: "anihq-sub", name: "AniHQ (HLS • Sub)", provider: "anihq", lang: "sub" },
+    { key: "anihq-dub", name: "AniHQ (HLS • Dub)", provider: "anihq", lang: "dub" },
+    { key: "pahenime-sub", name: "PahE Anime (HLS • Sub)", provider: "pahenime", lang: "sub" },
+    { key: "pahenime-dub", name: "PahE Anime (HLS • Dub)", provider: "pahenime", lang: "dub" },
+    { key: "animeheaven-sub", name: "AnimeHeaven (HLS • Sub)", provider: "animeheaven", lang: "sub" },
+    { key: "animeheaven-dub", name: "AnimeHeaven (HLS • Dub)", provider: "animeheaven", lang: "dub" },
+    { key: "mmani-sub", name: "Mmani (HLS • Sub)", provider: "mmani", lang: "sub" },
+    { key: "mmani-dub", name: "Mmani (HLS • Dub)", provider: "mmani", lang: "dub" },
+    { key: "animesalt-sub", name: "AnimeSalt (HLS • Sub)", provider: "animesalt", lang: "sub" },
+    { key: "animesalt-dub", name: "AnimeSalt (HLS • Dub)", provider: "animesalt", lang: "dub" },
     { key: "aniwaves-sub", name: "AniWaves (HLS • Sub)", provider: "aniwaves", lang: "sub" },
     { key: "aniwaves-dub", name: "AniWaves (HLS • Dub)", provider: "aniwaves", lang: "dub" },
     { key: "kaa-sub", name: "KickAssAnime (HLS • Sub)", provider: "kaa", lang: "sub" },
     { key: "kaa-dub", name: "KickAssAnime (HLS • Dub)", provider: "kaa", lang: "dub" },
-    { key: "mkissa-sub", name: "MKissa (HLS • Sub)", provider: "mkissa", lang: "sub" },
-    { key: "mkissa-dub", name: "MKissa (HLS • Dub)", provider: "mkissa", lang: "dub" },
     { key: "animedunya-sub", name: "AnimeDunya (HLS • Sub)", provider: "animedunya", lang: "sub" },
     { key: "animedunya-dub", name: "AnimeDunya (HLS • Dub)", provider: "animedunya", lang: "dub" },
     { key: "anizone-sub", name: "AniZone (HLS • Sub)", provider: "anizone", lang: "sub" },
     { key: "anizone-dub", name: "AniZone (HLS • Dub)", provider: "anizone", lang: "dub" },
-    { key: "anikoto-sub", name: "Anikoto (HLS • Sub)", provider: "anikoto", lang: "sub" },
-    { key: "anikoto-dub", name: "Anikoto (HLS • Dub)", provider: "anikoto", lang: "dub" },
+    { key: "anipm-sub", name: "Ani.pm (HLS • Sub)", provider: "anipm", lang: "sub" },
+    { key: "anipm-dub", name: "Ani.pm (HLS • Dub)", provider: "anipm", lang: "dub" },
     { key: "animenosub-sub", name: "AnimeNoSub (Raw • Sub)", provider: "animenosub", lang: "sub" },
     { key: "animenosub-dub", name: "AnimeNoSub (Raw • Dub)", provider: "animenosub", lang: "dub" },
     { key: "animeonsen-sub", name: "AnimeOnsen (DASH • Sub)", provider: "animeonsen", lang: "sub" }
@@ -522,14 +529,24 @@ function updateStreamTechBadge() {
 
 function cycleNextServer() {
   if (!currentAnime) return;
-  if (currentServerType === "embed") {
-    if (currentServerIndex + 1 < EMBED_SERVERS.length) loadEmbedServer(currentServerIndex + 1);
-    else if (API_SERVERS.length) loadApiServer(0);
-    else loadEmbedServer(0);
-  } else {
-    if (currentServerIndex + 1 < API_SERVERS.length) loadApiServer(currentServerIndex + 1);
-    else loadEmbedServer(0);
+  // Language-locked: cycling servers must never silently swap a Sub stream for
+  // a Dub one (or the reverse). Walk forward within the current audio language,
+  // then wrap into the same language of the other source type, then wrap the
+  // current list itself.
+  const isApi = currentServerType === "api";
+  const list = isApi ? API_SERVERS : EMBED_SERVERS;
+  const other = isApi ? EMBED_SERVERS : API_SERVERS;
+  const lang = list[currentServerIndex]?.lang || "sub";
+  const load = (api, i) => (api ? loadApiServer(i) : loadEmbedServer(i));
+
+  for (let i = currentServerIndex + 1; i < list.length; i++) {
+    if (list[i].lang === lang) return load(isApi, i);
   }
+  const otherIdx = other.findIndex((s) => s.lang === lang);
+  if (otherIdx !== -1) return load(!isApi, otherIdx);
+  if (other.length) return load(!isApi, 0);
+  const wrapIdx = list.findIndex((s) => s.lang === lang);
+  if (wrapIdx !== -1) return load(isApi, wrapIdx);
 }
 
 const levelFromXp = (xp) => Math.floor(Math.sqrt(Math.max(0, Math.floor(Number(xp) || 0)) / 100)) + 1;
@@ -1154,7 +1171,14 @@ function updatePageMetadata(anime, ep) {
   const defT = "VexinStream — Watch Anime Free | by VenixRyzen";
   const defD = "Stream trending, airing, and classic anime free in HD with multi-source servers, Ad-Shield protection, and AniList sync. Created by VenixRyzen.";
   const defI = "https://s4.anilist.co/file/anilistcdn/media/anime/banner/16498-8jpFCOcDmneX.jpg";
-  const t = anime ? `Watch ${getDisplayTitle(anime)} Episode ${ep} — VexinStream` : defT;
+  // `ep` is optional: the Details view names a series, not an episode. Only a
+  // real positive number earns the "Episode N" title and the ?ep= parameter —
+  // otherwise the old code emitted "Episode undefined" and ?ep=undefined.
+  const epNum = Number(ep);
+  const hasEp = Number.isFinite(epNum) && epNum > 0;
+  const t = anime
+    ? (hasEp ? `Watch ${getDisplayTitle(anime)} Episode ${epNum} — VexinStream` : `Watch ${getDisplayTitle(anime)} — VexinStream`)
+    : defT;
   const d = anime ? (anime.description || defD).replace(/<[^>]+>/g, "").slice(0, 180) : defD;
   const img = anime ? (anime.bannerImage || getCoverImage(anime) || defI) : defI;
   document.title = t;
@@ -1165,7 +1189,7 @@ function updatePageMetadata(anime, ep) {
   if (anime) {
     const u = new URL(window.location.href);
     u.searchParams.set("anime", anime.id);
-    u.searchParams.set("ep", ep);
+    if (hasEp) u.searchParams.set("ep", epNum);
     window.history.replaceState({}, "", u.toString());
   }
 }
@@ -2069,6 +2093,25 @@ async function fetchAllProviderEpisodesCached(anilistId, signal = null) {
   return null;
 }
 
+// Auto HLS provider priority. Promise.any resolves with whichever candidate
+// answers first, so priority is expressed as a head start, not a sequential
+// walk: preferred providers are asked immediately, the second wave joins a
+// moment later, and any unlisted provider later still — all in the same race,
+// so a dead favourite can never block a working provider behind it.
+const AUTO_HLS_WAVES = [
+  ["animegg", "anikoto", "reanime", "anihq", "pahenime"],
+  ["animeheaven", "mmani", "animesalt", "aniwaves", "kaa"]
+];
+const AUTO_HLS_STAGGER_MS = 120;
+
+function autoHlsStartDelay(provider) {
+  const first = AUTO_HLS_WAVES[0].indexOf(provider);
+  if (first !== -1) return first * AUTO_HLS_STAGGER_MS;
+  const second = AUTO_HLS_WAVES[1].indexOf(provider);
+  if (second !== -1) return 900 + second * AUTO_HLS_STAGGER_MS;
+  return 1800;
+}
+
 async function resolveAutoHlsPayload(lang, anilistId, ep, signal = null) {
   const epMap = await fetchAllProviderEpisodesCached(anilistId, signal);
   const candidates = API_SERVERS.filter((s) => {
@@ -2082,13 +2125,19 @@ async function resolveAutoHlsPayload(lang, anilistId, ep, signal = null) {
     throw new Error(`No Anivexa HLS providers have ${lang.toUpperCase()} episodes for AniList ${anilistId}`);
   }
 
-  logDebug(`Auto HLS racing ${candidates.map((c) => c.provider).join(", ")}...`);
+  logDebug(`Auto HLS racing ${candidates.map((c) => c.provider).join(", ")} (${lang.toUpperCase()})...`);
   const extraFallbacks = [];
   let winnerDelivered = false;
 
   const tasks = candidates.map(async (cand) => {
+    const stagger = autoHlsStartDelay(cand.provider);
+    if (stagger) await new Promise((r) => setTimeout(r, stagger));
+    if (signal?.aborted) throw new Error(`${cand.name}: cancelled`);
     const res = await resolveAnivexaWatchPayload(cand, anilistId, ep, epMap, signal);
-    const streams = rankAnivexaStreams(Array.isArray(res?.streams) ? res.streams : (Array.isArray(res?.sources) ? res.sources : []));
+    const raw = Array.isArray(res?.streams) ? res.streams : (Array.isArray(res?.sources) ? res.sources : []);
+    // Pass the requested audio language so ranking drops streams that declare
+    // the other one instead of handing a Dub request a Sub stream.
+    const streams = rankAnivexaStreams(raw, lang);
     const direct = streams.filter((s) => getStreamType(s) !== "embed");
     if (!direct.length) throw new Error(`${cand.name}: no direct HLS`);
     if (!getActiveHlsProxy() && direct.every((s) => Boolean(getStreamReferer(s)))) {
@@ -2208,7 +2257,7 @@ async function loadApiServer(idx, retry = 0, seq = null) {
 
     if (reqId !== apiLoadSeq || !currentAnime) return;
     const rawStreams = Array.isArray(sd?.streams) ? sd.streams : (Array.isArray(sd?.sources) ? sd.sources : []);
-    const ranked = rankAnivexaStreams(rawStreams);
+    const ranked = rankAnivexaStreams(rawStreams, srv.lang);
     if (!ranked.length) throw new Error("No streams returned for this episode");
 
     const playableDirect = ranked.filter((s) => getStreamType(s) !== "embed");
@@ -3479,6 +3528,10 @@ async function openAnimeDetails(anime) {
   // #player-section's inline display is restored solely by closePlayer().
   if (currentAnime) closePlayer();
   switchTab("details");
+  // The Details view is its own page: name it in the tab title and the
+  // OG/Twitter tags. No episode is in context here, so this call sets only the
+  // series-level metadata (closePlayer() has just reset the title to generic).
+  updatePageMetadata(anime);
   _showSpoilerTags = false;
   const box = $("details-container");
   if (!box) return;

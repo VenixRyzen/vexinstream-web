@@ -1,7 +1,8 @@
 /* ==========================================================================
    VexinStream — HLS stream-kind/ranking fixes, TV Remote Mode
-   and the PWA TV/App install modal. Watching-mode isolation, stream timer
-   centralization, animegg proxy-only routing, settlar.io direct-first.
+   and the PWA TV/App install modal. Subtitle-playlist filtering, Sub/Dub-locked
+   ranking, animegg direct-first routing, broken-playlist and IP-bound-CDN
+   down-ranking.
 
    Loaded after app.js (see index.html). app.js is a classic script, so its
    top-level `function` declarations are properties of `window` and can be
@@ -53,6 +54,12 @@
 
   function extractReferer(s) {
     if (!s || typeof s !== "object") return "";
+    // animegg.org CDN responses are served to us without an Origin/Referer check.
+    // Reporting "" makes callers try the direct URL first instead of routing a
+    // playable stream through the Worker (which adds latency and can break the
+    // signed segments). It is tested on both the outer and proxied target URL.
+    const rawUrl = String(s.url || "").toLowerCase();
+    if (rawUrl.includes("animegg.org") || unwrapProxyTargetUrl(s.url).includes("animegg.org")) return "";
     if (typeof s.referer === "string" && s.referer.trim()) return s.referer.trim();
     if (s.headers && typeof s.headers === "object") {
       // case-insensitive: app.js's original only matched "Referer"/"referer"
@@ -76,7 +83,48 @@
     }
   }
 
+  // Some Anivexa payloads list a subtitle/caption track alongside the video
+  // streams. HLS.js cannot play `.vtt`/`.srt`/`.ass` as media, so such an entry
+  // produces a silent black player while the real stream sits further down the
+  // list. Detection is deliberately conservative: a bare `/sub/` segment means
+  // "subbed audio" on most CDNs and must NOT be skipped, so only explicit
+  // subtitle types/labels/extensions and unmistakable subtitle-track paths
+  // (`…/subtitles/…`, `…/sub-1/index.m3u8`) count.
+  function isSubtitlePlaylist(s) {
+    if (!s || typeof s !== "object") return false;
+    const type = String(s.type || "").toLowerCase().trim();
+    if (["subtitle", "subtitles", "caption", "captions", "vtt", "srt", "ass", "ssa"].includes(type)) return true;
+    const label = `${s.label || ""} ${s.name || ""} ${s.title || ""}`.toLowerCase();
+    if (/\b(subtitles?|captions?)\b/.test(label)) return true;
+    const targets = [s.url, unwrapProxyTargetUrl(s.url)];
+    return targets.some((raw) => {
+      const v = String(raw || "").trim().toLowerCase();
+      if (!v) return false;
+      const path = v.split(/[?#]/)[0];
+      if (/\.(vtt|srt|ass|ssa)$/.test(path)) return true;
+      if (/(^|\/)(subtitles?|captions?)(\/|$)/.test(path)) return true;
+      return /(^|\/)subs?[-_]\d+\/(index|playlist|master|media)\.m3u8$/.test(path);
+    });
+  }
+
+  // Only an explicit "sub"/"dub" declaration is trusted for an audio lock.
+  // Provider-native values (`jpn`, `eng`, a language code) return "" so they
+  // can never cost a working stream its place in the list.
+  function declaredAudioLang(s) {
+    if (!s || typeof s !== "object") return "";
+    for (const key of ["lang", "language", "audio", "audioLang", "audio_lang"]) {
+      const v = String(s[key] ?? "").toLowerCase().trim();
+      if (v === "sub" || v === "subbed" || v === "subtitle") return "sub";
+      if (v === "dub" || v === "dubbed") return "dub";
+    }
+    return "";
+  }
+
   function detectStreamKind(s) {
+    // Subtitle tracks are their own kind. Checked before the `.m3u8` → hls rule
+    // on purpose: a subtitle *playlist* is still an `.m3u8` URL, and filing it
+    // as "hls" hands HLS.js a track with no video.
+    if (isSubtitlePlaylist(s)) return "subtitle";
     const t = String(s?.type || "").toLowerCase().trim();
     const outer = String(s?.url || "").toLowerCase();
     const inner = unwrapProxyTargetUrl(s?.url || "");
@@ -101,30 +149,51 @@
   window.getStreamReferer = extractReferer;
   window.getStreamType = detectStreamKind;
 
-  window.rankAnivexaStreams = function (streams) {
+  window.rankAnivexaStreams = function (streams, expectedLang) {
     if (!Array.isArray(streams)) return [];
-    return [...streams]
+    const want = /^(sub|dub)$/i.test(String(expectedLang || "").trim())
+      ? String(expectedLang).trim().toLowerCase()
+      : "";
+    const candidates = streams
       .filter((s) => s && typeof s.url === "string" && /^https?:\/\//i.test(s.url.trim()))
-      .sort((a, b) => {
-        const score = (item) => {
-          const u = String(item?.url || "").toLowerCase();
-          const kind = String(detectStreamKind(item) || "").toLowerCase();
-          let pts = kind === "hls" ? 100 : kind === "mp4" ? 85 : kind === "dash" ? 70 : 10;
-          // Prefer hosts that serve us directly; IP/Origin-blocked signed CDN
-          // links (Ani.pm on media.settlar.io) otherwise stall Auto HLS on 403.
-          if (u.includes("animegg.org")) pts += 45;
-          if (u.includes("media.settlar.io")) pts -= 65;
-          // Anivexa v2.3 reports per-stream health as playlist.ok; a stream whose
-          // own playlist is known-broken should not win an Auto HLS race.
-          if (item?.playlist && item.playlist.ok === false) pts -= 40;
-          // Prefer streams that do NOT need a Referer header first
-          if (!extractReferer(item)) pts += 15;
-          if (item.isActive) pts += 4;
-          if (item.subtitleType === "softsub") pts += 3;
-          return pts + (Number(item.priority) || 0);
-        };
-        return score(b) - score(a);
+      .filter((s) => detectStreamKind(s) !== "subtitle");
+
+    // Audio lock: drop only entries that explicitly declare the OTHER language,
+    // so a Dub button never plays a Sub track (and vice versa). If that filter
+    // would empty the list entirely, keep everything — a provider that mislabels
+    // all of its streams must stay playable rather than vanish.
+    let pool = candidates;
+    if (want) {
+      const matching = candidates.filter((s) => {
+        const declared = declaredAudioLang(s);
+        return !declared || declared === want;
       });
+      if (matching.length) pool = matching;
+    }
+
+    return pool.sort((a, b) => {
+      const score = (item) => {
+        const u = String(item?.url || "").toLowerCase();
+        const kind = String(detectStreamKind(item) || "").toLowerCase();
+        let pts = kind === "hls" ? 105 : kind === "mp4" ? 95 : kind === "dash" ? 75 : 10;
+        // Prefer hosts that serve us directly. Most Referer-gated hosts work fine
+        // through the Worker, but IP/Origin-bound signed CDNs (Ani.pm's
+        // media.settlar.io, beta.cno.to) stall Auto HLS on a 403 either way.
+        if (u.includes("animegg.org")) pts += 55;
+        if (u.includes("media.settlar.io") || u.includes("beta.cno.to")) pts -= 140;
+        // Anivexa v2.3 reports per-stream health as playlist.ok; a stream whose
+        // own playlist is known-broken must never win an Auto HLS race.
+        if (item?.playlist && item.playlist.ok === false) pts -= 150;
+        // isActive === false means the provider itself flagged the stream down.
+        if (item?.isActive === false) pts -= 60;
+        // Prefer streams that do NOT need a Referer header first
+        if (!extractReferer(item)) pts += 20;
+        if (item?.isActive) pts += 5;
+        if (item?.subtitleType === "softsub") pts += 3;
+        return pts + (Number(item.priority) || 0);
+      };
+      return score(b) - score(a);
+    });
   };
 
   // --------------------------------------------------------------------------
