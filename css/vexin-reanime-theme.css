@@ -1,0 +1,894 @@
+/* ==========================================================================
+   VexinStream — Obsidian Surface System, Liquid Navigation,
+   Alternating Schedule Timeline, Ranked Trending, Guides, Settings & 3D Dice
+   Extends styles.css. Append-only: never redefine theme tokens owned there.
+   ========================================================================== */
+
+:root {
+  --bg-obsidian: #08090b;
+  --surface-1: #0d0f13;
+  --surface-2: #12151b;
+  --surface-3: #181c24;
+  --border-subtle: rgba(255, 255, 255, 0.07);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  /* Derived from the live accent preset so all six themes keep working. */
+  --accent-glow: rgba(var(--accent-rgb), 0.35);
+  --ease-liquid: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* The surfaces above are dark-only; in light mode fall back to styles.css. */
+html[data-theme="dark"] body {
+  background: var(--bg-obsidian);
+}
+
+/* --------------------------------------------------------------------------
+   1. LIQUID SLIDING SIDEBAR INDICATOR & TOOLTIPS
+   -------------------------------------------------------------------------- */
+.side-rail {
+  position: relative;
+  background: #0a0c0f !important;
+  border-right: 1px solid var(--border-subtle) !important;
+  transition: transform 0.32s var(--ease-liquid);
+}
+
+#vexin-nav-pill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 3.5px;
+  height: 26px;
+  border-radius: 0 4px 4px 0;
+  background: var(--accent);
+  box-shadow: 0 0 14px var(--accent-glow), 0 0 4px var(--accent);
+  pointer-events: none;
+  z-index: 25;
+  opacity: 0;
+  transition:
+    transform 0.38s var(--ease-liquid),
+    height 0.28s var(--ease-liquid),
+    opacity 0.2s ease,
+    background-color 0.25s ease;
+}
+
+.rail-item {
+  position: relative;
+  transition:
+    background-color 0.22s ease,
+    color 0.22s ease,
+    transform 0.2s var(--ease-liquid) !important;
+}
+
+.rail-item:hover {
+  background: rgba(255, 255, 255, 0.05) !important;
+  transform: translateX(2px);
+}
+
+.rail-item.active {
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+}
+
+/* --------------------------------------------------------------------------
+   2. CHAMFERED CTA BUTTONS
+   (No hero backdrop overlay here: `.hero-vignette` in styles.css already
+   paints a theme-aware directional vignette — a second hardcoded dark
+   gradient would break light mode.)
+   -------------------------------------------------------------------------- */
+.btn-chamfer,
+#hero-watch-btn {
+  background: var(--accent) !important;
+  color: #07090c !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border: none !important;
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  box-shadow: 0 8px 24px var(--accent-glow);
+  transition: transform 0.22s var(--ease-liquid), filter 0.22s ease, box-shadow 0.22s ease !important;
+}
+
+.btn-chamfer:hover,
+#hero-watch-btn:hover {
+  transform: translateY(-2px) scale(1.015);
+  filter: brightness(1.07);
+}
+
+/* --------------------------------------------------------------------------
+   3. RE:ANIME "TOP TRENDING" RANKED LIST (DAY / WEEK / MONTH)
+   -------------------------------------------------------------------------- */
+.re-trending-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+}
+
+.re-trending-header h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.re-period-tabs {
+  display: inline-flex;
+  gap: 0.65rem;
+}
+
+.re-period-btn {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 2px solid transparent !important;
+  border-radius: 0 !important;
+  padding: 0.25rem 0.1rem !important;
+  font-size: 0.72rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.06em;
+  color: #64748b !important;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease !important;
+}
+
+.re-period-btn.active,
+.re-period-btn:hover {
+  color: var(--accent) !important;
+  border-bottom-color: var(--accent) !important;
+}
+
+.re-trend-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.re-trend-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.72rem 0.85rem;
+  border-radius: 12px;
+  background: var(--surface-1);
+  border: 1px solid var(--border-subtle);
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.24s var(--ease-liquid), border-color 0.24s ease, box-shadow 0.24s ease;
+}
+
+.re-trend-card:hover {
+  transform: translateX(3px);
+  border-color: rgba(var(--accent-rgb), 0.45);
+}
+
+.re-trend-card.rank-1 {
+  border-color: rgba(var(--accent-rgb), 0.65);
+  box-shadow: inset 3px 0 0 var(--accent), 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.re-trend-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center right;
+  opacity: 0.16;
+  mask-image: linear-gradient(90deg, transparent 10%, #000 85%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 10%, #000 85%);
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.4s var(--ease-liquid);
+}
+
+.re-trend-card.rank-1 .re-trend-bg {
+  opacity: 0.36;
+  mask-image: linear-gradient(90deg, rgba(0,0,0,0.35) 0%, #000 75%);
+  -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,0.35) 0%, #000 75%);
+}
+
+.re-trend-card:hover .re-trend-bg {
+  opacity: 0.42;
+  transform: scale(1.04);
+}
+
+.re-rank-num {
+  position: relative;
+  z-index: 2;
+  min-width: 2.1rem;
+  text-align: center;
+  font-size: 1.75rem;
+  font-weight: 900;
+  font-style: italic;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.88);
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.18);
+  user-select: none;
+}
+
+.re-trend-card.rank-1 .re-rank-num {
+  color: var(--accent);
+  text-shadow: 0 0 18px var(--accent-glow);
+}
+
+.re-trend-info {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-width: 0;
+}
+
+.re-trend-title {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 0.26rem;
+}
+
+.re-trend-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  font-size: 0.72rem;
+  color: #94a3b8;
+}
+
+.re-ep-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.14rem 0.45rem;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #cbd5e1;
+  font-weight: 700;
+  font-size: 0.69rem;
+}
+
+.re-trend-play {
+  position: relative;
+  z-index: 2;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(6px);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 0.82rem;
+  flex-shrink: 0;
+  transition: background 0.2s ease, transform 0.2s var(--ease-liquid);
+}
+
+.re-trend-card:hover .re-trend-play {
+  background: var(--accent);
+  color: #07090c;
+  transform: scale(1.08);
+}
+
+/* --------------------------------------------------------------------------
+   4. WEEKLY SCHEDULE — NOTCHED DAY CARDS & ALTERNATING VERTICAL TIMELINE
+   -------------------------------------------------------------------------- */
+.re-sched-wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 1rem 0.5rem 3rem;
+}
+
+.re-sched-hero {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.re-sched-hero h2 {
+  margin: 0 0 0.35rem;
+  font-size: clamp(1.65rem, 3vw, 2.3rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+.re-sched-hero p {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 0.88rem;
+}
+
+/* The week timeline replaces the legacy day picker while it is mounted. Class
+   gated, so if the timeline script never runs the legacy schedule stays visible. */
+#schedule-section.re-schedule-active .schedule-toolbar,
+#schedule-section.re-schedule-active #schedule-list { display: none; }
+
+.re-day-strip {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-bottom: 1.15rem;
+}
+
+.re-day-card {
+  position: relative;
+  width: 72px;
+  padding: 0.65rem 0.4rem;
+  background: var(--surface-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  text-align: center;
+  cursor: pointer;
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  transition: transform 0.22s var(--ease-liquid), background 0.22s ease, border-color 0.22s ease;
+}
+
+.re-day-card:hover {
+  transform: translateY(-3px);
+  background: var(--surface-3);
+}
+
+.re-day-card.active {
+  background: rgba(var(--accent-rgb), 0.12);
+  border-color: var(--accent);
+  box-shadow: 0 0 22px rgba(var(--accent-rgb), 0.22);
+}
+
+.re-day-card .dow {
+  display: block;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #94a3b8;
+  margin-bottom: 0.2rem;
+}
+
+.re-day-card.active .dow,
+.re-day-card.active .dom {
+  color: var(--accent);
+}
+
+.re-day-card .dom {
+  display: block;
+  font-size: 1.18rem;
+  font-weight: 900;
+  color: #f8fafc;
+}
+
+.re-sched-lang-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 1.25rem;
+  margin-bottom: 2rem;
+}
+
+.re-sched-lang-btn {
+  background: transparent !important;
+  border: none !important;
+  color: #64748b !important;
+  font-size: 0.82rem !important;
+  font-weight: 800 !important;
+  padding: 0.25rem 0.4rem !important;
+  cursor: pointer;
+  transition: color 0.2s ease !important;
+}
+
+.re-sched-lang-btn.active,
+.re-sched-lang-btn:hover {
+  color: var(--accent) !important;
+}
+
+.re-timeline {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+.re-timeline::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, var(--border-strong) 8%, var(--border-strong) 92%, transparent);
+  transform: translateX(-50%);
+}
+
+.re-tl-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 48px 1fr;
+  align-items: center;
+  animation: tlRowFade 0.34s var(--ease-liquid) both;
+}
+
+@keyframes tlRowFade {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.re-tl-node {
+  grid-column: 2;
+  justify-self: center;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--bg-obsidian);
+  border: 2px solid var(--border-strong);
+  z-index: 2;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.re-tl-row:hover .re-tl-node {
+  border-color: var(--accent);
+  transform: scale(1.25);
+  box-shadow: 0 0 12px var(--accent-glow);
+}
+
+.re-tl-card {
+  display: flex;
+  gap: 0.9rem;
+  padding: 0.9rem;
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(255,255,255,0.035), transparent 55%),
+    var(--surface-1);
+  border: 1px solid var(--border-subtle);
+  cursor: pointer;
+  transition: transform 0.25s var(--ease-liquid), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.re-tl-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(var(--accent-rgb), 0.5);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+}
+
+.re-tl-card img {
+  width: 68px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.re-tl-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.re-tl-body h4 {
+  margin: 0 0 0.35rem;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.re-tl-body p {
+  margin: 0 0 0.55rem;
+  font-size: 0.77rem;
+  line-height: 1.45;
+  color: #94a3b8;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.re-tl-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.re-tl-tag {
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 0.16rem 0.45rem;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.05);
+  color: #94a3b8;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.re-tl-time {
+  padding: 0 1rem;
+}
+
+.re-tl-time .clock {
+  display: block;
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: #f8fafc;
+  letter-spacing: -0.01em;
+}
+
+.re-tl-time .ep-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.2rem;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.re-tl-badge {
+  padding: 0.1rem 0.38rem;
+  border-radius: 4px;
+  font-size: 0.64rem;
+  font-weight: 900;
+  background: rgba(6, 182, 212, 0.16);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+}
+
+.re-tl-row.left .re-tl-card  { grid-column: 1; }
+.re-tl-row.left .re-tl-time  { grid-column: 3; text-align: left; }
+.re-tl-row.right .re-tl-time { grid-column: 1; text-align: right; }
+.re-tl-row.right .re-tl-card { grid-column: 3; }
+
+@media (max-width: 820px) {
+  .re-timeline::before { left: 14px; }
+  .re-tl-row { grid-template-columns: 28px 1fr; gap: 0.5rem; }
+  .re-tl-node { grid-column: 1; }
+  .re-tl-row.left .re-tl-card,
+  .re-tl-row.right .re-tl-card { grid-column: 2; }
+  .re-tl-row.left .re-tl-time,
+  .re-tl-row.right .re-tl-time { grid-column: 2; text-align: left; padding: 0.35rem 0 0; }
+}
+
+/* --------------------------------------------------------------------------
+   5. GUIDES & INTRODUCTIONS PAGE (HOME / GUIDES)
+   -------------------------------------------------------------------------- */
+.re-guides-wrap {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 1.5rem 0.75rem 3.5rem;
+}
+
+.re-guides-head {
+  text-align: center;
+  margin-bottom: 1.75rem;
+}
+
+.re-guides-crumb {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #64748b;
+  margin-bottom: 0.45rem;
+}
+
+.re-guides-head h1 {
+  margin: 0 0 0.5rem;
+  font-size: clamp(2.1rem, 4.5vw, 3rem);
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.02em;
+  text-shadow: 0 0 28px rgba(255, 255, 255, 0.16);
+}
+
+.re-guides-head p {
+  margin: 0 auto;
+  max-width: 460px;
+  color: #94a3b8;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.re-guides-search {
+  width: 100%;
+  padding: 0.85rem 1.1rem;
+  border-radius: 12px;
+  background: var(--surface-1);
+  border: 1px solid var(--border-subtle);
+  color: #f8fafc;
+  font-size: 0.9rem;
+  margin-bottom: 0.85rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.re-guides-search:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.re-guide-card {
+  background: var(--surface-1);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 1.1rem 1.25rem;
+  margin-bottom: 0.85rem;
+  cursor: pointer;
+  transition: border-color 0.24s ease, background 0.24s ease, transform 0.24s var(--ease-liquid);
+}
+
+.re-guide-card:hover {
+  border-color: rgba(var(--accent-rgb), 0.45);
+  background: var(--surface-2);
+  transform: translateY(-1px);
+}
+
+.re-guide-top {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.re-guide-slash {
+  width: 4px;
+  height: 36px;
+  background: var(--accent);
+  border-radius: 2px;
+  transform: skewX(-14deg);
+  box-shadow: 0 0 12px var(--accent-glow);
+  flex-shrink: 0;
+}
+
+.re-guide-tag {
+  display: inline-block;
+  margin-left: 0.55rem;
+  padding: 0.14rem 0.5rem;
+  border-radius: 5px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.65rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+.re-guide-body {
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: max-height 0.36s var(--ease-liquid), opacity 0.26s ease, margin-top 0.26s ease;
+  color: #cbd5e1;
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.re-guide-card.open .re-guide-body {
+  max-height: 420px;
+  opacity: 1;
+  margin-top: 0.9rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* --------------------------------------------------------------------------
+   6. DEDICATED SETTINGS / PREFERENCES PAGE & PALETTE STUDIO
+   -------------------------------------------------------------------------- */
+.re-settings-wrap {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 1.25rem 0.75rem 3.5rem;
+}
+
+.re-settings-section {
+  margin-bottom: 2rem;
+  padding-bottom: 1.75rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.re-settings-section h3 {
+  margin: 0 0 1rem;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.re-settings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  gap: 1.1rem;
+}
+
+.re-setting-item h4 {
+  margin: 0 0 0.22rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #f1f5f9;
+}
+
+.re-setting-item p {
+  margin: 0 0 0.55rem;
+  font-size: 0.77rem;
+  color: #64748b;
+}
+
+.re-toggle-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.72rem 0.95rem;
+  border-radius: 10px;
+  background: var(--surface-1);
+  border: 1px solid var(--border-subtle);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.re-toggle-box:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+}
+
+.re-switch {
+  position: relative;
+  width: 38px;
+  height: 21px;
+  border-radius: 999px;
+  background: #262b36;
+  transition: background 0.25s var(--ease-liquid);
+  flex-shrink: 0;
+}
+
+.re-switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.25s var(--ease-liquid);
+}
+
+.re-toggle-box.on .re-switch {
+  background: var(--accent);
+}
+
+.re-toggle-box.on .re-switch::after {
+  transform: translateX(17px);
+}
+
+.re-palette-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.re-swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.48rem 0.8rem;
+  border-radius: 10px;
+  background: var(--surface-1);
+  border: 1px solid var(--border-subtle);
+  color: #e2e8f0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s var(--ease-liquid), border-color 0.2s ease;
+}
+
+.re-swatch:hover { transform: translateY(-2px); }
+.re-swatch.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.re-swatch-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  box-shadow: 0 0 8px currentColor;
+}
+
+/* --------------------------------------------------------------------------
+   7. 3D TUMBLING DICE OVERLAY ("ROLLING A PICK FOR YOU")
+   -------------------------------------------------------------------------- */
+#vexin-dice-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 7, 10, 0.92);
+  backdrop-filter: blur(10px);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  z-index: 9999;
+  animation: fadeOverlay 0.22s ease forwards;
+}
+
+@keyframes fadeOverlay {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.re-dice-scene {
+  width: 74px;
+  height: 74px;
+  perspective: 520px;
+}
+
+.re-dice-cube {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  animation: diceTumble 1.15s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+}
+
+@keyframes diceTumble {
+  0%   { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(0.92); }
+  35%  { transform: rotateX(195deg) rotateY(140deg) rotateZ(45deg) scale(1.08); }
+  70%  { transform: rotateX(320deg) rotateY(290deg) rotateZ(120deg) scale(0.98); }
+  100% { transform: rotateX(360deg) rotateY(360deg) rotateZ(360deg) scale(0.92); }
+}
+
+.re-dice-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #171b24, #0d1016);
+  border: 1.5px solid rgba(var(--accent-rgb), 0.55);
+  box-shadow: inset 0 0 16px rgba(var(--accent-rgb), 0.15);
+  display: grid;
+  place-items: center;
+  font-size: 1.35rem;
+  color: var(--accent);
+  text-shadow: 0 0 10px var(--accent-glow);
+}
+
+.re-dice-face.f1 { transform: rotateY(0deg) translateZ(37px); }
+.re-dice-face.f2 { transform: rotateY(180deg) translateZ(37px); }
+.re-dice-face.f3 { transform: rotateY(90deg) translateZ(37px); }
+.re-dice-face.f4 { transform: rotateY(-90deg) translateZ(37px); }
+.re-dice-face.f5 { transform: rotateX(90deg) translateZ(37px); }
+.re-dice-face.f6 { transform: rotateX(-90deg) translateZ(37px); }
+
+.re-dice-shadow {
+  width: 64px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, var(--accent-glow) 0%, transparent 72%);
+  animation: diceShadowPulse 1.15s ease-in-out infinite;
+}
+
+@keyframes diceShadowPulse {
+  0%, 100% { transform: scale(1); opacity: 0.85; }
+  50%      { transform: scale(0.68); opacity: 0.35; }
+}
+
+.re-dice-label {
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: #cbd5e1;
+}
+
+/* --------------------------------------------------------------------------
+   8. POLISHED AUTH MODAL (SIGN IN / CREATE ACCOUNT)
+   -------------------------------------------------------------------------- */
+#auth-modal .modal {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 95% 5%, rgba(var(--accent-rgb), 0.14), transparent 45%),
+    repeating-linear-gradient(115deg, rgba(255,255,255,0.015) 0 1px, transparent 1px 28px),
+    #0c0e12 !important;
+  border: 1px solid var(--border-strong) !important;
+  border-top: 2px solid var(--accent) !important;
+  border-radius: 18px !important;
+  animation: modalSpringIn 0.28s var(--ease-liquid) forwards;
+}
+
+@keyframes modalSpringIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}

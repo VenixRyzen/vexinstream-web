@@ -31,6 +31,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%237c5cff'/%3E%3Cstop offset='100%25' stop-color='%23ec4899'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23090a0f'/%3E%3Cpath d='M16 16 L32 48 L48 16 H39 L32 32 L25 16 Z' fill='url(%23g)'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%237c5cff'/%3E%3Cstop offset='100%25' stop-color='%23ec4899'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='%2308090e'/%3E%3Cpath d='M45 45 L90 135 L135 45 H110 L90 90 L70 45 Z' fill='url(%23g)'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./css/vexin-reanime-theme.css" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -45,7 +46,7 @@
         <span class="rail-indicator"></span>
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
       </button>
-      <button class="rail-item" data-tab="random" onclick="playRandomAnime()" title="Random Anime">
+      <button class="rail-item" data-tab="random" onclick="triggerRandomAnimeDice ? triggerRandomAnimeDice() : playRandomAnime()" title="Random Anime">
         <span class="rail-indicator"></span>
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg>
       </button>
@@ -64,6 +65,14 @@
       <button class="rail-item" data-tab="status" onclick="switchTab('status')" title="System Status">
         <span class="rail-indicator"></span>
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      </button>
+      <button class="rail-item" data-tab="guides" onclick="switchTab('guides')" title="Guides">
+        <span class="rail-indicator"></span>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5v15z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/><path d="M9 7h7M9 11h5"/></svg>
+      </button>
+      <button class="rail-item" data-tab="settings" onclick="switchTab('settings')" title="Preferences">
+        <span class="rail-indicator"></span>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
       </button>
 
       <button class="rail-item" id="rail-more-btn" onclick="toggleRailMoreDrawer()" title="More" aria-expanded="false">
@@ -349,12 +358,28 @@
         <div id="status-groups-container" class="status-groups"></div>
       </section>
 
+      <section id="view-guides" class="view-panel" hidden>
+        <div class="view-header-centered">
+          <h2>Guides</h2>
+          <p>How streaming, playback and account progression work</p>
+        </div>
+        <div id="guides-container"></div>
+      </section>
+
+      <section id="view-settings" class="view-panel" hidden>
+        <div class="view-header-centered">
+          <h2>Preferences</h2>
+          <p>Appearance, playback behaviour and performance</p>
+        </div>
+        <div id="settings-container"></div>
+      </section>
+
       <div class="announce-strip" id="announce-strip">
         <div class="announce-left">
           <span class="announce-bolt">⚡</span>
           <div>
-            <div class="announce-kicker">VEXINSTREAM v1.1.9 • SMARTER AUTO HLS &amp; LANGUAGE-LOCKED STREAMS</div>
-            <div class="announce-text">Auto HLS now races <strong>fifteen provider families</strong> with a head start for the fastest ones instead of waiting in a queue, subtitle playlists are filtered out, broken and IP-locked streams are pushed to the back, and Skip / Next stays in the audio language you picked instead of jumping from Sub to Dub. AniHQ, PahE Anime, AnimeHeaven, Mmani and AnimeSalt joined the lineup; MKissa and Senshi retired. Watch episodes ad-free via Direct HLS to earn <strong>+50 XP</strong>, unlock titles, frames &amp; banners, and climb the Global Leaderboard!</div>
+            <div class="announce-kicker">VEXINSTREAM v1.2.0 • RE:ANIME-INSPIRED VISUAL OVERHAUL</div>
+            <div class="announce-text">A fresh obsidian surface system, a liquid sidebar highlight and chamfered hero buttons. The schedule is now a <strong>week-long broadcast timeline</strong> with per-day loading, Random Anime rolls a tumbling dice launcher, and a new <strong>Preferences</strong> view plus a searchable <strong>Guides</strong> library put appearance, playback and performance controls in one place. Watch episodes ad-free via Direct HLS to earn <strong>+50 XP</strong>, unlock titles, frames &amp; banners, and climb the Global Leaderboard!</div>
           </div>
         </div>
         <div style="display:flex;gap:0.4rem;align-items:center;">
@@ -364,6 +389,7 @@
       </div>
 
       <section id="schedule-section">
+        <div id="schedule-container"></div>
         <div class="schedule-toolbar">
           <div>
             <h2 style="font-size:1.15rem;margin-bottom:0.2rem;">📅 Anime Release Schedule</h2>
@@ -667,6 +693,7 @@
   <div id="toast-stack" aria-live="polite"></div>
   <script src="./app.js"></script>
   <script src="./js/hls-tv-addon.js" defer></script>
+  <script src="./js/vexin-reanime-ui.js" defer></script>
 
 </body>
 </html>

@@ -1966,30 +1966,68 @@ function buildProxiedStreamUrl(rawUrl, referer, forceProxy = false) {
   return `${proxy}${sep}url=${encodeURIComponent(rawUrl)}${refPart}`;
 }            
 
-function rankAnivexaStreams(streams) {
-  const hasProxy = Boolean(getActiveHlsProxy());
-  return [...streams]
-    .filter((s) => s && typeof s.url === "string" && Boolean(sanitizeUrl(s.url)))
-    .sort((a, b) => {
-      const scoreStream = (s) => {
-        const t = getStreamType(s);
-        let base = t === "hls" ? 30 : (t === "dash" ? 26 : (t === "mp4" ? 20 : 10));
-        if (t === "mp4" && /[?&]for=\d+/i.test(s.url)) base -= 15; // IP-locked to Render's outbound IP
-        return base;
-      };
-      const aT = scoreStream(a);
-      const bT = scoreStream(b);
-      if (bT !== aT) return bT - aT;
-      if (!hasProxy) {
-        const aNoRef = !getStreamReferer(a) ? 8 : 0;
-        const bNoRef = !getStreamReferer(b) ? 8 : 0;
-        if (bNoRef !== aNoRef) return bNoRef - aNoRef;
-      }
-      if (Boolean(b.isActive) !== Boolean(a.isActive)) return b.isActive ? 1 : -1;
-      if (a.subtitleType === "softsub" && b.subtitleType !== "softsub") return -1;
-      if (b.subtitleType === "softsub" && a.subtitleType !== "softsub") return 1;
-      return (Number(b.priority) || 0) - (Number(a.priority) || 0);
+// Only an explicit "sub"/"dub" declaration is trusted for the audio lock.
+// Provider-native values (`jpn`, `eng`, a language code) return "" so they can
+// never cost a working stream its place in the list. Mirrors the addon's copy,
+// which overrides this one at runtime.
+function declaredAudioLang(s) {
+  if (!s || typeof s !== "object") return "";
+  for (const key of ["lang", "language", "audio", "audioLang", "audio_lang"]) {
+    const v = String(s[key] ?? "").toLowerCase().trim();
+    if (v === "sub" || v === "subbed" || v === "subtitle") return "sub";
+    if (v === "dub" || v === "dubbed") return "dub";
+  }
+  return "";
+}
+
+// Kept in sync with js/hls-tv-addon.js, which overrides window.rankAnivexaStreams
+// and is therefore what actually runs. This copy is the fallback for when the
+// addon fails to load, and the two must not drift apart.
+function rankAnivexaStreams(streams, expectedLang) {
+  if (!Array.isArray(streams)) return [];
+  const want = /^(sub|dub)$/i.test(String(expectedLang || "").trim())
+    ? String(expectedLang).trim().toLowerCase()
+    : "";
+  const candidates = streams
+    .filter((s) => s && typeof s.url === "string" && /^https?:\/\//i.test(s.url.trim()))
+    .filter((s) => getStreamType(s) !== "subtitle");
+
+  // Audio lock: drop only entries that explicitly declare the OTHER language,
+  // so a Dub button never plays a Sub track (and vice versa). If that filter
+  // would empty the list entirely, keep everything — a provider that mislabels
+  // all of its streams must stay playable rather than vanish.
+  let pool = candidates;
+  if (want) {
+    const matching = candidates.filter((s) => {
+      const declared = declaredAudioLang(s);
+      return !declared || declared === want;
     });
+    if (matching.length) pool = matching;
+  }
+
+  return pool.sort((a, b) => {
+    const score = (item) => {
+      const u = String(item && item.url ? item.url : "").toLowerCase();
+      const kind = String(getStreamType(item) || "").toLowerCase();
+      let pts = kind === "hls" ? 105 : kind === "mp4" ? 95 : kind === "dash" ? 75 : 10;
+      // Prefer hosts that serve us directly. Most Referer-gated hosts work fine
+      // through the Worker, but IP/Origin-bound signed CDNs (Ani.pm's
+      // media.settlar.io, beta.cno.to) stall Auto HLS on a 403 either way.
+      if (u.includes("animegg.org")) pts += 55;
+      if (u.includes("media.settlar.io") || u.includes("beta.cno.to")) pts -= 140;
+      // Anivexa v2.3 reports per-stream health as playlist.ok; a stream whose
+      // own playlist is known-broken must never win an Auto HLS race.
+      if (item && item.playlist && item.playlist.ok === false) pts -= 150;
+      // isActive === false means the provider itself flagged the stream down.
+      if (item && item.isActive === false) pts -= 60;
+      // Prefer streams that do NOT need a Referer header first
+      if (!getStreamReferer(item)) pts += 20;
+      if (item && item.isActive) pts += 5;
+      if (item && item.subtitleType === "softsub") pts += 3;
+      return pts + (Number(item && item.priority) || 0);
+    };
+    return score(b) - score(a);
+  });
 }
 
 function revokeSubtitleBlobs() {
@@ -2197,10 +2235,6 @@ async function resolveAnivexaWatchPayload(srv, anilistId, ep, preloadedEpMap = n
     const data = await tryFetchJson(epPath);
     const list = Array.isArray(data?.streams) ? data.streams : (Array.isArray(data?.sources) ? data.sources : []);
     if (list.length) return data;
-  }
-
-  if (srv.provider === "mkissa" && !exactEp?.id) {
-    throw new Error(`MKissa requires an episode ID from /episodes/${anilistId}`);
   }
 
   const watchPath = `/watch/${encodeURIComponent(srv.provider)}/${encodeURIComponent(anilistId)}/${encodeURIComponent(srv.lang)}/${encodeURIComponent(srv.provider)}-${encodeURIComponent(ep)}`;
@@ -2694,11 +2728,13 @@ function switchTab(tab) {
   const TAB_MAP = {
     home: "TRENDING", trending: "TRENDING", search: "SEARCH", schedule: "SCHEDULE",
     leaderboard: "LEADERBOARD", watchlist: "WATCHLIST", airing: "AIRING",
-    popular: "POPULAR", movies: "MOVIES", news: "NEWS", status: "STATUS", details: "DETAILS"
+    popular: "POPULAR", movies: "MOVIES", news: "NEWS", status: "STATUS", details: "DETAILS",
+    guides: "GUIDES", settings: "SETTINGS"
   };
   const RAIL_KEY = {
     TRENDING: "home", SEARCH: "search", SCHEDULE: "schedule", LEADERBOARD: "leaderboard",
-    WATCHLIST: "watchlist", NEWS: "news", STATUS: "status", DETAILS: "details"
+    WATCHLIST: "watchlist", NEWS: "news", STATUS: "status", DETAILS: "details",
+    GUIDES: "guides", SETTINGS: "settings"
   };
   currentTab = TAB_MAP[raw] || String(tab || "").toUpperCase();
   setActiveNavTab(currentTab);
@@ -2712,31 +2748,49 @@ function switchTab(tab) {
   const details = $("view-details");
   const news = $("view-news");
   const status = $("view-status");
+  const guides = $("view-guides");
+  const settingsView = $("view-settings");
   const hidePanel = (el) => { if (el) el.hidden = true; };
 
   if (currentTab === "NEWS") {
     content.style.display = schedule.style.display = board.style.display = "none";
     hero.style.display = "none";
-    hidePanel(details); hidePanel(status);
+    hidePanel(details); hidePanel(status); hidePanel(guides); hidePanel(settingsView);
     if (news) news.hidden = false;
     return loadAnimeNewsFeed();
   }
   if (currentTab === "STATUS") {
     content.style.display = schedule.style.display = board.style.display = "none";
     hero.style.display = "none";
-    hidePanel(details); hidePanel(news);
+    hidePanel(details); hidePanel(news); hidePanel(guides); hidePanel(settingsView);
     if (status) status.hidden = false;
     return runLiveStatusChecks();
   }
   if (currentTab === "DETAILS") {
     content.style.display = schedule.style.display = board.style.display = "none";
     hero.style.display = "none";
-    hidePanel(news); hidePanel(status);
+    hidePanel(news); hidePanel(status); hidePanel(guides); hidePanel(settingsView);
     if (details) details.hidden = false;
     return;
   }
+  if (currentTab === "GUIDES") {
+    content.style.display = schedule.style.display = board.style.display = "none";
+    hero.style.display = "none";
+    hidePanel(details); hidePanel(news); hidePanel(status); hidePanel(settingsView);
+    if (guides) guides.hidden = false;
+    if (typeof renderGuidesView === "function") renderGuidesView();
+    return;
+  }
+  if (currentTab === "SETTINGS") {
+    content.style.display = schedule.style.display = board.style.display = "none";
+    hero.style.display = "none";
+    hidePanel(details); hidePanel(news); hidePanel(status); hidePanel(guides);
+    if (settingsView) settingsView.hidden = false;
+    if (typeof renderSettingsView === "function") renderSettingsView();
+    return;
+  }
 
-  hidePanel(details); hidePanel(news); hidePanel(status);
+  hidePanel(details); hidePanel(news); hidePanel(status); hidePanel(guides); hidePanel(settingsView);
 
   // "SEARCH" is not a catalog feed — the rail's Search item focuses the header
   // input instead (loadCatalog("SEARCH") would silently render a popularity list).
@@ -2750,6 +2804,11 @@ function switchTab(tab) {
   if (currentTab === "SCHEDULE") {
     hero.style.display = content.style.display = board.style.display = "none";
     schedule.style.display = "block";
+    // The week timeline mounts into #schedule-container and hides the legacy
+    // Prev/Today/Next toolbar itself; without it, keep the legacy schedule.
+    if (typeof renderFastReanimeSchedule === "function" && $("schedule-container")) {
+      return renderFastReanimeSchedule();
+    }
     return setScheduleToday();
   }
   if (currentTab === "LEADERBOARD") {
@@ -3698,23 +3757,71 @@ async function runLiveStatusChecks() {
   const container = $("status-groups-container");
   if (!container) return;
 
-  const targets = [
+  const coreTargets = [
     { group: "VexinStream Core", id: "web", name: "VexinStream Web", url: "./catalog.json", method: "HEAD" },
     { group: "VexinStream Core", id: "anilist", name: "AniList GraphQL", url: ANILIST_API, method: "POST", body: '{"query":"{ Page(perPage:1){ media(type:ANIME){ id } } }"}' },
     { group: "VexinStream Core", id: "jikan", name: "Jikan Metadata Fallback", url: "https://api.jikan.moe/v4/anime/21", method: "GET" },
-    { group: "Streaming & Proxy", id: "anivexa", name: "Anivexa API v2.3", url: `${ANIVEXA_API_URL}/`, method: "GET" },
-    { group: "Streaming & Proxy", id: "cfproxy", name: "Cloudflare Referer Proxy", url: getActiveHlsProxy() || "https://referercloudflarevexin.venix-ryzen.workers.dev", method: "GET" },
-    { group: "Streaming & Proxy", id: "animegg", name: "AnimeGG Direct CDN", url: "https://www.animegg.org/", method: "GET", noCors: true }
+    { group: "VexinStream Core", id: "anivexa", name: "Anivexa API", url: `${ANIVEXA_API_URL}/`, method: "GET" },
+    { group: "VexinStream Core", id: "cfproxy", name: "Cloudflare Referer Proxy", url: getActiveHlsProxy() || "https://referercloudflarevexin.venix-ryzen.workers.dev", method: "GET" }
   ];
 
+  // Probe each unique Direct HLS provider via the verified /watch & /stream routes used by resolveAnivexaWatchPayload
+  const seenProviders = new Set();
+  const hlsTargets = [];
+  for (const srv of (typeof API_SERVERS !== "undefined" ? API_SERVERS : [])) {
+    const prov = String(srv?.provider || "").trim().toLowerCase();
+    if (!prov || prov === "auto" || seenProviders.has(prov)) continue;
+    seenProviders.add(prov);
+    const cleanName = String(srv.name || prov).replace(/\s*•\s*(Sub|Dub)\)/i, ")").trim();
+    const verifiedUrl = prov === "reanime"
+      ? `${ANIVEXA_API_URL}/stream/reanime/207329/sub/1`
+      : `${ANIVEXA_API_URL}/watch/${encodeURIComponent(prov)}/207329/sub/${encodeURIComponent(prov)}-1`;
+    hlsTargets.push({
+      group: "Direct HLS / Anivexa Providers",
+      id: `hls-${prov}`,
+      name: cleanName,
+      url: verifiedUrl,
+      method: "GET",
+      acceptJson404: true,
+      probeKey: `hls:${prov}`
+    });
+  }
+
+  // Probe each Embed server origin from catalog.json (deduplicated per origin so Sub/Dub share one ping)
+  const embedTargets = [];
+  for (const srv of (typeof EMBED_SERVERS !== "undefined" ? EMBED_SERVERS : [])) {
+    const rawTpl = String(srv?.template || "").trim();
+    let probeUrl = rawTpl;
+    let originKey = srv.key;
+    try {
+      const sampleUrl = rawTpl
+        .replace(/\{id\}/g, "21")
+        .replace(/\{idMal\}/g, "21")
+        .replace(/\{ep\}/g, "1")
+        .replace(/\{accent\}/g, "7c5cff");
+      const u = new URL(sampleUrl);
+      probeUrl = `${u.origin}/`;
+      originKey = `embed-origin:${u.origin}`;
+    } catch {}
+    embedTargets.push({
+      group: "Embed Player Servers",
+      id: `embed-${srv.key}`,
+      name: srv.name || srv.key,
+      url: probeUrl,
+      method: "GET",
+      noCors: true,
+      probeKey: originKey
+    });
+  }
+
+  const allTargets = [...coreTargets, ...hlsTargets, ...embedTargets];
   const hist = readStoredJson(localStorage, "vexin_status_history", {}, "object");
   const stateMap = {};
-  for (const t of targets) {
+  for (const t of allTargets) {
     const slots = Array.isArray(hist[t.id]) ? hist[t.id] : Array(24).fill("up");
     stateMap[t.id] = { ...t, ms: null, state: "checking", slots };
   }
 
-  // Paint immediately so the page renders in 0ms, then repaint per response.
   const paintStatus = () => {
     const list = Object.values(stateMap);
     const done = list.filter((r) => r.state !== "checking");
@@ -3725,27 +3832,35 @@ async function runLiveStatusChecks() {
     }
     if ($("status-overall-title")) {
       $("status-overall-title").textContent = done.length < list.length
-        ? `Checking services (${done.length}/${list.length})...`
-        : (anyDown ? "Some upstream providers degraded" : "All services are online");
+        ? `Checking ${list.length} services & servers (${done.length}/${list.length})...`
+        : (anyDown ? "Some upstream servers degraded" : `All ${list.length} services & servers online`);
     }
     if ($("status-overall-time")) $("status-overall-time").textContent = `Last updated on ${new Date().toLocaleString()}`;
 
     const groups = [...new Set(list.map((r) => r.group))];
     container.innerHTML = groups.map((g) => {
       const rows = list.filter((r) => r.group === g);
+      const upCount = rows.filter((r) => r.state === "up" || r.state === "slow").length;
+      const checkingCount = rows.filter((r) => r.state === "checking").length;
+      const groupStatusLabel = checkingCount > 0
+        ? `● Checking (${rows.length - checkingCount}/${rows.length})`
+        : `● ${upCount}/${rows.length} Online`;
+      const groupColor = checkingCount > 0 ? "#f59e0b" : (upCount === rows.length ? "#10b981" : "#f59e0b");
+
       return `<div class="status-group-card">
         <div style="display:flex;justify-content:space-between;margin-bottom:0.5rem;">
           <strong>${escapeHtml(g)}</strong>
-          <span style="color:#10b981;font-size:0.82rem;font-weight:700;">● Operationally Monitored</span>
+          <span style="color:${groupColor};font-size:0.82rem;font-weight:700;">${groupStatusLabel}</span>
         </div>
         ${rows.map((r) => {
           const upPct = Math.round((r.slots.filter((s) => s !== "down").length / r.slots.length) * 100);
-          const dot = r.state === "checking" ? "🟡" : r.state === "down" ? "🔴" : "🟢";
-          const msLabel = r.ms == null ? "pinging..." : `${r.ms} ms`;
+          const dot = r.state === "checking" ? "🟡" : r.state === "down" ? "🔴" : (r.state === "slow" ? "🟠" : "🟢");
+          const statusText = r.state === "checking" ? "checking" : (r.state === "down" ? "DOWN" : (r.state === "slow" ? "SLOW" : "UP"));
+          const msLabel = r.ms == null ? "pinging..." : `${statusText} • ${r.ms} ms`;
           return `<div class="status-service-row">
             <div class="status-service-top">
               <span>${dot} <strong>${escapeHtml(r.name)}</strong> <span style="color:#64748b;font-size:0.78rem;">${msLabel}</span></span>
-              <span style="color:#10b981;font-size:0.78rem;font-weight:700;">${upPct}% uptime</span>
+              <span style="color:${upPct >= 80 ? "#10b981" : "#f59e0b"};font-size:0.78rem;font-weight:700;">${upPct}% uptime</span>
             </div>
             <div class="status-bars">${r.slots.map((s) => `<span class="status-bar-slot ${s}"></span>`).join("")}</div>
           </div>`;
@@ -3756,34 +3871,58 @@ async function runLiveStatusChecks() {
 
   paintStatus();
 
-  // Lightweight 3.2s-bounded pings, all in parallel; each row repaints as it lands.
-  await Promise.allSettled(targets.map(async (t) => {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 3200);
-    const t0 = performance.now();
-    let state = "up";
-    try {
-      const res = await fetch(t.url, {
-        method: t.method || "GET",
-        mode: t.noCors ? "no-cors" : "cors",
-        headers: t.method === "POST" ? { "Content-Type": "application/json" } : undefined,
-        body: t.body,
-        signal: ctrl.signal
-      });
-      // An opaque (no-cors) response reports ok=false with status 0 — treat it as reachable.
-      if (!t.noCors && !res.ok && res.status >= 500) state = "down";
-    } catch {
-      state = "down";
-    } finally {
-      clearTimeout(timer);
+  const uniqueProbes = [];
+  const probeGroups = new Map();
+  for (const t of allTargets) {
+    const key = t.probeKey || t.id;
+    if (!probeGroups.has(key)) {
+      probeGroups.set(key, []);
+      uniqueProbes.push({ key, sample: t });
     }
-    const ms = Math.max(12, Math.round(performance.now() - t0));
-    if (state === "up" && ms > 1800) state = "slow";
-    const arr = Array.isArray(hist[t.id]) ? hist[t.id] : Array(23).fill("up");
-    arr.push(state);
-    hist[t.id] = arr.slice(-24);
-    stateMap[t.id] = { ...t, ms, state, slots: hist[t.id] };
-    paintStatus();
+    probeGroups.get(key).push(t);
+  }
+
+  let cursor = 0;
+  const workerCount = 4;
+  await Promise.all(Array.from({ length: workerCount }, async () => {
+    while (cursor < uniqueProbes.length) {
+      const item = uniqueProbes[cursor++];
+      const t = item.sample;
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 5000);
+      const t0 = performance.now();
+      let state = "up";
+      try {
+        const res = await fetch(t.url, {
+          method: t.method || "GET",
+          mode: t.noCors ? "no-cors" : "cors",
+          cache: "no-store",
+          headers: t.method === "POST" ? { "Content-Type": "application/json" } : undefined,
+          body: t.body,
+          signal: ctrl.signal
+        });
+        if (!t.noCors && !res.ok) {
+          const ct = (res.headers.get("content-type") || "").toLowerCase();
+          if (!(t.acceptJson404 && res.status === 404 && ct.includes("application/json"))) {
+            state = "down";
+          }
+        }
+      } catch {
+        state = "down";
+      } finally {
+        clearTimeout(timer);
+      }
+      const ms = Math.max(12, Math.round(performance.now() - t0));
+      if (state === "up" && ms > 2500) state = "slow";
+
+      for (const target of probeGroups.get(item.key)) {
+        const arr = Array.isArray(hist[target.id]) ? hist[target.id] : Array(23).fill("up");
+        arr.push(state);
+        hist[target.id] = arr.slice(-24);
+        stateMap[target.id] = { ...target, ms, state, slots: hist[target.id] };
+      }
+      paintStatus();
+    }
   }));
 
   try { localStorage.setItem("vexin_status_history", JSON.stringify(hist)); } catch {}

@@ -802,6 +802,7 @@ body.watching-mode #content-layout { display: none !important; }
   body.watching-mode #continue-section, body.watching-mode #schedule-section,
   body.watching-mode #leaderboard-section,
   body.watching-mode #view-details, body.watching-mode #view-news,
-  body.watching-mode #view-status { display: none !important; }
+  body.watching-mode #view-status, body.watching-mode #view-guides,
+  body.watching-mode #view-settings { display: none !important; }
   body.watching-mode #player-section { display: block !important; margin-top: 0.4rem !important; margin-bottom: 2rem !important; }
 }
