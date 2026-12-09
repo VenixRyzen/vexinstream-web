@@ -1564,13 +1564,16 @@ function renderGrid(list) {
       `<div class="card-body"><div class="card-title">${escapeHtml(t)}</div>`,
       `<div class="card-meta">${a.seasonYear || ""} • ${escapeHtml((a.genres || []).slice(0, 2).join(", "))}</div></div>`
     ].join("");
-    card.onclick = () => openAnimeDetails(a);
+    card.onclick = (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  openAnimeDetails(a);
+};
     const playOverlay = card.querySelector(".card-play-overlay");
     if (playOverlay) {
       playOverlay.onclick = (ev) => {
         ev.stopPropagation();
-        const h = watchHistory.find((x) => x?.id === a.id);
-        openAnime(a, h ? h.ep : 1);
+        openAnimeDetails(a);
       };
     }
     grid.appendChild(card);
@@ -1685,7 +1688,34 @@ function updateAdShieldUI(srv) {
   }
 }
 
+function setWatchingMode(active) {
+  document.body.classList.toggle("watching-mode", Boolean(active));
+  const hideSelectors = [
+    "#hero-banner",
+    ".announcement-bar",
+    "#announcement-banner",
+    "#continue-section",
+    "#catalog-layout",
+    "#browse-section",
+    "#schedule-section",
+    "#leaderboard-section",
+    "#watchlist-section",
+    "#view-details",
+    "#view-news",
+    "#view-status"
+  ];
+  for (const sel of hideSelectors) {
+    document.querySelectorAll(sel).forEach((el) => {
+      el.hidden = Boolean(active);
+    });
+  }
+  const playerSec = $("player-section");
+  if (playerSec) playerSec.hidden = !active;
+  if (active) window.scrollTo({ top: 0, behavior: "instant" });
+}
+
 function openAnime(anime, ep = 1) {
+  setWatchingMode(true);
   currentAnime = anime;
   currentEpisode = ep;
   anilistSyncedThisEp = xpAwardedThisEp = false;
@@ -1710,6 +1740,7 @@ function openAnime(anime, ep = 1) {
 }
 
 function closePlayer() {
+  setWatchingMode(false);
   ++apiLoadSeq;
   if (activeApiAbortCtrl) {
     try { activeApiAbortCtrl.abort(); } catch {}
@@ -2319,12 +2350,48 @@ async function attachHlsStream(video, streamObj, fallbackStreams = [], topSubtit
   // crossOrigin is only needed when external WebVTT tracks are attached;
   // leaving it set makes direct <video> loads fail CORS-Origin on some CDNs.
   if (!video.querySelector("track")) video.removeAttribute("crossorigin");
-  const initTimeout = setTimeout(() => {
+  const isMp4 = getStreamType(stream) === "mp4" || /\.mp4(\?|$)/i.test(rawUrl);
+  const isAnimegg = lowerUrl.includes("animegg.org");
+  const isSettlar = lowerUrl.includes("media.settlar.io");
+  const resolvedReferer =
+    getStreamReferer(stream) || (isAnimegg ? "https://www.animegg.org/" : "");
+  const proxyUrl = getActiveHlsProxy()
+    ? buildProxiedStreamUrl(rawUrl, resolvedReferer)
+    : "";
+
+  // animegg.org requires Referer via proxy (direct always fails with MediaError 4)
+  // media.settlar.io blocks Cloudflare IPs (must try direct no-referrer first)
+  const attempts = isAnimegg && proxyUrl
+    ? [{ url: proxyUrl, viaProxy: true }]
+    : isSettlar
+      ? [{ url: rawUrl, viaProxy: false }, ...(proxyUrl ? [{ url: proxyUrl, viaProxy: true }] : [])]
+      : resolvedReferer && proxyUrl
+        ? [{ url: proxyUrl, viaProxy: true }, { url: rawUrl, viaProxy: false }]
+        : [{ url: rawUrl, viaProxy: false }, ...(proxyUrl ? [{ url: proxyUrl, viaProxy: true }] : [])];
+
+  video.referrerPolicy = "no-referrer";
+  if (!video.querySelector("track")) {
+    video.removeAttribute("crossorigin");
+  }
+
+  const clearStreamTimer = () => {
+    if (window._vexinStreamTimer) {
+      clearTimeout(window._vexinStreamTimer);
+      window._vexinStreamTimer = null;
+    }
+  };
+
+  // 18s for proxied MP4 metadata buffering, 10s for HLS manifests
+  window._vexinStreamTimer = setTimeout(() => {
     if (reqId === apiLoadSeq && video.readyState === 0 && !video.error) {
       tryNextCandidate("Stream startup timeout");
     }
-  }, 4200);
-  video.addEventListener("loadedmetadata", () => clearTimeout(initTimeout), { once: true });
+  }, isMp4 ? 18000 : 10000);
+
+  video.addEventListener("loadedmetadata", clearStreamTimer, { once: true });
+  video.addEventListener("canplay", clearStreamTimer, { once: true });
+  video.addEventListener("playing", clearStreamTimer, { once: true });
+  video.addEventListener("error", clearStreamTimer, { once: true });
 
   const applyCustomXhrHeaders = (xhr) => {
     Object.entries(extraHeaders).forEach(([k, v]) => {
@@ -2589,6 +2656,7 @@ function showCatalogView() {
 }
 
 function switchTab(tab) {
+  setWatchingMode(false);
   // The left rail uses lowercase data-tab values; normalise them to the app's
   // tab names so both the rail and the header/mobile nav drive the same state.
   const raw = String(tab || "").toLowerCase();

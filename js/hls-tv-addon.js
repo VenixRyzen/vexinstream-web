@@ -1,6 +1,7 @@
 /* ==========================================================================
-   VexinStream vexin-v1.1.3 — HLS stream-kind/ranking fixes, TV Remote Mode
-   and the PWA TV/App install modal.
+   VexinStream vexin-v1.1.6 — HLS stream-kind/ranking fixes, TV Remote Mode
+   and the PWA TV/App install modal. Watching-mode isolation, stream timer
+   centralization, animegg proxy-only routing, settlar.io direct-first.
 
    Loaded after app.js (see index.html). app.js is a classic script, so its
    top-level `function` declarations are properties of `window` and can be

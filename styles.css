@@ -789,3 +789,14 @@ body.lite-fx .modal-box, body.lite-fx #hero-banner, body.lite-fx .franchise-card
   /* keep the show-sidebar FAB clear of the fixed mobile bottom nav */
   .rail-show-fab { left: 10px; bottom: calc(72px + env(safe-area-inset-bottom)); }
 }
+
+@media (min-width: 769px) {
+  body.watching-mode #hero-banner, body.watching-mode .announce-strip,
+  body.watching-mode #continue-section, body.watching-mode #catalog-layout,
+  body.watching-mode #browse-section, body.watching-mode #schedule-section,
+  body.watching-mode #leaderboard-section, body.watching-mode #watchlist-section,
+  body.watching-mode #view-details, body.watching-mode #view-news,
+  body.watching-mode #view-status { display: none !important; }
+  body.watching-mode #player-section { display: block !important; margin-top: 0.4rem !important; margin-bottom: 2rem !important; }
+  body.watching-mode body { overflow: hidden; }
+}
