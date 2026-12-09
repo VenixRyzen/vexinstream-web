@@ -1,5 +1,5 @@
 {
-  "version": "1.2.3",
+  "version": "1.2.4",
   "xpPerEpisode": 50,
   "baseGenres": ["Action","Adventure","Comedy","Drama","Fantasy","Horror","Mecha","Music","Mystery","Psychological","Romance","Sci-Fi","Slice of Life","Sports","Supernatural","Thriller"],
   "accentHex": {"purple":"7c5cff","cyan":"06b6d4","crimson":"ef4444","emerald":"10b981","amber":"f59e0b","pink":"ec4899"},

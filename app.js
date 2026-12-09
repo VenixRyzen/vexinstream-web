@@ -2082,6 +2082,9 @@ async function resolveTrackSrc(subUrl, signal) {
     activeSubtitleBlobs.push(blobUrl);
     return blobUrl;
   };
+  // anikoto's caption host is Referer-gated: a bare fetch of these two hosts is
+  // always refused, so the Worker has to be told which origin to present.
+  const inferredRef = /mysubsplay\.com|emeralddrift\.world/i.test(cleanUrl) ? "https://anikoto.to/" : "";
   try {
     const res = await fetchWithTimeout(cleanUrl, { signal }, 10000);
     if (res.ok) return toBlob(await res.text());
@@ -2089,9 +2092,9 @@ async function resolveTrackSrc(subUrl, signal) {
   // A cross-origin .vtt that fails here was almost certainly refused by CORS
   // rather than missing, so retry it through the Worker and serve it from this
   // origin. Same-origin .vtt already returned above and is never proxied.
-  if (!isSrt) {
+  if (!isSrt || inferredRef) {
     try {
-      const proxied = buildProxiedStreamUrl(cleanUrl, "", true);
+      const proxied = buildProxiedStreamUrl(cleanUrl, inferredRef, true);
       if (proxied !== cleanUrl) {
         const res = await fetchWithTimeout(proxied, { signal }, 10000);
         if (res.ok) return toBlob(await res.text());
@@ -2106,7 +2109,13 @@ async function attachSubtitleTracks(video, subtitles, reqId = apiLoadSeq, signal
   video.querySelectorAll("track").forEach((t) => t.remove());
   if (!Array.isArray(subtitles) || !subtitles.length) return;
   const preferredSubLang = (localStorage.getItem("vexin_sub_lang") || "").toLowerCase();
-  const validSubs = subtitles.filter((s) => Boolean(sanitizeUrl(s?.url)));
+  // Thumbnail storyboards and metadata tracks arrive in the same list as real
+  // captions; a <track> for either shows up as an empty caption option.
+  const validSubs = subtitles.filter((s) =>
+    Boolean(sanitizeUrl(s?.url)) &&
+    !/thumbnails\.vtt/i.test(String(s.url)) &&
+    String(s.kind || "").toLowerCase() !== "metadata"
+  );
   const resolved = await Promise.all(validSubs.map(async (sub, i) => ({
     sub,
     i,
@@ -2193,7 +2202,7 @@ const AUTO_HLS_STAGGER_MS = 120;
 // none of the three carries the title. The whole race is capped so one slow
 // provider cannot hold the player open indefinitely.
 const AUTO_HLS_FAST_PROVIDERS = ["anikoto", "mmani", "animeheaven"];
-const AUTO_HLS_TIMEOUT_MS = 8000;
+const AUTO_HLS_TIMEOUT_MS = 12000;
 
 function autoHlsStartDelay(provider) {
   const first = AUTO_HLS_WAVES[0].indexOf(provider);
@@ -2204,72 +2213,91 @@ function autoHlsStartDelay(provider) {
 }
 
 async function resolveAutoHlsPayload(lang, anilistId, ep, signal = null) {
-  const epMap = await fetchAllProviderEpisodesCached(anilistId, signal);
-  const candidates = API_SERVERS.filter((s) => {
-    if (s.provider === "auto" || s.lang !== lang) return false;
-    if (!epMap) return true;
-    const block = epMap[s.provider];
-    return Boolean(block?.episodes?.[lang]?.length);
-  });
-
-  if (!candidates.length) {
-    throw new Error(`No Anivexa HLS providers have ${lang.toUpperCase()} episodes for AniList ${anilistId}`);
-  }
-
-  // Prefer the fast three. If none of them carries this title the full candidate
-  // list is raced instead, so a provider that is merely slow never turns into a
-  // "no Direct HLS" dead end.
-  const fast = candidates.filter((s) => AUTO_HLS_FAST_PROVIDERS.includes(s.provider));
-  const raced = fast.length ? fast : candidates;
-
-  logDebug(`Auto HLS racing ${raced.map((c) => c.provider).join(", ")} (${lang.toUpperCase()})...`);
   const extraFallbacks = [];
   let winnerDelivered = false;
+  let timedOut = false;
 
-  const tasks = raced.map(async (cand) => {
-    const stagger = autoHlsStartDelay(cand.provider);
-    if (stagger) await new Promise((r) => setTimeout(r, stagger));
-    if (signal?.aborted) throw new Error(`${cand.name}: cancelled`);
-    const res = await resolveAnivexaWatchPayload(cand, anilistId, ep, epMap, signal);
-    const raw = Array.isArray(res?.streams) ? res.streams : (Array.isArray(res?.sources) ? res.sources : []);
-    // Pass the requested audio language so ranking drops streams that declare
-    // the other one instead of handing a Dub request a Sub stream.
-    const streams = rankAnivexaStreams(raw, lang);
-    const direct = streams.filter((s) => getStreamType(s) !== "embed");
-    if (!direct.length) throw new Error(`${cand.name}: no direct HLS`);
-    if (!getActiveHlsProxy() && direct.every((s) => Boolean(getStreamReferer(s)))) {
-      throw new Error(`${cand.name}: requires Referer proxy`);
-    }
-    const tagged = direct.map((s) => ({
-      ...s,
-      server: s.server || cand.name,
-      subtitles: s.subtitles || res.subtitles || []
-    }));
-    if (winnerDelivered) {
-      extraFallbacks.push(...tagged);
-    }
-    return { ...res, streams: tagged, _matchedServer: cand.name, _extraFallbacks: extraFallbacks };
-  });
-
+  // One ceiling for the whole resolver. Whichever stage is running when it fires
+  // loses, so Auto HLS can never hold the player open past the cap.
   let autoHlsTimer = null;
-  const timeoutGuard = new Promise((_, reject) => {
-    autoHlsTimer = setTimeout(
-      () => reject(new Error(`Auto HLS timed out after ${AUTO_HLS_TIMEOUT_MS} ms`)),
-      AUTO_HLS_TIMEOUT_MS
-    );
+  const ceiling = new Promise((_, reject) => {
+    autoHlsTimer = setTimeout(() => {
+      timedOut = true;
+      reject(new Error(`Auto HLS timed out after ${AUTO_HLS_TIMEOUT_MS} ms`));
+    }, AUTO_HLS_TIMEOUT_MS);
   });
 
-  let winner;
+  const raceProviders = async (candidates, epMap, skipEpMap) => {
+    logDebug(`Auto HLS racing ${candidates.map((c) => c.provider).join(", ")} (${lang.toUpperCase()})...`);
+    const tasks = candidates.map(async (cand) => {
+      const stagger = autoHlsStartDelay(cand.provider);
+      if (stagger) await new Promise((r) => setTimeout(r, stagger));
+      if (signal?.aborted) throw new Error(`${cand.name}: cancelled`);
+      const res = await resolveAnivexaWatchPayload(cand, anilistId, ep, epMap, signal, skipEpMap);
+      const raw = Array.isArray(res?.streams) ? res.streams : (Array.isArray(res?.sources) ? res.sources : []);
+      // Pass the requested audio language so ranking drops streams that declare
+      // the other one instead of handing a Dub request a Sub stream.
+      const streams = rankAnivexaStreams(raw, lang);
+      const direct = streams.filter((s) => getStreamType(s) !== "embed");
+      if (!direct.length) throw new Error(`${cand.name}: no direct HLS`);
+      if (!getActiveHlsProxy() && direct.every((s) => Boolean(getStreamReferer(s)))) {
+        throw new Error(`${cand.name}: requires Referer proxy`);
+      }
+      const tagged = direct.map((s) => ({
+        ...s,
+        server: s.server || cand.name,
+        subtitles: s.subtitles || res.subtitles || []
+      }));
+      if (winnerDelivered) {
+        extraFallbacks.push(...tagged);
+      }
+      return { ...res, streams: tagged, _matchedServer: cand.name, _extraFallbacks: extraFallbacks };
+    });
+    const winner = await Promise.any([...tasks, ceiling]);
+    winnerDelivered = true;
+    return winner;
+  };
+
   try {
-    winner = await Promise.any([...tasks, timeoutGuard]);
+    // Stage 1: the live-confirmed three, raced with the /episodes/:id map
+    // skipped. That call is the ~19s cold-start bottleneck and the fast
+    // providers do not need it to answer.
+    const fastSrvs = API_SERVERS.filter(
+      (s) => s.provider !== "auto" && s.lang === lang && AUTO_HLS_FAST_PROVIDERS.includes(s.provider)
+    );
+    if (fastSrvs.length) {
+      try {
+        return await raceProviders(fastSrvs, null, true);
+      } catch (fastErr) {
+        if (signal?.aborted) throw fastErr;
+        logDebug(`Auto HLS fast stage failed: ${fastErr?.message || fastErr}`);
+      }
+    }
+
+    // Stage 2: everything else, now with the episode map so availability can
+    // narrow the list. Whatever is left of the ceiling applies.
+    const epMap = await Promise.race([fetchAllProviderEpisodesCached(anilistId, signal), ceiling]);
+    const fallbackPool = API_SERVERS.filter((s) => {
+      if (s.provider === "auto" || s.lang !== lang) return false;
+      if (s.provider === "animeonsen") return false; // DASH-only; slow to hand back a playable stream
+      if (AUTO_HLS_FAST_PROVIDERS.includes(s.provider)) return false;
+      if (!epMap) return true;
+      return Boolean(epMap[s.provider]?.episodes?.[lang]?.length);
+    });
+    if (!fallbackPool.length) {
+      throw new Error(`No Anivexa HLS providers have ${lang.toUpperCase()} episodes for AniList ${anilistId}`);
+    }
+    return await raceProviders(fallbackPool, epMap, false);
+  } catch (err) {
+    // Promise.any reports "All promises were rejected", which hides the one
+    // reason worth logging.
+    throw timedOut ? new Error(`Auto HLS timed out after ${AUTO_HLS_TIMEOUT_MS} ms`) : err;
   } finally {
     clearTimeout(autoHlsTimer);
   }
-  winnerDelivered = true;
-  return winner;
 }
 
-async function resolveAnivexaWatchPayload(srv, anilistId, ep, preloadedEpMap = null, signal = null) {
+async function resolveAnivexaWatchPayload(srv, anilistId, ep, preloadedEpMap = null, signal = null, skipEpMap = false) {
   if (srv.provider === "auto") {
     return await resolveAutoHlsPayload(srv.lang, anilistId, ep, signal);
   }
@@ -2280,7 +2308,10 @@ async function resolveAnivexaWatchPayload(srv, anilistId, ep, preloadedEpMap = n
     return await fetchJsonWithTimeout(url, { headers: { Accept: "application/json" }, signal }, timeout);
   };
 
-  const epMap = preloadedEpMap || await fetchAllProviderEpisodesCached(anilistId, signal);
+  // skipEpMap: the /episodes/:id map is the ~19s cold-start bottleneck, so a
+  // caller that only needs one provider can opt out and go straight to the
+  // provider's own route.
+  const epMap = preloadedEpMap || (skipEpMap ? null : await fetchAllProviderEpisodesCached(anilistId, signal));
   const provBlock = epMap?.[srv.provider];
   if (provBlock?.error && !provBlock?.episodes) {
     throw new Error(typeof provBlock.error === "string" ? provBlock.error : `${srv.name} unavailable for this title`);
@@ -2315,6 +2346,47 @@ async function resolveAnivexaWatchPayload(srv, anilistId, ep, preloadedEpMap = n
   if (list.length) return data;
 
   throw new Error(`No streams returned on ${srv.name}`);
+}
+
+// A non-auto Direct HLS server can fail on a title the fast providers still
+// carry. Those three answer without the /episodes/:id map, so one bounded walk
+// is worth it before dropping all the way to an embed.
+async function tryWorkingHlsFailover(failedProvider, lang, anilistId, ep, outerSignal = null) {
+  const order = AUTO_HLS_FAST_PROVIDERS.filter((p) => p !== failedProvider);
+  if (!order.length) return null;
+
+  const ctrl = new AbortController();
+  const relay = () => { try { ctrl.abort(); } catch {} };
+  if (outerSignal) {
+    if (outerSignal.aborted) return null;
+    outerSignal.addEventListener("abort", relay, { once: true });
+  }
+  // The failover is best-effort: it must not outlive the Auto HLS ceiling.
+  const budget = setTimeout(relay, AUTO_HLS_TIMEOUT_MS);
+
+  try {
+    for (const provider of order) {
+      if (ctrl.signal.aborted) return null;
+      const srv = API_SERVERS.find((s) => s.provider === provider && s.lang === lang);
+      if (!srv) continue;
+      try {
+        const payload = await resolveAnivexaWatchPayload(srv, anilistId, ep, null, ctrl.signal, true);
+        const raw = Array.isArray(payload?.streams) ? payload.streams : (Array.isArray(payload?.sources) ? payload.sources : []);
+        const streams = rankAnivexaStreams(raw, lang).filter((s) => getStreamType(s) !== "embed");
+        if (!streams.length) continue;
+        if (!getActiveHlsProxy() && streams.every((s) => Boolean(getStreamReferer(s)))) continue;
+        const tagged = streams.map((s) => ({ ...s, server: s.server || srv.name, subtitles: s.subtitles || payload.subtitles || [] }));
+        logDebug(`HLS failover: ${srv.name} served the episode after ${failedProvider} failed.`);
+        return { srv, streams: tagged, subtitles: tagged[0].subtitles || payload.subtitles || [] };
+      } catch (e) {
+        logDebug(`HLS failover ${srv.name}: ${e?.message || e}`);
+      }
+    }
+    return null;
+  } finally {
+    clearTimeout(budget);
+    if (outerSignal) outerSignal.removeEventListener("abort", relay);
+  }
 }
 
 async function loadApiServer(idx, retry = 0, seq = null) {
@@ -2397,6 +2469,28 @@ async function loadApiServer(idx, retry = 0, seq = null) {
         if (reqId === apiLoadSeq && currentAnime) loadApiServer(nextIdx, retry + 1, reqId);
       }, 300);
     }
+
+    // Before giving up on Direct HLS, let the live-confirmed fast providers try
+    // the same episode: the server that just failed is often the only one with a
+    // stale route, not the only one carrying the title.
+    if (srv.provider !== "auto") {
+      const failover = await tryWorkingHlsFailover(srv.provider, srv.lang, currentAnime.id, currentEpisode, abortCtrl.signal);
+      if (failover && reqId === apiLoadSeq && currentAnime && !abortCtrl.signal.aborted) {
+        const fs = failover.streams;
+        box.style.display = "none";
+        video.style.display = "block";
+        $("hls-hotkey-bar").style.display = "block";
+        $("now-playing-meta").textContent = `Episode ${currentEpisode} • Server: ${failover.srv.name}`;
+        logDebug(`Anivexa failover [${srv.name} → ${failover.srv.name}]`);
+        attachSubtitleTracks(video, fs[0].subtitles || failover.subtitles, reqId, abortCtrl.signal);
+        await attachHlsStream(video, fs[0], fs.slice(1), failover.subtitles, 0, reqId, []);
+        if (reqId !== apiLoadSeq || !currentAnime) return;
+        saveWatchHistory(currentAnime, currentEpisode);
+        return;
+      }
+      if (reqId !== apiLoadSeq || !currentAnime || abortCtrl.signal.aborted) return;
+    }
+
     if (preferDirectHls && EMBED_SERVERS.length) {
       const embIdx = srv.lang === "dub" ? Math.max(0, EMBED_SERVERS.findIndex((s) => s.lang === "dub")) : 0;
       pushToast(`ℹ️ No Direct HLS available for this episode — switched to <strong>${escapeHtml(EMBED_SERVERS[embIdx].name)}</strong>.`);
@@ -2602,6 +2696,13 @@ async function attachHlsStream(video, streamObj, fallbackStreams = [], topSubtit
       if (!d?.fatal) return;
       const code = d.response?.code || 0;
       if (code === 401 || code === 403 || code === 404 || code === 410) {
+        // media.settlar.io / beta.cno.to sign their URLs to the IP that asked for
+        // them, so neither this browser nor the Worker can replay one. Mark both
+        // transport attempts spent so the candidate is skipped instead of paying
+        // for a direct→proxy→candidate chain that cannot succeed.
+        if (code === 403 && /media\.settlar\.io|beta\.cno\.to/i.test(String(sObj.url || ""))) {
+          sObj._triedDirect = sObj._triedProxy = true;
+        }
         return tryNextCandidate(`HTTP ${code}`);
       }
       if (d.type === Hls.ErrorTypes.NETWORK_ERROR && netRetries < 1) {
