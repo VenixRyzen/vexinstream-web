@@ -178,6 +178,7 @@
               <button class="secondary" onclick="changeEpisode(-1)">← Prev</button>
               <button class="secondary" onclick="changeEpisode(1, true)">Next →</button>
               <button class="secondary" onclick="togglePlayerFullscreen()" title="Toggle Fullscreen">⛶ Fullscreen</button>
+              <button class="secondary" id="player-details-btn" onclick="openCurrentAnimeDetails()" title="Anime Details &amp; Related Seasons">ⓘ Details</button>
               <button class="secondary" id="watchlist-toggle-btn" onclick="toggleWatchlist()">+ My List</button>
               <button class="secondary" onclick="toggleConsole()">Logs</button>
               <button class="secondary" onclick="closePlayer()">✕ Close</button>
@@ -352,8 +353,8 @@
         <div class="announce-left">
           <span class="announce-bolt">⚡</span>
           <div>
-            <div class="announce-kicker">VEXINSTREAM v1.1.7 • STREAM RELIABILITY &amp; DETAILS VIEW ISOLATION</div>
-            <div class="announce-text">12-provider stampede fix, improved episode ID guessing, animegg proxy routing, settlar.io direct-first HLS, and staggered Auto HLS races. Watch episodes ad-free via Direct HLS to earn <strong>+50 XP</strong>, unlock titles, frames &amp; banners, and climb the Global Leaderboard!</div>
+            <div class="announce-kicker">VEXINSTREAM v1.1.8 • PLAYER DETAILS &amp; WATCHING-MODE ISOLATION</div>
+            <div class="announce-text">New <strong>ⓘ Details</strong> button inside the player, catalog &amp; announcement strip now stay hidden while watching on every screen width, proxy-aware HLS/DASH/MP4 stream detection, broken-playlist down-ranking in Auto HLS, and the TV/HLS addon updates instantly on reload. Watch episodes ad-free via Direct HLS to earn <strong>+50 XP</strong>, unlock titles, frames &amp; banners, and climb the Global Leaderboard!</div>
           </div>
         </div>
         <div style="display:flex;gap:0.4rem;align-items:center;">

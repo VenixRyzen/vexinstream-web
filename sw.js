@@ -1,6 +1,6 @@
-const CACHE_NAME = "vexin-v1.1.7";
+const CACHE_NAME = "vexin-v1.1.8";
 const STATIC_ASSETS = ["./", "./index.html", "./styles.css", "./app.js", "./js/hls-tv-addon.js", "./catalog.json", "./manifest.json"];
-const NETWORK_FIRST_PATHS = /\/(index\.html|styles\.css|app\.js|catalog\.json)?$/;
+const NETWORK_FIRST_PATHS = /\/(index\.html|styles\.css|app\.js|catalog\.json|js\/hls-tv-addon\.js)?$/;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS)).catch(() => {}));

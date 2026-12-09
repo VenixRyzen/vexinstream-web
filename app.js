@@ -1692,14 +1692,11 @@ function setWatchingMode(active) {
   document.body.classList.toggle("watching-mode", Boolean(active));
   const hideSelectors = [
     "#hero-banner",
-    ".announcement-bar",
-    "#announcement-banner",
+    ".announce-strip",
     "#continue-section",
-    "#catalog-layout",
-    "#browse-section",
+    "#content-layout",
     "#schedule-section",
     "#leaderboard-section",
-    "#watchlist-section",
     "#view-details",
     "#view-news",
     "#view-status"
@@ -2345,34 +2342,19 @@ async function attachHlsStream(video, streamObj, fallbackStreams = [], topSubtit
   };
 
   // Fast-fail: if the candidate has produced no metadata at all (readyState 0)
-  // after ~4s, treat it as dead — e.g. an Ani.pm signed URL returning 403 —
-  // instead of letting the anti-buffer watchdog grind for ~25s.
+  // after ~10s (18s for MP4), treat it as dead — e.g. an Ani.pm signed URL
+  // returning 403 — instead of letting the anti-buffer watchdog grind for ~25s.
+  // Proxy-vs-direct ordering is already decided further up by `useProxyNow`
+  // (proxy first only when the stream needs a Referer), and the rest is covered
+  // by tryNextCandidate()'s staged two-way fallback: proxied -> direct, then
+  // direct -> proxy via _forceProxy. That handles animegg.org (Referer required,
+  // so proxy first) and media.settlar.io (direct-first, proxy as the retry)
+  // without a second, duplicate attempt list.
   // crossOrigin is only needed when external WebVTT tracks are attached;
   // leaving it set makes direct <video> loads fail CORS-Origin on some CDNs.
-  if (!video.querySelector("track")) video.removeAttribute("crossorigin");
-  const isMp4 = getStreamType(stream) === "mp4" || /\.mp4(\?|$)/i.test(rawUrl);
-  const isAnimegg = lowerUrl.includes("animegg.org");
-  const isSettlar = lowerUrl.includes("media.settlar.io");
-  const resolvedReferer =
-    getStreamReferer(stream) || (isAnimegg ? "https://www.animegg.org/" : "");
-  const proxyUrl = getActiveHlsProxy()
-    ? buildProxiedStreamUrl(rawUrl, resolvedReferer)
-    : "";
-
-  // animegg.org requires Referer via proxy (direct always fails with MediaError 4)
-  // media.settlar.io blocks Cloudflare IPs (must try direct no-referrer first)
-  const attempts = isAnimegg && proxyUrl
-    ? [{ url: proxyUrl, viaProxy: true }]
-    : isSettlar
-      ? [{ url: rawUrl, viaProxy: false }, ...(proxyUrl ? [{ url: proxyUrl, viaProxy: true }] : [])]
-      : resolvedReferer && proxyUrl
-        ? [{ url: proxyUrl, viaProxy: true }, { url: rawUrl, viaProxy: false }]
-        : [{ url: rawUrl, viaProxy: false }, ...(proxyUrl ? [{ url: proxyUrl, viaProxy: true }] : [])];
-
   video.referrerPolicy = "no-referrer";
-  if (!video.querySelector("track")) {
-    video.removeAttribute("crossorigin");
-  }
+  if (!video.querySelector("track")) video.removeAttribute("crossorigin");
+  const isMp4 = streamType === "mp4" || /\.mp4(\?|$)/i.test(String(sObj.url || ""));
 
   const clearStreamTimer = () => {
     if (window._vexinStreamTimer) {
@@ -3480,8 +3462,22 @@ function toggleSidebarHidden(hide) {
 /* --------------------------------------------------------------------------
    Anime Details view + chronologically ordered franchise strip
    -------------------------------------------------------------------------- */
+// "ⓘ Details" button inside the player: remember what is playing, shut the
+// player down cleanly (closePlayer() restores #player-section's inline
+// display and clears currentAnime), then open the Details view for it.
+function openCurrentAnimeDetails() {
+  const anime = currentAnime;
+  if (!anime?.id) return;
+  closePlayer();
+  openAnimeDetails(anime);
+}
+
 async function openAnimeDetails(anime) {
   if (!anime?.id) return;
+  // Entering the Details view must not leave a stream playing (with audio)
+  // behind it: setWatchingMode(false) only un-hides the catalog, and
+  // #player-section's inline display is restored solely by closePlayer().
+  if (currentAnime) closePlayer();
   switchTab("details");
   _showSpoilerTags = false;
   const box = $("details-container");

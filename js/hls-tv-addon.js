@@ -1,5 +1,5 @@
 /* ==========================================================================
-   VexinStream vexin-v1.1.6 — HLS stream-kind/ranking fixes, TV Remote Mode
+   VexinStream — HLS stream-kind/ranking fixes, TV Remote Mode
    and the PWA TV/App install modal. Watching-mode isolation, stream timer
    centralization, animegg proxy-only routing, settlar.io direct-first.
 
@@ -63,9 +63,24 @@
     return "";
   }
 
+  // A proxied URL (Cloudflare Worker ?url=<encoded target>) hides the real
+  // target's extension behind an encoded query parameter, so a kind check that
+  // only reads the outer URL would misfile an .m3u8/.mp4 as "embed". Decode the
+  // inner target (one level) and let the caller test it too.
+  function unwrapProxyTargetUrl(raw) {
+    try {
+      const inner = new URL(String(raw || "")).searchParams.get("url");
+      return inner ? String(inner).toLowerCase() : "";
+    } catch {
+      return "";
+    }
+  }
+
   function detectStreamKind(s) {
     const t = String(s?.type || "").toLowerCase().trim();
-    const u = String(s?.url || "").toLowerCase();
+    const outer = String(s?.url || "").toLowerCase();
+    const inner = unwrapProxyTargetUrl(s?.url || "");
+    const u = inner ? `${outer} ${inner}` : outer;
     if (t === "hls" || u.includes(".m3u8")) return "hls";
     if (t === "dash" || u.includes(".mpd")) return "dash";
     if (t === "mp4" || /\.mp4(\?|$)/i.test(u)) return "mp4";
@@ -99,6 +114,9 @@
           // links (Ani.pm on media.settlar.io) otherwise stall Auto HLS on 403.
           if (u.includes("animegg.org")) pts += 45;
           if (u.includes("media.settlar.io")) pts -= 65;
+          // Anivexa v2.3 reports per-stream health as playlist.ok; a stream whose
+          // own playlist is known-broken should not win an Auto HLS race.
+          if (item?.playlist && item.playlist.ok === false) pts -= 40;
           // Prefer streams that do NOT need a Referer header first
           if (!extractReferer(item)) pts += 15;
           if (item.isActive) pts += 4;

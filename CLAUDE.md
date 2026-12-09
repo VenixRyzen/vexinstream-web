@@ -4,7 +4,7 @@
 **Project:** VexinStream  
 **Creator / Maintainer:** VenixRyzen  
 **Project Nature:** Personal passion project (non-commercial)  
-**Current Release:** `vexin-v1.1.7`  
+**Current Release:** `vexin-v1.1.8`  
 **Application Type:** Zero-build static web application / Progressive Web App (PWA)  
 **Frontend Hosting:** Render (`https://vexinstream-web.onrender.com`)  
 **Primary Frontend:** HTML, CSS, Vanilla JavaScript  
@@ -374,6 +374,8 @@ All features listed below are active parts of VexinStream and must remain functi
 - [x] Applied Supabase daily rate limits (`1,500 XP/day`, `90s` cooldown, Level 50+ / 2 banner uploads per 24h) and removed broad bucket-wide `SELECT` listing policies on `banners`.
 - [x] Applied Re:Anime-inspired UI layout, audio filter pills, sidebar mini-schedule, and mobile touch/fullscreen improvements.
 - [x] Removed the legacy `DEV_SECRET_CODE` (`"venixdev"`) from `app.js` and gated `openDevModal()` on `supabaseProfile.is_dev !== true`.
+- [x] **v1.1.8 player & watching-mode adaptation:** repaired `attachHlsStream()`'s startup fast-fail block (it referenced undefined `stream`/`rawUrl`/`lowerUrl`, throwing on every call — proxy/direct routing and staged fallbacks live in `useProxyNow` + `tryNextCandidate()`); added the `ⓘ Details` player button (`openCurrentAnimeDetails()`, which `closePlayer()`s first so a stream never keeps playing behind the Details view); pointed `setWatchingMode()` and the `body.watching-mode` CSS at the real selectors (`#content-layout`, `.announce-strip`) and made catalog/strip isolation work at every width; `js/hls-tv-addon.js` now decodes proxied `?url=` targets in `detectStreamKind()` and down-ranks streams whose Anivexa `playlist.ok === false`; `sw.js` serves the addon network-first.
+  - **Unverified:** this release has not been exercised in a real browser yet; playback is confirmed structurally, not live.
 
 ## 8.2 Remaining tasks (bump the cache version on every code edit)
 
