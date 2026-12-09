@@ -1,16 +1,36 @@
-const CACHE_NAME = "vexin-v1.2.4";
+const CACHE_NAME = "vexin-v1.2.5";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
   "./css/vexin-reanime-theme.css",
-  "./app.js",
+  "./js/00-config.js",
+  "./js/01-state.js",
+  "./js/02-utils.js",
+  "./js/03-catalog-config.js",
+  "./js/04-cosmetics.js",
+  "./js/05-supabase.js",
+  "./js/06-app-shell.js",
+  "./js/07-discovery.js",
+  "./js/08-schedule-sandbox.js",
+  "./js/09-player-shell.js",
+  "./js/10-stream-utils.js",
+  "./js/11-streaming.js",
+  "./js/12-hls-player.js",
+  "./js/13-navigation.js",
+  "./js/14-account.js",
+  "./js/15-player-extras.js",
+  "./js/16-rail-litefx.js",
+  "./js/17-details.js",
+  "./js/18-status.js",
+  "./js/19-news.js",
+  "./js/20-init.js",
   "./js/hls-tv-addon.js",
   "./js/vexin-reanime-ui.js",
   "./catalog.json",
   "./manifest.json"
 ];
-const NETWORK_FIRST_PATHS = /\/(index\.html|styles\.css|app\.js|catalog\.json|js\/hls-tv-addon\.js|js\/vexin-reanime-ui\.js|css\/vexin-reanime-theme\.css)?$/;
+const NETWORK_FIRST_PATHS = /\/(index\.html|styles\.css|catalog\.json|js\/.+\.js|css\/vexin-reanime-theme\.css)?$/;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS)).catch(() => {}));

@@ -377,8 +377,8 @@
         <div class="announce-left">
           <span class="announce-bolt">⚡</span>
           <div>
-            <div class="announce-kicker">VEXINSTREAM v1.2.4 • 12s AUTO HLS CEILING, HLS-FIRST FAILOVER &amp; CLEAN SUBTITLES</div>
-            <div class="announce-text">Auto HLS now skips the slow episode-map lookup for <strong>Anikoto</strong>, <strong>Mmani</strong> and <strong>AnimeHeaven</strong> and holds a hard <strong>12-second</strong> ceiling, so a slow provider can no longer keep the player spinning. When a Direct HLS server fails, the fast three get one attempt at the same episode before the app drops to an embed. IP-locked CDNs that reject playback stop costing a retry chain, and thumbnail storyboards no longer appear as empty caption tracks. Watch episodes ad-free via Direct HLS to earn <strong>+50 XP</strong> and climb the Global Leaderboard!</div>
+            <div class="announce-kicker">VEXINSTREAM v1.2.5 • MODULAR JS SPLIT</div>
+            <div class="announce-text"><code>app.js</code> is now split into 21 ordered modules under <code>/js</code> — config, state, utils, catalog, cosmetics, Supabase, shell, discovery, schedule, player, streaming, HLS, navigation, account, details, status, news and init — loaded in the same order with the same behaviour. Nothing changed on the surface; episode playback, XP and cosmetics all work exactly as before. Watch episodes ad-free via Direct HLS to earn <strong>+50 XP</strong> and climb the Global Leaderboard!</div>
           </div>
         </div>
         <div style="display:flex;gap:0.4rem;align-items:center;">
@@ -690,7 +690,27 @@
   </div>
 
   <div id="toast-stack" aria-live="polite"></div>
-  <script src="./app.js"></script>
+  <script src="./js/00-config.js"></script>
+  <script src="./js/01-state.js"></script>
+  <script src="./js/02-utils.js"></script>
+  <script src="./js/03-catalog-config.js"></script>
+  <script src="./js/04-cosmetics.js"></script>
+  <script src="./js/05-supabase.js"></script>
+  <script src="./js/06-app-shell.js"></script>
+  <script src="./js/07-discovery.js"></script>
+  <script src="./js/08-schedule-sandbox.js"></script>
+  <script src="./js/09-player-shell.js"></script>
+  <script src="./js/10-stream-utils.js"></script>
+  <script src="./js/11-streaming.js"></script>
+  <script src="./js/12-hls-player.js"></script>
+  <script src="./js/13-navigation.js"></script>
+  <script src="./js/14-account.js"></script>
+  <script src="./js/15-player-extras.js"></script>
+  <script src="./js/16-rail-litefx.js"></script>
+  <script src="./js/17-details.js"></script>
+  <script src="./js/18-status.js"></script>
+  <script src="./js/19-news.js"></script>
+  <script src="./js/20-init.js"></script>
   <script src="./js/hls-tv-addon.js" defer></script>
   <script src="./js/vexin-reanime-ui.js" defer></script>
 
