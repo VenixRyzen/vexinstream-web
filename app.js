@@ -533,6 +533,14 @@ function cycleNextServer() {
   const lang = list[currentServerIndex]?.lang || "sub";
   const load = (api, i) => (api ? loadApiServer(i) : loadEmbedServer(i));
 
+  // Auto HLS has already raced the providers and lost. Walking the Anivexa list
+  // from here means one failed provider after another, so jump straight to the
+  // same-language MegaPlay embed instead.
+  if (isApi && list[currentServerIndex]?.provider === "auto") {
+    const embIdx = other.findIndex((s) => s.lang === lang && /^megaplay/.test(s.key));
+    if (embIdx !== -1) return load(false, embIdx);
+  }
+
   for (let i = currentServerIndex + 1; i < list.length; i++) {
     if (list[i].lang === lang) return load(isApi, i);
   }
@@ -2159,6 +2167,14 @@ const AUTO_HLS_WAVES = [
 ];
 const AUTO_HLS_STAGGER_MS = 120;
 
+// Racing every eligible provider at once made the browser ask Anivexa to scrape
+// a dozen-plus providers in parallel on a single request, which is what pushed
+// Render's instance into 500/502 territory. Only the three fastest providers are
+// raced now, and the whole race is capped so one slow provider cannot hold the
+// player open indefinitely.
+const AUTO_HLS_FAST_PROVIDERS = ["animegg", "reanime", "anikoto"];
+const AUTO_HLS_TIMEOUT_MS = 8000;
+
 function autoHlsStartDelay(provider) {
   const first = AUTO_HLS_WAVES[0].indexOf(provider);
   if (first !== -1) return first * AUTO_HLS_STAGGER_MS;
@@ -2180,11 +2196,17 @@ async function resolveAutoHlsPayload(lang, anilistId, ep, signal = null) {
     throw new Error(`No Anivexa HLS providers have ${lang.toUpperCase()} episodes for AniList ${anilistId}`);
   }
 
-  logDebug(`Auto HLS racing ${candidates.map((c) => c.provider).join(", ")} (${lang.toUpperCase()})...`);
+  // Prefer the fast three. If none of them carries this title the full candidate
+  // list is raced instead, so a provider that is merely slow never turns into a
+  // "no Direct HLS" dead end.
+  const fast = candidates.filter((s) => AUTO_HLS_FAST_PROVIDERS.includes(s.provider));
+  const raced = fast.length ? fast : candidates;
+
+  logDebug(`Auto HLS racing ${raced.map((c) => c.provider).join(", ")} (${lang.toUpperCase()})...`);
   const extraFallbacks = [];
   let winnerDelivered = false;
 
-  const tasks = candidates.map(async (cand) => {
+  const tasks = raced.map(async (cand) => {
     const stagger = autoHlsStartDelay(cand.provider);
     if (stagger) await new Promise((r) => setTimeout(r, stagger));
     if (signal?.aborted) throw new Error(`${cand.name}: cancelled`);
@@ -2209,7 +2231,20 @@ async function resolveAutoHlsPayload(lang, anilistId, ep, signal = null) {
     return { ...res, streams: tagged, _matchedServer: cand.name, _extraFallbacks: extraFallbacks };
   });
 
-  const winner = await Promise.any(tasks);
+  let autoHlsTimer = null;
+  const timeoutGuard = new Promise((_, reject) => {
+    autoHlsTimer = setTimeout(
+      () => reject(new Error(`Auto HLS timed out after ${AUTO_HLS_TIMEOUT_MS} ms`)),
+      AUTO_HLS_TIMEOUT_MS
+    );
+  });
+
+  let winner;
+  try {
+    winner = await Promise.any([...tasks, timeoutGuard]);
+  } finally {
+    clearTimeout(autoHlsTimer);
+  }
   winnerDelivered = true;
   return winner;
 }
@@ -3778,11 +3813,15 @@ async function runLiveStatusChecks() {
     { group: "VexinStream Core", id: "web", name: "VexinStream Web", url: "./catalog.json", method: "HEAD" },
     { group: "VexinStream Core", id: "anilist", name: "AniList GraphQL", url: ANILIST_API, method: "POST", body: '{"query":"{ Page(perPage:1){ media(type:ANIME){ id } } }"}' },
     { group: "VexinStream Core", id: "jikan", name: "Jikan Metadata Fallback", url: "https://api.jikan.moe/v4/anime/21", method: "GET" },
-    { group: "VexinStream Core", id: "anivexa", name: "Anivexa API", url: `${ANIVEXA_API_URL}/`, method: "GET" },
+    // /map/<id> is the cheapest endpoint that proves the API and its mapping
+    // database answer; the site root only proves the HTML shell was served.
+    { group: "VexinStream Core", id: "anivexa", name: "Anivexa API", url: `${ANIVEXA_API_URL}/map/21`, method: "GET", probeKey: "anivexa-map" },
     { group: "VexinStream Core", id: "cfproxy", name: "Cloudflare Referer Proxy", url: getActiveHlsProxy() || "https://referercloudflarevexin.venix-ryzen.workers.dev", method: "GET" }
   ];
 
-  // Probe each unique Direct HLS provider via the verified /watch & /stream routes used by resolveAnivexaWatchPayload
+  // Every Direct HLS provider row shares one /map/21 probe. Probing each provider
+  // through /watch/<provider>/... asked the API to scrape a provider per row on
+  // every tick, which is the load that was answering 500/502 on Render.
   const seenProviders = new Set();
   const hlsTargets = [];
   for (const srv of (typeof API_SERVERS !== "undefined" ? API_SERVERS : [])) {
@@ -3790,17 +3829,13 @@ async function runLiveStatusChecks() {
     if (!prov || prov === "auto" || seenProviders.has(prov)) continue;
     seenProviders.add(prov);
     const cleanName = String(srv.name || prov).replace(/\s*•\s*(Sub|Dub)\)/i, ")").trim();
-    const verifiedUrl = prov === "reanime"
-      ? `${ANIVEXA_API_URL}/stream/reanime/207329/sub/1`
-      : `${ANIVEXA_API_URL}/watch/${encodeURIComponent(prov)}/207329/sub/${encodeURIComponent(prov)}-1`;
     hlsTargets.push({
       group: "Direct HLS / Anivexa Providers",
       id: `hls-${prov}`,
       name: cleanName,
-      url: verifiedUrl,
+      url: `${ANIVEXA_API_URL}/map/21`,
       method: "GET",
-      acceptJson404: true,
-      probeKey: `hls:${prov}`
+      probeKey: "anivexa-map"
     });
   }
 
