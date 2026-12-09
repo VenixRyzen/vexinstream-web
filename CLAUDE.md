@@ -4,7 +4,7 @@
 **Project:** VexinStream  
 **Creator / Maintainer:** VenixRyzen  
 **Project Nature:** Personal passion project (non-commercial)  
-**Current Release:** `vexin-v1.2.2`  
+**Current Release:** `vexin-v1.2.3`  
 **Application Type:** Zero-build static web application / Progressive Web App (PWA)  
 **Frontend Hosting:** Render (`https://vexinstream-web.onrender.com`)  
 **Primary Frontend:** HTML, CSS, Vanilla JavaScript  
@@ -156,6 +156,7 @@ _(Note: uploaded workspace snapshots sometimes arrive with version suffixes in t
 | `js/hls-tv-addon.js`, `js/vexin-reanime-ui.js`, `css/vexin-reanime-theme.css` | **Present** (precached in `sw.js`) |
 | `js/security.js`, `js/player.js`, `js/cloud.js` | **Not started** — planned modular split; logic still lives in `app.js` |
 | `wrangler.jsonc`, `Referer.js` | Separate Cloudflare Worker deployment (not stored inside the static frontend repo) |
+| `Anivexa-API/index.js` | **Separate repository** — the Node.js streaming aggregator (`VenixRyzen/Anivexa-API`) deployed on Render as `anivexa-api-55v6.onrender.com`. Not present in this static frontend workspace, so its source cannot be inspected or verified from here. |
 
 ### 3.2.2 File responsibilities & runtime override order
 
@@ -184,6 +185,8 @@ _(Note: uploaded workspace snapshots sometimes arrive with version suffixes in t
 | **Anivexa API v2.3** | `https://anivexa-api-55v6.onrender.com` | Active endpoint (supersedes legacy `anivexa-api.onrender.com` references) |
 | **Supabase Project** | `https://vcluslrajxsgwkporcqq.supabase.co` | Auth, PostgreSQL profiles/XP/cosmetics, Storage (`banners` bucket) |
 | **Cloudflare Worker** | `https://referercloudflarevexin.venix-ryzen.workers.dev` | HLS `Referer` header & `.m3u8` segment/key rewriting proxy |
+
+**Keep-alive note (owner-documented):** both Render services — the frontend and the Anivexa API — are free-tier instances that spin down after roughly 15 minutes idle. The first request after a spin-down can take 30–60 seconds, which is the most common cause of a "first episode timeout" report. UptimeRobot monitors keep both warm. Treat a slow *first* resolution as a cold start before treating it as a broken provider.
 
 ---
 
@@ -255,6 +258,12 @@ _(Note: uploaded workspace snapshots sometimes arrive with version suffixes in t
 - Fixed the Details view page metadata: `openAnimeDetails()` now calls `updatePageMetadata(anime)`, and `updatePageMetadata()` only adds "Episode N" / `?ep=` when it is given a real positive episode number — the old code emitted "Episode undefined" and `?ep=undefined`.
 - Removed the dead `body.watching-mode body { overflow: hidden; }` rule from `styles.css`; it could never match (no nested `body`), and scroll-locking the page while the player is in normal flow would clip player controls on short desktop viewports.
 - **Unverified:** no browser run was performed for this release. Playback, provider availability and D-pad behaviour are structurally checked only.
+
+**Live-Provider Auto HLS & Cross-Origin Subtitle Fix** (`app.js`, `index.html`, `catalog.json`, `sw.js`):
+
+- `AUTO_HLS_FAST_PROVIDERS` is now `["anikoto", "mmani", "animeheaven"]` — the three providers the owner confirmed resolving live. `AUTO_HLS_WAVES[0]` was reordered to match (`anikoto`, `mmani`, `animeheaven` first, then `animegg`, `reanime`, `anihq`, `pahenime`), because `autoHlsStartDelay()` gives wave-1 members a 900 ms artificial delay: leaving `mmani` and `animeheaven` in the second wave would have staggered two thirds of the "fast three" race and cancelled the speed win. `AUTO_HLS_WAVES` has a single consumer (`autoHlsStartDelay()`), so the reorder changes nothing else.
+- `resolveTrackSrc()` now also converts **cross-origin** `.vtt` tracks, not just `.srt`. Browsers enforce CORS on every `<track>` element, so a caption file hosted on another domain fails silently; a same-origin track is still wired up directly and never proxied. A cross-origin track is fetched first, and on failure retried through `buildProxiedStreamUrl(url, "", true)` and re-served from this origin as a WebVTT Blob. Both paths push into the existing `activeSubtitleBlobs` array so `revokeSubtitleBlobs()` still reclaims every Blob URL.
+- **Unverified:** no browser run for this release. Caption rendering and the reordered provider race are structurally checked only.
 
 ---
 
@@ -348,6 +357,8 @@ All features listed below are active parts of VexinStream and must remain functi
 
 **Responsibilities:** Validates destination `url` and optional `referer` against HTTP(S) and private/loopback IP blocklists, allows VexinStream origins (`*.onrender.com`, `localhost`) and direct media/TV requests while rejecting outside leech origins, forwards `Range` and `User-Agent`, rewrites `.m3u8` segment lines and `#EXT-X-KEY` / `#EXT-X-MAP` / `#EXT-X-MEDIA` `URI="..."` attributes, caches media segments at the edge, and guarantees CORS headers even on `502` upstream failures.
 
+**Edge relay mode (`?relay=1`) and fake-extension unwrapping (owner-documented, not verifiable from this repo):** the same Worker doubles as a general edge relay, so a request that the frontend cannot make directly — a cross-origin `.vtt` caption, for instance — can be routed through it and re-served from the Worker's own origin with CORS already attached. When an upstream serves MPEG-TS bytes behind a decoy image extension (`.png`, `.webp`, `.jpg`), the Worker inspects the first byte and, on the MPEG-TS `0x47` sync byte, re-labels the response `video/mp2t` so the player receives a container it can actually demux. The static frontend only ever reaches this mode through `buildProxiedStreamUrl()`; it never constructs a Worker URL by hand.
+
 ---
 
 # 7. MANDATORY DEVELOPMENT WORKFLOW & RESPONSE FORMAT
@@ -406,6 +417,9 @@ All features listed below are active parts of VexinStream and must remain functi
   - **Unverified:** no browser run for this release. Auto HLS timing, the MegaPlay jump and the status rows are structurally checked only.
   - **Deliberately not applied** from the drafted patch: the second `load`-listener status pinger (1500 ms then 90 s) because `armStatusHeartbeat()` already pings 1800 ms after load and every 60 s with the same visibility and overlap guards — two loopers would double the request rate; and the `vexin_status_snapshot` `localStorage` cache, because `vexin_status_history` already paints the previous 24 slots immediately on open.
   - **Rewritten rather than applied verbatim:** the patch's resolver signatures (`resolveAutoHlsPayload(anilistId, lang, ep)` and a four-argument `resolveAnivexaWatchPayload(prov, anilistId, cleanLang, ep)`) do not match the real functions — the real ones are `resolveAutoHlsPayload(lang, anilistId, ep, signal)` and `resolveAnivexaWatchPayload(srv, anilistId, ep, preloadedEpMap, signal)` — and its `cycleNextServer()` referenced `currentEmbedIndex`, which does not exist (the real code uses `currentServerIndex` for both server lists).
+- [x] **Live-provider Auto HLS & cross-origin subtitles:** `AUTO_HLS_FAST_PROVIDERS` narrowed to the three live-confirmed providers (`anikoto`, `mmani`, `animeheaven`) with `AUTO_HLS_WAVES[0]` reordered to match so the stagger no longer penalises them; `resolveTrackSrc()` extended to re-serve cross-origin `.vtt` captions as same-origin WebVTT Blobs through the existing `activeSubtitleBlobs` / `revokeSubtitleBlobs()` lifecycle.
+  - **Unverified:** no browser run for this release. The provider race and caption rendering are structurally checked only.
+  - **Deviations from the drafted patch:** the patch's `toSameOriginVttBlobUrl()` helper was **not** added as a second function — it duplicated the existing `resolveTrackSrc()`, which already performs the identical `.srt` → WebVTT conversion, so the existing function was extended instead. Its `window._activeSubtitleBlobs` does not exist (the real array is the module-scoped `activeSubtitleBlobs`, drained by `revokeSubtitleBlobs()`), so a parallel array would have leaked every Blob URL; the existing array is reused. Its hand-rolled `${proxyBase}/?url=…` string was replaced with the repo's `buildProxiedStreamUrl(url, "", true)`, which also honours `vexin_hls_proxy = "off"`. The patch's wholesale `CLAUDE.md` replacement was **not** applied: it flattened the §3.2.1 and §3.2.2 tables into run-on prose, and §2.1(10) prefers targeted backward-compatible edits, so the deltas were folded into the existing structure instead.
 
 ## 8.2 Remaining tasks (bump the cache version on every code edit)
 
@@ -414,6 +428,9 @@ All features listed below are active parts of VexinStream and must remain functi
 - [ ] **Replace Inline HTML Event Handlers & Add CSP:** Migrate inline `onclick=` / `onchange=` attributes in `index.html` to delegated `addEventListener` bindings and add a compatible Content Security Policy.
 - [ ] **Pin Subresource Integrity (SRI):** Add `integrity` and `crossorigin="anonymous"` hashes to external CDN script tags.
 - [ ] **Incremental ES Module Split:** Extract `js/security.js`, `js/player.js`, and `js/cloud.js` from `app.js` once runtime verification is complete.
+- [ ] **Fix `award_watch_xp` 404 (owner-reported):** the live Supabase RPC returned 404 during owner testing, so XP is not being credited. Inspect the live function definition and re-apply it from `supabase/schema.sql`; do this together with the schema sync item above.
+- [ ] **Anivexa-API `RELAY_HOSTS` (owner-reported):** Reanime resolution returns 403/502 because the backend's relay host allowlist does not cover its CDN hosts. This lives in the separate `VenixRyzen/Anivexa-API` repository, not in this frontend.
+- [ ] **Anivexa-API seasonal-title matching (owner-reported):** PahE Anime, AnimeSalt, AniWaves and KickAssAnime failed to match a currently-airing seasonal title because the backend matches on one title form only. Matching should also try the Romaji title and the AniList `synonyms` list. Also in the separate backend repository.
 
 ---
 

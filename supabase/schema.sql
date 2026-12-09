@@ -1,5 +1,5 @@
 -- ============================================================================
--- VexinStream v1.1.9 — Complete Supabase Schema, RLS, Triggers, RPCs & Storage
+-- VexinStream — Complete Supabase Schema, RLS, Triggers, RPCs & Storage
 -- Safe to re-run on existing projects (drops legacy function signatures first).
 -- ============================================================================
 
@@ -95,8 +95,8 @@ create trigger trg_profiles_updated_at
   before update on public.profiles
   for each row execute function public.touch_updated_at();
 
--- Prevent regular clients from mutating is_dev, xp, episodes_watched, or dev-only
--- custom styling directly via REST .update(); SECURITY DEFINER RPCs bypass this.
+-- Defense-in-depth trigger preventing regular clients from mutating privileged
+-- columns; SECURITY DEFINER RPCs execute as function owner and bypass this.
 create or replace function public.guard_profile_privileged_columns()
 returns trigger
 language plpgsql
@@ -168,10 +168,19 @@ from auth.users u
 on conflict (id) do nothing;
 
 -- ----------------------------------------------------------------------------
--- 4. ROW LEVEL SECURITY (RLS)
+-- 4. ROW LEVEL SECURITY (RLS) & COLUMN-LEVEL PRIVILEGES
 -- ----------------------------------------------------------------------------
 alter table public.profiles enable row level security;
 alter table public.watch_xp_logs enable row level security;
+
+grant usage on schema public to anon, authenticated;
+grant select on public.profiles to anon, authenticated;
+grant insert on public.profiles to authenticated;
+revoke update on public.profiles from anon, authenticated;
+grant update (display_name, avatar_url, custom_banner_url, is_public, updated_at)
+  on public.profiles to authenticated;
+
+grant select on public.watch_xp_logs to authenticated;
 
 drop policy if exists "Public profiles are viewable by everyone" on public.profiles;
 create policy "Public profiles are viewable by everyone"
@@ -195,7 +204,7 @@ create policy "Users can read own watch XP logs"
   using (auth.uid() = user_id);
 
 -- ----------------------------------------------------------------------------
--- 5. RPC: EQUIP COSMETICS (Level-gated, matches catalog.json v1.1.9)
+-- 5. RPC: EQUIP COSMETICS (Level-gated, matches catalog.json)
 -- ----------------------------------------------------------------------------
 drop function if exists public.equip_cosmetic(text, text);
 
@@ -285,6 +294,9 @@ begin
 
   elsif p_category = 'banner' then
     if p_value = 'custom' then
+      if v_lvl < 50 and not coalesce(v_profile.is_dev, false) then
+        raise exception 'Requires Level 50';
+      end if;
       if coalesce(v_profile.custom_banner_url, '') = '' then
         raise exception 'Upload a custom banner first';
       end if;
@@ -312,7 +324,7 @@ end;
 $$;
 
 -- ----------------------------------------------------------------------------
--- 6. RPC: AWARD WATCH XP (+50 XP per unique anime+episode watched)
+-- 6. RPC: AWARD WATCH XP (+50 XP per unique episode, 90s cooldown, 1,500/day)
 -- ----------------------------------------------------------------------------
 drop function if exists public.award_watch_xp(integer, integer);
 drop function if exists public.award_watch_xp(integer, integer, integer);
@@ -330,12 +342,61 @@ as $$
 declare
   v_uid uuid := auth.uid();
   v_profile public.profiles;
-  v_gain integer := greatest(1, least(coalesce(p_xp, 50), 250));
+  v_last_awarded timestamptz;
+  v_utc_day_start timestamptz;
+  v_daily_xp bigint := 0;
+  v_gain integer := 50;
   v_inserted integer := 0;
 begin
   if v_uid is null then
     raise exception 'Authentication required';
   end if;
+
+  if p_media_id is null or p_media_id <= 0 or p_episode is null or p_episode <= 0 then
+    raise exception 'Invalid media_id or episode';
+  end if;
+
+  -- Serialize concurrent XP claims for this user
+  perform pg_advisory_xact_lock(hashtext('award_watch_xp:' || v_uid::text));
+
+  select * into v_profile from public.profiles where id = v_uid;
+  if not found then
+    raise exception 'Profile not found';
+  end if;
+
+  -- Already claimed for this exact anime + episode
+  if exists (
+    select 1
+      from public.watch_xp_logs
+     where user_id = v_uid
+       and media_id = p_media_id
+       and episode = p_episode
+  ) then
+    return v_profile;
+  end if;
+
+  -- Enforce 90-second cooldown between XP awards
+  select max(created_at) into v_last_awarded
+    from public.watch_xp_logs
+   where user_id = v_uid;
+
+  if v_last_awarded is not null and v_last_awarded > now() - interval '90 seconds' then
+    return v_profile;
+  end if;
+
+  -- Enforce 1,500 XP per UTC day cap (30 episodes/day)
+  v_utc_day_start := date_trunc('day', now() at time zone 'utc') at time zone 'utc';
+
+  select coalesce(sum(xp_awarded), 0) into v_daily_xp
+    from public.watch_xp_logs
+   where user_id = v_uid
+     and created_at >= v_utc_day_start;
+
+  if v_daily_xp >= 1500 then
+    return v_profile;
+  end if;
+
+  v_gain := least(50, greatest(1, coalesce(p_xp, 50)), (1500 - v_daily_xp)::integer);
 
   insert into public.watch_xp_logs (user_id, media_id, episode, xp_awarded)
   values (v_uid, p_media_id, p_episode, v_gain)
@@ -349,8 +410,6 @@ begin
            episodes_watched = episodes_watched + 1
      where id = v_uid
      returning * into v_profile;
-  else
-    select * into v_profile from public.profiles where id = v_uid;
   end if;
 
   return v_profile;
@@ -409,24 +468,58 @@ grant execute on function public.award_watch_xp(integer, integer, integer) to au
 grant execute on function public.dev_update_profile(bigint, integer, text, text) to authenticated;
 
 -- ----------------------------------------------------------------------------
--- 8. STORAGE BUCKET FOR CUSTOM PROFILE BANNERS
+-- 8. STORAGE BUCKETS FOR CUSTOM PROFILE BANNERS (4 MB, Level 50+, 2/24h)
 -- ----------------------------------------------------------------------------
-insert into storage.buckets (id, name, public)
-values ('profile-banners', 'profile-banners', true)
-on conflict (id) do update set public = true;
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'banners',
+  'banners',
+  true,
+  4194304,
+  array['image/webp', 'image/gif', 'image/png', 'image/jpeg', 'video/mp4', 'video/webm']
+)
+on conflict (id) do update
+  set public = true,
+      file_size_limit = 4194304,
+      allowed_mime_types = array['image/webp', 'image/gif', 'image/png', 'image/jpeg', 'video/mp4', 'video/webm'];
 
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'profile-banners',
+  'profile-banners',
+  true,
+  4194304,
+  array['image/webp', 'image/gif', 'image/png', 'image/jpeg', 'video/mp4', 'video/webm']
+)
+on conflict (id) do update
+  set public = true,
+      file_size_limit = 4194304,
+      allowed_mime_types = array['image/webp', 'image/gif', 'image/png', 'video/mp4', 'video/webm'];
+
+-- Remove broad bucket-wide SELECT listing policies (public URLs still resolve directly)
 drop policy if exists "Public banner images are readable" on storage.objects;
-create policy "Public banner images are readable"
-  on storage.objects for select
-  using (bucket_id = 'profile-banners');
+drop policy if exists "Banners are publicly viewable" on storage.objects;
 
 drop policy if exists "Users can upload own banner" on storage.objects;
 create policy "Users can upload own banner"
   on storage.objects for insert
   to authenticated
   with check (
-    bucket_id = 'profile-banners'
+    bucket_id in ('banners', 'profile-banners')
     and (storage.foldername(name))[1] = auth.uid()::text
+    and exists (
+      select 1
+        from public.profiles p
+       where p.id = auth.uid()
+         and (coalesce(p.is_dev, false) = true or public.level_from_xp(p.xp) >= 50)
+    )
+    and (
+      select count(*)
+        from storage.objects o
+       where o.bucket_id in ('banners', 'profile-banners')
+         and o.owner = auth.uid()
+         and o.created_at >= now() - interval '24 hours'
+    ) < 2
   );
 
 drop policy if exists "Users can update own banner" on storage.objects;
@@ -434,7 +527,7 @@ create policy "Users can update own banner"
   on storage.objects for update
   to authenticated
   using (
-    bucket_id = 'profile-banners'
+    bucket_id in ('banners', 'profile-banners')
     and (storage.foldername(name))[1] = auth.uid()::text
   );
 
@@ -443,6 +536,9 @@ create policy "Users can delete own banner"
   on storage.objects for delete
   to authenticated
   using (
-    bucket_id = 'profile-banners'
+    bucket_id in ('banners', 'profile-banners')
     and (storage.foldername(name))[1] = auth.uid()::text
   );
+
+-- Refresh PostgREST schema cache so RPCs are immediately callable
+notify pgrst, 'reload schema';

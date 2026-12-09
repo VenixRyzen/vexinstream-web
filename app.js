@@ -2062,24 +2062,43 @@ function revokeSubtitleBlobs() {
   }
 }
 
-// Browsers will not render .srt tracks, so convert them to WebVTT in a Blob.
+// Browsers will not render .srt tracks, and they enforce CORS on every <track>,
+// so both kinds end up as a same-origin WebVTT Blob.
 async function resolveTrackSrc(subUrl, signal) {
   const cleanUrl = sanitizeUrl(subUrl);
   if (!cleanUrl) return "";
-  if (!/\.srt(\?|$)/i.test(cleanUrl)) return cleanUrl;
-  try {
-    const res = await fetchWithTimeout(cleanUrl, { signal }, 10000);
-    if (!res.ok) return cleanUrl;
-    const rawText = await res.text();
+  const isSrt = /\.srt(\?|$)/i.test(cleanUrl);
+  if (!isSrt) {
+    if (!/\.vtt(\?|$)/i.test(cleanUrl)) return cleanUrl;
+    let crossOrigin = false;
+    try { crossOrigin = new URL(cleanUrl, location.href).origin !== location.origin; } catch {}
+    if (!crossOrigin) return cleanUrl;
+  }
+  const toBlob = (rawText) => {
     const vtt = rawText.trimStart().startsWith("WEBVTT")
       ? rawText
       : "WEBVTT\n\n" + rawText.replace(/\r+/g, "").replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g, "$1.$2");
     const blobUrl = URL.createObjectURL(new Blob([vtt], { type: "text/vtt" }));
     activeSubtitleBlobs.push(blobUrl);
     return blobUrl;
-  } catch {
-    return cleanUrl;
+  };
+  try {
+    const res = await fetchWithTimeout(cleanUrl, { signal }, 10000);
+    if (res.ok) return toBlob(await res.text());
+  } catch {}
+  // A cross-origin .vtt that fails here was almost certainly refused by CORS
+  // rather than missing, so retry it through the Worker and serve it from this
+  // origin. Same-origin .vtt already returned above and is never proxied.
+  if (!isSrt) {
+    try {
+      const proxied = buildProxiedStreamUrl(cleanUrl, "", true);
+      if (proxied !== cleanUrl) {
+        const res = await fetchWithTimeout(proxied, { signal }, 10000);
+        if (res.ok) return toBlob(await res.text());
+      }
+    } catch {}
   }
+  return cleanUrl;
 }
 
 async function attachSubtitleTracks(video, subtitles, reqId = apiLoadSeq, signal = null) {
@@ -2162,17 +2181,18 @@ async function fetchAllProviderEpisodesCached(anilistId, signal = null) {
 // moment later, and any unlisted provider later still — all in the same race,
 // so a dead favourite can never block a working provider behind it.
 const AUTO_HLS_WAVES = [
-  ["animegg", "anikoto", "reanime", "anihq", "pahenime"],
-  ["animeheaven", "mmani", "animesalt", "aniwaves", "kaa"]
+  ["anikoto", "mmani", "animeheaven", "animegg", "reanime", "anihq", "pahenime"],
+  ["animesalt", "aniwaves", "kaa"]
 ];
 const AUTO_HLS_STAGGER_MS = 120;
 
 // Racing every eligible provider at once made the browser ask Anivexa to scrape
 // a dozen-plus providers in parallel on a single request, which is what pushed
-// Render's instance into 500/502 territory. Only the three fastest providers are
-// raced now, and the whole race is capped so one slow provider cannot hold the
-// player open indefinitely.
-const AUTO_HLS_FAST_PROVIDERS = ["animegg", "reanime", "anikoto"];
+// Render's instance into 500/502 territory. Only the providers confirmed to
+// resolve live (anikoto, mmani, animeheaven) are raced; the rest join only when
+// none of the three carries the title. The whole race is capped so one slow
+// provider cannot hold the player open indefinitely.
+const AUTO_HLS_FAST_PROVIDERS = ["anikoto", "mmani", "animeheaven"];
 const AUTO_HLS_TIMEOUT_MS = 8000;
 
 function autoHlsStartDelay(provider) {
