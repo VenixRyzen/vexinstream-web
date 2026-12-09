@@ -4,7 +4,7 @@
 **Project:** VexinStream  
 **Creator / Maintainer:** VenixRyzen  
 **Project Nature:** Personal passion project (non-commercial)  
-**Current Release:** `vexin-v1.2.0`  
+**Current Release:** `vexin-v1.2.1`  
 **Application Type:** Zero-build static web application / Progressive Web App (PWA)  
 **Frontend Hosting:** Render (`https://vexinstream-web.onrender.com`)  
 **Primary Frontend:** HTML, CSS, Vanilla JavaScript  
@@ -65,7 +65,7 @@ Every architectural, visual, and engineering decision should serve the project's
 
 1. **Web Design & Aesthetic Craft:** Cinema-grade dark/light visual hierarchy inspired by modern anime platforms (such as Re:Anime), featuring full-bleed hero artwork with smooth directional vignettes, borderless rounded poster cards, curated discovery shelves, crisp typography, TV Big-Screen Remote Mode, and custom accent themes.
 2. **Performance & Optimization:** Zero-build static delivery, lazy-loaded heavy media engines (`hls.js` and `dash.js` loaded only when needed), request deduplication, bounded `sessionStorage` caches with TTL eviction, and hardware-friendly playback on budget and TV devices.
-3. **Multi-Source Server Support:** Resilience through redundancy—combining 31 Anivexa direct HLS/DASH/MP4 server entries across 15 provider families with 19 curated third-party embed servers, automatic provider racing, and fallback chains.
+3. **Multi-Source Server Support:** Resilience through redundancy—combining 31 Anivexa direct HLS/DASH/MP4 server entries across 15 provider families with 13 curated third-party embed servers, automatic provider racing, and fallback chains.
 4. **HLS, DASH & Connection Control:** Native browser playback powered by `HLS.js`, `DASH.js`, a hardened Cloudflare Worker `Referer` proxy, on-the-fly `.srt` to WebVTT subtitle conversion, stall recovery watchdogs, and connection-saver modes (`Auto`, `2G/3G Saver`, `Balanced`, `Max Quality`).
 5. **Anime Discovery & Metadata:** Rich AniList GraphQL integration with Jikan fallback, airing schedules, sidebar release timetables, smart randomizer, maturity preferences, Continue Watching timestamps, My List, and optional AniList OAuth progress sync.
 6. **Deep Personalization & Progression:** Account profiles, XP and leveling (`+50 XP` per episode, `1,500 XP/day` cap), 5 unlockable cosmetic slots (Titles, Name Colors, Name Effects, Avatar Frames, Banners), a Level 50+ Custom & Animated Banner Studio (`WebP`, `GIF`, `MP4`, `WebM` with pan/zoom crop), public profiles, and a global leaderboard.
@@ -287,21 +287,15 @@ All features listed below are active parts of VexinStream and must remain functi
 
 ## 5.3 Streaming engine, servers & player controls
 
-**21 Embed Servers (`catalog.json`):**
+**13 Embed Servers (`catalog.json`):** every entry ships `defaultSandbox: false`; the Ad-Shield default is a user-level preference (`vexin_default_sandbox`, tri-state `auto` / `on` / `off`) read by `isServerSandboxed()`.
 
 1. `MegaPlay` (Sub/Dub)
 2. `Vidnest` (Sub/Dub)
 3. `AnimePahe Embed` (Sub/Dub)
 4. `VidLink Pro` (Sub/Dub — uses `{accent}`)
-5. `Videasy HD` (Sub/Dub — uses `{accent}`)
-6. `VidSrc.cc` (Sub/Dub — `defaultSandbox: true`)
-7. `VidSrc.icu` (Sub/Dub — `defaultSandbox: true`)
-8. `AutoEmbed` (Sub — `defaultSandbox: true`)
-9. `Embed.su` (Sub — `defaultSandbox: true`)
-10. `MultiEmbed` (Sub — `defaultSandbox: true`)
-11. `RiveStream` (Sub)
-12. `2Embed Anime` (Sub)
-13. `ZokoAnime` (Sub/Dub)
+5. `VidSrc.cc` (Sub/Dub)
+6. `MultiEmbed` (Sub)
+7. `ZokoAnime` (Sub/Dub)
 
 **31 Anivexa API v2.3 Server Entries (`catalog.json`):**
 
@@ -402,6 +396,11 @@ All features listed below are active parts of VexinStream and must remain functi
   - **Unverified:** no browser run for this release. Playback and provider health are structurally checked only.
   - **Deliberately not applied** from the drafted patch: the `xhrSetup` segment-rewrite (it referenced an out-of-scope `rawUrl`, and the Cloudflare Worker already rewrites `.m3u8` segments/keys/maps), the `isMediaManifestOrFile` guard inside `loadApiServer` (`detectStreamKind` already keeps `.m3u8`/`.mp4`/`.mpd` out of embeds, and `tryNextCandidate` is not in scope there), and the `runLiveStatusChecks()` rewrite (it probed an unverified `/episodes/:provider/:ep?map=false` shape — CLAUDE.md §2.1(7)).
   - **Left in place:** `app.js`'s own one-argument `rankAnivexaStreams()` copy (always overridden at runtime by the addon; changing it would create a second source of truth) and the now-unreachable `mkissa` guard in `resolveAnivexaWatchPayload()` (harmless).
+- [x] **Dead-server purge, Ad-Shield default & streaming preferences:** six embed hosts that no longer resolve were deleted from `catalog.json` `embedServers` **and** `DEFAULT_CATALOG.embedServers` in `app.js` together, so parity holds at 13 entries — `videasy-sub`, `videasy-dub`, `vidsrcicu-sub`, `vidsrcicu-dub`, `autoembed-sub` and `rivestream-sub`. Their `key` values were deliberately kept unchanged for the surviving servers, because those keys are the `vexin_sandbox_prefs` storage keys and a rename would silently discard saved user rules. `VidSrc.cc` was kept: its host resolves but timed out on probe, so it was treated as inconclusive rather than dead. `isServerSandboxed()` now reads a new user-level default (`vexin_default_sandbox`, `defaultSandboxMode()`, `cycleDefaultSandbox()`); the unset value is `"auto"`, which falls through to each provider's catalog `defaultSandbox`, so an untouched profile behaves exactly as before the preference existed. Both are reachable from the **Preferences → Streaming & Proxy** section (`js/vexin-reanime-ui.js`), alongside an editable Cloudflare HLS proxy field writing `vexin_hls_proxy` (empty = built-in Worker, `off`/`disabled` = no proxy, otherwise an `http(s)://` URL — the three shapes `getActiveHlsProxy()` already accepts).
+- [x] **Background status pinger:** `armStatusHeartbeat()` warms `vexin_status_history` so the Status view paints real rows on open. It fires 1800 ms after `load`, then every 60 s, and skips any tick where `document.visibilityState !== "visible"` or a check is still in flight (`_statusCheckRunning`), so a backgrounded tab never pings and two runs cannot overlap.
+- [x] **News image fallback & hover polish:** `newsImageFallback()` swaps in an inline SVG placeholder when a news thumbnail 404s (the release-note banner points at an AniList CDN file that can be retired without notice) — this is the actual fix rather than a URL swap, since that URL was confirmed 404. `css/vexin-reanime-theme.css` gains hover micro-animations for `button.secondary`, `#hero-details-btn`, `#hero-list-btn` and `.card:hover .card-play-circle`, each cancelled under `body.lite-fx`.
+  - **Unverified:** no browser run for this release. The purge was checked by DNS resolution of the six hosts against six live origins as a control; playback, hover feel and the pinger interval are structurally checked only.
+  - **Deliberately not applied** from the drafted patch: the Part 1 rewrite of `resolveAnivexaWatchPayload()` / `resolveAutoHlsPayload()` / `logDebug()` (it would have deleted `AUTO_HLS_WAVES`, `AUTO_HLS_STAGGER_MS`, `autoHlsStartDelay()` and `_extraFallbacks`, which `app.js` still consumes — a feature regression under §2.1(3) — and reintroduced the unverified `/episodes/...` probe shape already rejected under §2.1(7)); a runtime `DEAD_EMBED_HOSTS` regex filter (fixing the catalog beats hiding bad entries); the `window.openSettingsModal` redirect to Preferences (`#settings-modal` in `index.html` still owns maturity, title language, accent swatches, sandbox reset and the install row); and the `beforeinstallprompt` change (it targeted `#install-app-btn`, which does not exist — the real ids are `#header-install-btn` and `#settings-install-row`).
 
 ## 8.2 Remaining tasks (bump the cache version on every code edit)
 

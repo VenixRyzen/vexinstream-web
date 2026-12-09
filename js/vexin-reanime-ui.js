@@ -405,6 +405,8 @@
     const liteFxMode = localStorage.getItem("vexin_lite_fx") || "auto";
     const liteFx = liteFxMode !== "off";
     const tvMode = document.body.classList.contains("tv-mode");
+    const sandboxMode = typeof defaultSandboxMode === "function" ? defaultSandboxMode() : "auto";
+    const savedProxy = localStorage.getItem("vexin_hls_proxy") || "";
 
     box.innerHTML = `
       <div class="re-settings-wrap">
@@ -454,6 +456,28 @@
           </div>
         </div>
 
+        <div class="re-settings-section">
+          <h3>Streaming &amp; Proxy</h3>
+          <div class="re-settings-grid">
+            <div class="re-setting-item">
+              <h4>Embed Ad-Shield default</h4>
+              <p>Sandbox rule for embed servers that have no saved per-server rule yet. Cycles AUTO → ON → OFF.</p>
+              <div class="re-toggle-box ${sandboxMode === "on" ? "on" : ""}" id="set-sandbox">
+                <span style="font-size:0.83rem;font-weight:700;">Ad-Shield: ${sandboxMode.toUpperCase()}</span>
+                <span class="re-switch"></span>
+              </div>
+            </div>
+            <div class="re-setting-item">
+              <h4>Cloudflare HLS proxy</h4>
+              <p>The Referer proxy used for Referer-locked HLS streams. Leave it empty to use the built-in Worker, or type <code>off</code> to disable proxying.</p>
+              <div style="display:flex;gap:0.5rem;">
+                <input type="url" id="set-hls-proxy" value="${esc(savedProxy)}" placeholder="https://…workers.dev" style="flex:1;min-width:0;padding:0.5rem 0.6rem;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:0.82rem;" />
+                <button type="button" class="secondary" id="set-hls-proxy-save">Save</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div class="re-settings-section" style="border-bottom:none;">
           <h3>Advanced Color Palette</h3>
           <p style="color:#94a3b8;font-size:0.82rem;margin:-0.5rem 0 1rem;">Choose a signature obsidian-neon preset or pick any custom hex accent.</p>
@@ -481,6 +505,22 @@
     if (tvEl) tvEl.onclick = () => { if (typeof toggleTvMode === "function") toggleTvMode(); window.renderSettingsView(); };
     const liteEl = document.getElementById("set-litefx");
     if (liteEl) liteEl.onclick = () => { if (typeof cycleLiteFxMode === "function") cycleLiteFxMode(); window.renderSettingsView(); };
+    const sandboxEl = document.getElementById("set-sandbox");
+    if (sandboxEl) sandboxEl.onclick = () => { if (typeof cycleDefaultSandbox === "function") cycleDefaultSandbox(); window.renderSettingsView(); };
+    const proxySave = document.getElementById("set-hls-proxy-save");
+    if (proxySave) proxySave.onclick = () => {
+      const raw = (document.getElementById("set-hls-proxy")?.value || "").trim();
+      const lowered = raw.toLowerCase();
+      // Empty = built-in Worker, "off"/"disabled" = no proxy (getActiveHlsProxy
+      // reads exactly these three shapes), anything else must be an http(s) URL.
+      const ok = !raw || lowered === "off" || lowered === "disabled" || /^https?:\/\/\S+$/i.test(raw);
+      if (!ok) {
+        if (typeof pushToast === "function") pushToast("⚠️ Proxy URL must start with http:// or https://", "levelup");
+        return;
+      }
+      localStorage.setItem("vexin_hls_proxy", raw);
+      if (typeof pushToast === "function") pushToast("✅ HLS proxy saved — reload a stream to apply it");
+    };
 
     box.querySelectorAll(".re-swatch[data-hex]").forEach((btn) => {
       btn.onclick = () => {

@@ -45,15 +45,9 @@ const DEFAULT_CATALOG = {
     { key: "animepahe-dub", name: "AnimePahe Embed (Dub)", lang: "dub", defaultSandbox: false, template: "https://animepahe.si/embed/{idMal}/{ep}/dub" },
     { key: "vidlink-sub", name: "VidLink Pro (Sub)", lang: "sub", defaultSandbox: false, template: "https://vidlink.pro/anime/{idMal}/{ep}/sub?primaryColor={accent}&fallback=true" },
     { key: "vidlink-dub", name: "VidLink Pro (Dub)", lang: "dub", defaultSandbox: false, template: "https://vidlink.pro/anime/{idMal}/{ep}/dub?primaryColor={accent}&fallback=true" },
-    { key: "videasy-sub", name: "Videasy HD (Sub)", lang: "sub", defaultSandbox: false, template: "https://player.videasy.to/anime/{id}/{ep}?color={accent}&overlay=true" },
-    { key: "videasy-dub", name: "Videasy HD (Dub)", lang: "dub", defaultSandbox: false, template: "https://player.videasy.to/anime/{id}/{ep}?dub=true&color={accent}&overlay=true" },
     { key: "vidsrccc-sub", name: "VidSrc.cc (Sub)", lang: "sub", defaultSandbox: false, template: "https://vidsrc.cc/v2/embed/anime/ani{id}/{ep}/sub" },
     { key: "vidsrccc-dub", name: "VidSrc.cc (Dub)", lang: "dub", defaultSandbox: false, template: "https://vidsrc.cc/v2/embed/anime/ani{id}/{ep}/dub" },
-    { key: "vidsrcicu-sub", name: "VidSrc.icu (Sub)", lang: "sub", defaultSandbox: false, template: "https://vidsrc.icu/embed/anime/{id}/{ep}/0" },
-    { key: "vidsrcicu-dub", name: "VidSrc.icu (Dub)", lang: "dub", defaultSandbox: false, template: "https://vidsrc.icu/embed/anime/{id}/{ep}/1" },
-    { key: "autoembed-sub", name: "AutoEmbed (Sub)", lang: "sub", defaultSandbox: false, template: "https://player.autoembed.cc/embed/anime/{idMal}/{ep}" },
     { key: "multiembed-sub", name: "MultiEmbed (Sub)", lang: "sub", defaultSandbox: false, template: "https://multiembed.mov/?video_id={idMal}&mal=1&s=1&e={ep}" },
-    { key: "rivestream-sub", name: "RiveStream (Sub)", lang: "sub", defaultSandbox: false, template: "https://rivestream.org/embed?type=anime&id={id}&episode={ep}" },
     { key: "zoko-sub", name: "ZokoAnime (Sub)", lang: "sub", defaultSandbox: false, template: "https://zokoanime.video/stream/ani/{id}/{ep}/sub" },
     { key: "zoko-dub", name: "ZokoAnime (Dub)", lang: "dub", defaultSandbox: false, template: "https://zokoanime.video/stream/ani/{id}/{ep}/dub" }
   ],
@@ -1097,7 +1091,7 @@ function setAccent(c) {
   document.documentElement.setAttribute("data-accent", c);
   if ($("meta-theme-color") && ACCENT_HEX[c]) $("meta-theme-color").setAttribute("content", "#" + ACCENT_HEX[c]);
   updateAppearanceUI();
-  if (currentAnime && currentServerType === "embed" && /^(videasy|vidlink)/.test(EMBED_SERVERS[currentServerIndex].key)) {
+  if (currentAnime && currentServerType === "embed" && /^vidlink/.test(EMBED_SERVERS[currentServerIndex].key)) {
     loadEmbedServer(currentServerIndex);
   }
 }
@@ -1662,9 +1656,32 @@ async function loadScheduleByDate(dateStr) {
   }
 }
 
-const isServerSandboxed = (key) => Object.prototype.hasOwnProperty.call(sandboxPrefs, key)
-  ? Boolean(sandboxPrefs[key])
-  : Boolean(EMBED_SERVERS.find((s) => s.key === key)?.defaultSandbox);
+// User-level Ad-Shield default for embed servers with no saved per-key rule.
+// "auto" (the unset state) keeps each provider's own catalog default, so an
+// untouched profile behaves exactly as before this preference existed.
+function defaultSandboxMode() {
+  const v = localStorage.getItem("vexin_default_sandbox");
+  return v === "on" || v === "off" ? v : "auto";
+}
+
+const isServerSandboxed = (key) => {
+  if (Object.prototype.hasOwnProperty.call(sandboxPrefs, key)) return Boolean(sandboxPrefs[key]);
+  const mode = defaultSandboxMode();
+  if (mode === "on") return true;
+  if (mode === "off") return false;
+  return Boolean(EMBED_SERVERS.find((s) => s.key === key)?.defaultSandbox);
+};
+
+function cycleDefaultSandbox() {
+  const order = ["auto", "on", "off"];
+  const next = order[(order.indexOf(defaultSandboxMode()) + 1) % order.length];
+  localStorage.setItem("vexin_default_sandbox", next);
+  updateAppearanceUI();
+  if (currentAnime && currentServerType === "embed") {
+    renderServerButtons();
+    loadEmbedServer(currentServerIndex);
+  }
+}
 
 function toggleServerAdShield() {
   if (currentServerType !== "embed") return;
@@ -3928,6 +3945,27 @@ async function runLiveStatusChecks() {
   try { localStorage.setItem("vexin_status_history", JSON.stringify(hist)); } catch {}
 }
 
+/* Warm background status pinger. Keeps `vexin_status_history` current so the
+   Status view paints real data on open instead of starting from scratch. Idle
+   or backgrounded tabs never ping. */
+let _statusCheckRunning = false;
+let _statusHeartbeatArmed = false;
+function armStatusHeartbeat() {
+  if (_statusHeartbeatArmed) return;
+  _statusHeartbeatArmed = true;
+  const tick = () => {
+    if (document.visibilityState !== "visible" || _statusCheckRunning) return;
+    _statusCheckRunning = true;
+    runLiveStatusChecks()
+      .catch(() => {})
+      .finally(() => { _statusCheckRunning = false; });
+  };
+  const first = () => setTimeout(tick, 1800);
+  if (document.readyState === "complete") first();
+  else window.addEventListener("load", first, { once: true });
+  setInterval(tick, 60000);
+}
+
 /* --------------------------------------------------------------------------
    Anime news feed — release notes render instantly, then an AniList seasonal
    feed fills in (single request, so it is never rate-limited like sequential
@@ -4014,6 +4052,16 @@ function setNewsCategory(cat) {
   renderNewsGrid();
 }
 
+// Placeholder for news thumbs whose upstream CDN image 404s (the release-note
+// banner points at an AniList CDN file that can be retired without notice).
+function newsImageFallback() {
+  const box = document.createElement("div");
+  box.className = "news-thumb-fallback";
+  box.setAttribute("aria-hidden", "true");
+  box.innerHTML = `<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="180" fill="#111524"/><g fill="none" stroke="#7c5cff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M96 50h32l10 15h86a8 8 0 0 1 8 8v52a8 8 0 0 1-8 8H96a8 8 0 0 1-8-8V58a8 8 0 0 1 8-8Z"/><circle cx="160" cy="100" r="19"/></g><text x="160" y="158" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="17" font-weight="700" letter-spacing="2.5" fill="#8b93a7">VEXINSTREAM</text></svg>`;
+  return box;
+}
+
 function renderNewsGrid() {
   const grid = $("news-grid");
   if (!grid) return;
@@ -4038,6 +4086,9 @@ function renderNewsGrid() {
       <div class="news-card-footer"><span>${new Date(n.date).toLocaleDateString()}</span><span>${escapeHtml(n.author)}</span></div>
     </div>
   </article>`).join("");
+  grid.querySelectorAll(".news-thumb-wrap img").forEach((img) => {
+    img.addEventListener("error", () => { img.replaceWith(newsImageFallback()); }, { once: true });
+  });
   grid.querySelectorAll(".news-card").forEach((el) => {
     el.onclick = () => {
       // Internal AniList-sourced cards open the in-app details view; external ones open a tab.
@@ -4060,6 +4111,7 @@ if (localStorage.getItem("vexin_sidebar_hidden") === "1") {
   initPlayerTouchGestures();
   initSidebarSchedule();
   await loadCatalogConfig();
+  armStatusHeartbeat();
   syncOptimizerUI();
   applySavedAppearance();
   initMaturityPrompt();

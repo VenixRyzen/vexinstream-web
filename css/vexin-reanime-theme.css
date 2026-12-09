@@ -892,3 +892,52 @@ html[data-theme="dark"] body {
   from { opacity: 0; transform: translateY(14px) scale(0.97); }
   to   { opacity: 1; transform: translateY(0) scale(1); }
 }
+
+/* --------------------------------------------------------------------------
+   9. HOVER MICRO-ANIMATIONS & NEWS IMAGE PLACEHOLDER
+   Secondary CTAs and the poster quick-play button only had a flat colour swap.
+   All of it is disabled under Lite FX (body.lite-fx) so low-end GPUs and TV
+   browsers keep a static UI.
+   -------------------------------------------------------------------------- */
+button.secondary,
+#hero-details-btn,
+#hero-list-btn {
+  transition: transform 0.22s var(--ease-liquid), background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+button.secondary:hover,
+#hero-details-btn:hover,
+#hero-list-btn:hover {
+  transform: translateY(-2px) scale(1.015);
+  border-color: rgba(var(--accent-rgb), 0.6) !important;
+  background: rgba(var(--accent-rgb), 0.16) !important;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
+}
+
+button.secondary:active,
+#hero-details-btn:active,
+#hero-list-btn:active {
+  transform: translateY(0) scale(0.985);
+}
+
+.card .card-play-circle {
+  transition: transform 0.22s var(--ease-liquid), box-shadow 0.22s ease;
+}
+
+.card:hover .card-play-circle {
+  transform: scale(1.14);
+  box-shadow: 0 6px 22px rgba(var(--accent-rgb), 0.75);
+}
+
+/* News thumbs whose upstream CDN image 404s (see newsImageFallback in app.js). */
+.news-thumb-fallback { display: block; width: 100%; height: 100%; }
+.news-thumb-fallback svg { display: block; width: 100%; height: 100%; }
+
+body.lite-fx button.secondary,
+body.lite-fx #hero-details-btn,
+body.lite-fx #hero-list-btn,
+body.lite-fx .card .card-play-circle {
+  transition: none !important;
+  transform: none !important;
+  box-shadow: none !important;
+}

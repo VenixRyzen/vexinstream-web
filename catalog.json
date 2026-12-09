@@ -1,5 +1,5 @@
 {
-  "version": "1.2.0",
+  "version": "1.2.1",
   "xpPerEpisode": 50,
   "baseGenres": ["Action","Adventure","Comedy","Drama","Fantasy","Horror","Mecha","Music","Mystery","Psychological","Romance","Sci-Fi","Slice of Life","Sports","Supernatural","Thriller"],
   "accentHex": {"purple":"7c5cff","cyan":"06b6d4","crimson":"ef4444","emerald":"10b981","amber":"f59e0b","pink":"ec4899"},
@@ -13,15 +13,9 @@
     { "key": "animepahe-dub", "name": "AnimePahe Embed (Dub)", "lang": "dub", "defaultSandbox": false, "template": "https://animepahe.si/embed/{idMal}/{ep}/dub" },
     { "key": "vidlink-sub", "name": "VidLink Pro (Sub)", "lang": "sub", "defaultSandbox": false, "template": "https://vidlink.pro/anime/{idMal}/{ep}/sub?primaryColor={accent}&fallback=true" },
     { "key": "vidlink-dub", "name": "VidLink Pro (Dub)", "lang": "dub", "defaultSandbox": false, "template": "https://vidlink.pro/anime/{idMal}/{ep}/dub?primaryColor={accent}&fallback=true" },
-    { "key": "videasy-sub", "name": "Videasy HD (Sub)", "lang": "sub", "defaultSandbox": false, "template": "https://player.videasy.to/anime/{id}/{ep}?color={accent}&overlay=true" },
-    { "key": "videasy-dub", "name": "Videasy HD (Dub)", "lang": "dub", "defaultSandbox": false, "template": "https://player.videasy.to/anime/{id}/{ep}?dub=true&color={accent}&overlay=true" },
     { "key": "vidsrccc-sub", "name": "VidSrc.cc (Sub)", "lang": "sub", "defaultSandbox": false, "template": "https://vidsrc.cc/v2/embed/anime/ani{id}/{ep}/sub" },
     { "key": "vidsrccc-dub", "name": "VidSrc.cc (Dub)", "lang": "dub", "defaultSandbox": false, "template": "https://vidsrc.cc/v2/embed/anime/ani{id}/{ep}/dub" },
-    { "key": "vidsrcicu-sub", "name": "VidSrc.icu (Sub)", "lang": "sub", "defaultSandbox": false, "template": "https://vidsrc.icu/embed/anime/{id}/{ep}/0" },
-    { "key": "vidsrcicu-dub", "name": "VidSrc.icu (Dub)", "lang": "dub", "defaultSandbox": false, "template": "https://vidsrc.icu/embed/anime/{id}/{ep}/1" },
-    { "key": "autoembed-sub", "name": "AutoEmbed (Sub)", "lang": "sub", "defaultSandbox": false, "template": "https://player.autoembed.cc/embed/anime/{idMal}/{ep}" },
     { "key": "multiembed-sub", "name": "MultiEmbed (Sub)", "lang": "sub", "defaultSandbox": false, "template": "https://multiembed.mov/?video_id={idMal}&mal=1&s=1&e={ep}" },
-    { "key": "rivestream-sub", "name": "RiveStream (Sub)", "lang": "sub", "defaultSandbox": false, "template": "https://rivestream.org/embed?type=anime&id={id}&episode={ep}" },
     { "key": "zoko-sub", "name": "ZokoAnime (Sub)", "lang": "sub", "defaultSandbox": false, "template": "https://zokoanime.video/stream/ani/{id}/{ep}/sub" },
     { "key": "zoko-dub", "name": "ZokoAnime (Dub)", "lang": "dub", "defaultSandbox": false, "template": "https://zokoanime.video/stream/ani/{id}/{ep}/dub" }
   ],
