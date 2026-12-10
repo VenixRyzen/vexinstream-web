@@ -4,25 +4,26 @@
    ranking, animegg direct-first routing, broken-playlist and IP-bound-CDN
    down-ranking.
 
-   Loaded after app.js (see index.html). app.js is a classic script, so its
-   top-level `function` declarations are properties of `window` and can be
-   overridden here; its `let` state (hlsInstance, apiLoadSeq, currentAnime,
-   currentEpisode, watchHistory, playbackSpeed, API_SERVERS,
-   currentServerIndex, activeStreamUrl, dashInstance) is NOT on window.
+   Loaded after the three js/app-*.js bundles (see index.html). They are
+   classic scripts, so their top-level `function` declarations are properties
+   of `window` and can be overridden here; their `let` state (hlsInstance,
+   apiLoadSeq, currentAnime, currentEpisode, watchHistory, playbackSpeed,
+   API_SERVERS, currentServerIndex, activeStreamUrl, dashInstance) is NOT on
+   window.
 
    DELIBERATELY NOT OVERRIDDEN HERE — see CLAUDE.md §2.1(4):
 
    * window.attachHlsStream
-     app.js's version also wires video.ontimeupdate / video.onended and the
+     app-player.js's version also wires video.ontimeupdate / video.onended and the
      stall watchdog, which drive saveWatchHistory(), syncEpisodeToAniList(),
      awardWatchXp() at 82% and Auto-Next. A drop-in replacement that only sets
      onloadedmetadata/onerror silently disables all of those, and it reads
      window.apiLoadSeq / window.currentAnime, which are undefined for `let`
      state — so it would bail out before playing anything at all.
-     Any change to HLS playback belongs inside app.js's attachHlsStream.
+     Any change to HLS playback belongs inside app-player.js's attachHlsStream.
 
    * window.resolveAnivexaWatchPayload
-     app.js already does reanime-first, relative-episode-id normalisation and
+     app-player.js already does reanime-first, relative-episode-id normalisation and
      the MKissa guard. Overriding it swaps working code for an equivalent copy.
    ========================================================================== */
 (function () {
@@ -62,7 +63,7 @@
     if (rawUrl.includes("animegg.org") || unwrapProxyTargetUrl(s.url).includes("animegg.org")) return "";
     if (typeof s.referer === "string" && s.referer.trim()) return s.referer.trim();
     if (s.headers && typeof s.headers === "object") {
-      // case-insensitive: app.js's original only matched "Referer"/"referer"
+      // case-insensitive: the original only matched "Referer"/"referer"
       for (const [k, v] of Object.entries(s.headers)) {
         if (/^referer$/i.test(k) && typeof v === "string" && v.trim()) return v.trim();
       }
@@ -137,17 +138,25 @@
     // are HLS. Without this they fall through to "embed" and get mounted in an
     // <iframe>, which the browser blocks ("Unsafe attempt to load URL").
     if (/\/v1\/object\/|master|playlist|manifest|index\.m3u/i.test(u)) return "hls";
-    // Unknown + untyped keeps app.js's previous behaviour ("embed"), not "hls":
+    // Unknown + untyped keeps the previous behaviour ("embed"), not "hls":
     // guessing HLS for a real embed page would break the embed-fallback path.
     return t || "embed";
   }
 
-  // Pure input -> output, so overriding is safe. app.js calls all four of these
+  // Pure input -> output, so overriding is safe. the bundles call all four of these
   // by bare identifier, and top-level function declarations resolve through the
   // global object, so the overrides take effect.
   window.getActiveHlsProxy = resolveProxyUrl;
   window.getStreamReferer = extractReferer;
   window.getStreamType = detectStreamKind;
+
+  
+
+  function isBlockedStreamHost(rawUrl) {
+    const outer = String(rawUrl || "").trim();
+    const inner = unwrapProxyTargetUrl(outer);
+    return [outer, inner].some((u) => /(?:^|\/\/|\.)animeheaven\./i.test(u));
+  }
 
   window.rankAnivexaStreams = function (streams, expectedLang) {
     if (!Array.isArray(streams)) return [];
@@ -156,12 +165,9 @@
       : "";
     const candidates = streams
       .filter((s) => s && typeof s.url === "string" && /^https?:\/\//i.test(s.url.trim()))
+      .filter((s) => !isBlockedStreamHost(s.url))
       .filter((s) => detectStreamKind(s) !== "subtitle");
 
-    // Audio lock: drop only entries that explicitly declare the OTHER language,
-    // so a Dub button never plays a Sub track (and vice versa). If that filter
-    // would empty the list entirely, keep everything — a provider that mislabels
-    // all of its streams must stay playable rather than vanish.
     let pool = candidates;
     if (want) {
       const matching = candidates.filter((s) => {
@@ -171,28 +177,30 @@
       if (matching.length) pool = matching;
     }
 
-    return pool.sort((a, b) => {
+    const ranked = pool.sort((a, b) => {
       const score = (item) => {
-        const u = String(item?.url || "").toLowerCase();
+        const u = `${String(item?.url || "")} ${unwrapProxyTargetUrl(item?.url || "")}`.toLowerCase();
         const kind = String(detectStreamKind(item) || "").toLowerCase();
         let pts = kind === "hls" ? 105 : kind === "mp4" ? 95 : kind === "dash" ? 75 : 10;
-        // Prefer hosts that serve us directly. Most Referer-gated hosts work fine
-        // through the Worker, but IP/Origin-bound signed CDNs (Ani.pm's
-        // media.settlar.io, beta.cno.to) stall Auto HLS on a 403 either way.
         if (u.includes("animegg.org")) pts += 55;
         if (u.includes("media.settlar.io") || u.includes("beta.cno.to")) pts -= 140;
-        // Anivexa v2.3 reports per-stream health as playlist.ok; a stream whose
-        // own playlist is known-broken must never win an Auto HLS race.
+        if (u.includes("nexabloom.top")) pts -= 40;
         if (item?.playlist && item.playlist.ok === false) pts -= 150;
-        // isActive === false means the provider itself flagged the stream down.
         if (item?.isActive === false) pts -= 60;
-        // Prefer streams that do NOT need a Referer header first
         if (!extractReferer(item)) pts += 20;
         if (item?.isActive) pts += 5;
         if (item?.subtitleType === "softsub") pts += 3;
         return pts + (Number(item.priority) || 0);
       };
       return score(b) - score(a);
+    });
+
+    const seen = new Set();
+    return ranked.filter((item) => {
+      const target = (unwrapProxyTargetUrl(item.url) || item.url).trim();
+      if (!target || seen.has(target)) return false;
+      seen.add(target);
+      return true;
     });
   };
 

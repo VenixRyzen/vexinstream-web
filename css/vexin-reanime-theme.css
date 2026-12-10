@@ -929,7 +929,7 @@ button.secondary:active,
   box-shadow: 0 6px 22px rgba(var(--accent-rgb), 0.75);
 }
 
-/* News thumbs whose upstream CDN image 404s (see newsImageFallback in app.js). */
+/* News thumbs whose upstream CDN image 404s (see newsImageFallback in js/app-account.js). */
 .news-thumb-fallback { display: block; width: 100%; height: 100%; }
 .news-thumb-fallback svg { display: block; width: 100%; height: 100%; }
 

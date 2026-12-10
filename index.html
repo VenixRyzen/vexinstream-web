@@ -31,7 +31,6 @@
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%237c5cff'/%3E%3Cstop offset='100%25' stop-color='%23ec4899'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='%2308090e'/%3E%3Cpath d='M45 45 L90 135 L135 45 H110 L90 90 L70 45 Z' fill='url(%23g)'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./styles.css" />
   <link rel="stylesheet" href="./css/vexin-reanime-theme.css" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
   <!-- Desktop Left Side Rail -->
@@ -377,8 +376,8 @@
         <div class="announce-left">
           <span class="announce-bolt">⚡</span>
           <div>
-            <div class="announce-kicker">VEXINSTREAM v1.2.5 • MODULAR JS SPLIT</div>
-            <div class="announce-text"><code>app.js</code> is now split into 21 ordered modules under <code>/js</code> — config, state, utils, catalog, cosmetics, Supabase, shell, discovery, schedule, player, streaming, HLS, navigation, account, details, status, news and init — loaded in the same order with the same behaviour. Nothing changed on the surface; episode playback, XP and cosmetics all work exactly as before. Watch episodes ad-free via Direct HLS to earn <strong>+50 XP</strong> and climb the Global Leaderboard!</div>
+            <div class="announce-kicker">VEXINSTREAM v1.2.8 • ENCODING REPAIR</div>
+            <div class="announce-text">The three <code>/js</code> bundles were shipping every non-ASCII character double-encoded, so server names, badges and arrows (<code>⚡</code>, <code>🛡️</code>, <code>•</code>, <code>✓</code>) rendered as garbage. Text encoding is repaired and verified glyph-for-glyph against the pre-consolidation source. Watch episodes ad-free via Direct HLS to earn <strong>+50 XP</strong> and climb the Global Leaderboard!</div>
           </div>
         </div>
         <div style="display:flex;gap:0.4rem;align-items:center;">
@@ -690,27 +689,10 @@
   </div>
 
   <div id="toast-stack" aria-live="polite"></div>
-  <script src="./js/00-config.js"></script>
-  <script src="./js/01-state.js"></script>
-  <script src="./js/02-utils.js"></script>
-  <script src="./js/03-catalog-config.js"></script>
-  <script src="./js/04-cosmetics.js"></script>
-  <script src="./js/05-supabase.js"></script>
-  <script src="./js/06-app-shell.js"></script>
-  <script src="./js/07-discovery.js"></script>
-  <script src="./js/08-schedule-sandbox.js"></script>
-  <script src="./js/09-player-shell.js"></script>
-  <script src="./js/10-stream-utils.js"></script>
-  <script src="./js/11-streaming.js"></script>
-  <script src="./js/12-hls-player.js"></script>
-  <script src="./js/13-navigation.js"></script>
-  <script src="./js/14-account.js"></script>
-  <script src="./js/15-player-extras.js"></script>
-  <script src="./js/16-rail-litefx.js"></script>
-  <script src="./js/17-details.js"></script>
-  <script src="./js/18-status.js"></script>
-  <script src="./js/19-news.js"></script>
-  <script src="./js/20-init.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0" integrity="sha384-WNkkpSDVun++lc5olg6hk3UJoG6WIndnfdfLtjOTYBJYWqroRMUETn46wGgXAmM5" crossorigin="anonymous"></script>
+  <script src="./js/app-core.js"></script>
+  <script src="./js/app-player.js"></script>
+  <script src="./js/app-account.js"></script>
   <script src="./js/hls-tv-addon.js" defer></script>
   <script src="./js/vexin-reanime-ui.js" defer></script>
 

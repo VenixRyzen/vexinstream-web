@@ -26,7 +26,7 @@ function buildGenrePills() {
     };
     d.appendChild(b);
   });
-  $("genre-toggle-btn").textContent = `ðŸ·ï¸ Genres (${selectedGenres.size}) â–¾`;
+  $("genre-toggle-btn").textContent = `🏷️ Genres (${selectedGenres.size}) ▾`;
   $("clear-filters-btn").style.display = hasActiveFilters() ? "inline-block" : "none";
 }
 
@@ -188,19 +188,19 @@ function renderHeroSlide(idx) {
     _heroActiveLayer = incoming === layerA ? "a" : "b";
   }
 
-  const score = a.averageScore ? `â˜… ${(a.averageScore / 10).toFixed(1)}` : "â˜… NEW";
-  if ($("hero-meta")) $("hero-meta").textContent = `${score} â€¢ ${a.format || "TV"} â€¢ ${a.seasonYear || "TBA"}`;
+  const score = a.averageScore ? `★ ${(a.averageScore / 10).toFixed(1)}` : "★ NEW";
+  if ($("hero-meta")) $("hero-meta").textContent = `${score} • ${a.format || "TV"} • ${a.seasonYear || "TBA"}`;
   if ($("hero-title")) $("hero-title").textContent = getDisplayTitle(a);
   if ($("hero-desc")) $("hero-desc").textContent = (a.description || "Click Watch Now to stream immediately in HD.").replace(/<[^>]+>/g, "");
   if ($("hero-watch-btn")) $("hero-watch-btn").onclick = () => openAnime(a, 1);
   if ($("hero-details-btn")) $("hero-details-btn").onclick = () => openAnimeDetails(a);
   const heroListBtn = $("hero-list-btn");
   if (heroListBtn) {
-    heroListBtn.textContent = watchlist.some((w) => w?.id === a.id) ? "âœ“ In My List" : "+ My List";
+    heroListBtn.textContent = watchlist.some((w) => w?.id === a.id) ? "✓ In My List" : "+ My List";
     heroListBtn.onclick = () => {
       currentAnime = a;
       toggleWatchlist();
-      heroListBtn.textContent = watchlist.some((w) => w?.id === a.id) ? "âœ“ In My List" : "+ My List";
+      heroListBtn.textContent = watchlist.some((w) => w?.id === a.id) ? "✓ In My List" : "+ My List";
     };
   }
   document.querySelectorAll("#hero-dots .hero-dot").forEach((d, i) => d.classList.toggle("active", i === idx));
@@ -222,8 +222,8 @@ function renderSidebarItems(items) {
       `<img class="ts-thumb" src="${escapeHtml(getCoverImage(a))}" alt="" loading="lazy"/>`,
       `<div class="ts-info">`,
       `<div class="ts-title">${escapeHtml(getDisplayTitle(a))}</div>`,
-      `<div class="ts-meta"><span class="ts-score">â˜… ${a.averageScore ? (a.averageScore / 10).toFixed(1) : "â€”"}</span>`,
-      `<span>â€¢</span><span>${escapeHtml(a.format || "TV")}</span>`,
+      `<div class="ts-meta"><span class="ts-score">★ ${a.averageScore ? (a.averageScore / 10).toFixed(1) : "—"}</span>`,
+      `<span>•</span><span>${escapeHtml(a.format || "TV")}</span>`,
       `<span class="ts-ep-pill">${escapeHtml(ep)}</span></div></div>`
     ].join("");
     el.appendChild(row);
@@ -349,14 +349,14 @@ function renderGrid(list) {
     card.className = "card";
     card.innerHTML = [
       `<div class="card-poster-wrap">`,
-      `<div class="card-badge">â˜… ${a.averageScore ? (a.averageScore / 10).toFixed(1) : "N/A"}</div>`,
+      `<div class="card-badge">★ ${a.averageScore ? (a.averageScore / 10).toFixed(1) : "N/A"}</div>`,
       `<div class="card-format-badge">${escapeHtml(a.format || "TV")}</div>`,
       `<div class="card-ep-pill">${escapeHtml(eps)}</div>`,
       (a.genres || []).includes("Ecchi") ? '<div class="card-ecchi-badge">ECCHI</div>' : "",
       `<img class="card-cover" src="${escapeHtml(getCoverImage(a))}" alt="${escapeHtml(t)}" loading="lazy"/>`,
-      `<div class="card-play-overlay"><div class="card-play-circle">â–¶</div></div></div>`,
+      `<div class="card-play-overlay"><div class="card-play-circle">▶</div></div></div>`,
       `<div class="card-body"><div class="card-title">${escapeHtml(t)}</div>`,
-      `<div class="card-meta">${a.seasonYear || ""} â€¢ ${escapeHtml((a.genres || []).slice(0, 2).join(", "))}</div></div>`
+      `<div class="card-meta">${a.seasonYear || ""} • ${escapeHtml((a.genres || []).slice(0, 2).join(", "))}</div></div>`
     ].join("");
     card.onclick = (e) => {
   e.preventDefault();
@@ -423,8 +423,8 @@ async function loadScheduleByDate(dateStr) {
         `<div class="sched-time">${new Date(it.airingAt * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</div>`,
         `<img src="${escapeHtml(getCoverImage(a))}" alt="" loading="lazy"/>`,
         `<div class="sched-info"><div class="sched-title">${escapeHtml(getDisplayTitle(a))}</div>`,
-        `<div class="sched-meta">Episode ${it.episode} â€¢ ${a.format || "TV"} â€¢ ${(a.genres || []).slice(0, 3).join(", ")}</div></div>`,
-        `<div class="sched-badge ${aired ? "aired" : ""}">${aired ? "âœ“ Aired â€” Watch" : `Ep ${it.episode} Upcoming`}</div>`
+        `<div class="sched-meta">Episode ${it.episode} • ${a.format || "TV"} • ${(a.genres || []).slice(0, 3).join(", ")}</div></div>`,
+        `<div class="sched-badge ${aired ? "aired" : ""}">${aired ? "✓ Aired — Watch" : `Ep ${it.episode} Upcoming`}</div>`
       ].join("");
       row.onclick = () => openAnime(a, Math.max(1, aired ? it.episode : it.episode - 1));
       listEl.appendChild(row);
@@ -487,23 +487,23 @@ function updateAdShieldUI(srv) {
   const rec = $("adblock-recommend");
   if (currentServerType !== "embed") {
     btn.style.display = "none";
-    txt.innerHTML = "<strong>âš¡ Ad-Free Direct HLS Mode:</strong> Clean native stream with zero pop-ups, 144pâ€“1080p quality, codec &amp; speed controls.";
+    txt.innerHTML = "<strong>⚡ Ad-Free Direct HLS Mode:</strong> Clean native stream with zero pop-ups, 144p–1080p quality, codec &amp; speed controls.";
     rec.style.display = "none";
     return;
   }
   btn.style.display = "inline-block";
   const on = isServerSandboxed(srv.key);
   btn.className = on ? "shield-on" : "shield-off";
-  btn.textContent = on ? "ðŸ›¡ï¸ Ad-Shield: ON" : "âš ï¸ Ad-Shield: OFF";
+  btn.textContent = on ? "🛡️ Ad-Shield: ON" : "⚠️ Ad-Shield: OFF";
   const hlsJumpBtn = API_SERVERS.length
-    ? ` <button type="button" style="padding:0.2rem 0.55rem;font-size:0.72rem;margin-left:0.35rem;" onclick="loadApiServer(0)">âš¡ Ad-Free HLS</button>`
+    ? ` <button type="button" style="padding:0.2rem 0.55rem;font-size:0.72rem;margin-left:0.35rem;" onclick="loadApiServer(0)">⚡ Ad-Free HLS</button>`
     : "";
   txt.innerHTML = on
-    ? `<strong>ðŸ›¡ï¸ Ad-Shield ON (${escapeHtml(srv.name)}):</strong> Pop-ups blocked. If video black-screens, tap <strong>Ad-Shield: ON</strong> to turn OFF or switch to${hlsJumpBtn}`
-    : `<strong>â–¶ï¸ Embed Player (${escapeHtml(srv.name)}):</strong> Third-party iframe active. Want zero ads?${hlsJumpBtn}`;
+    ? `<strong>🛡️ Ad-Shield ON (${escapeHtml(srv.name)}):</strong> Pop-ups blocked. If video black-screens, tap <strong>Ad-Shield: ON</strong> to turn OFF or switch to${hlsJumpBtn}`
+    : `<strong>▶️ Embed Player (${escapeHtml(srv.name)}):</strong> Third-party iframe active. Want zero ads?${hlsJumpBtn}`;
   rec.style.display = !on && !isBraveBrowser ? "block" : "none";
   if (rec && rec.style.display === "block") {
-    rec.innerHTML = `ðŸ’¡ <strong>No Ads Tip:</strong> Tap <strong>âš¡ Ad-Free HLS</strong> above for native ad-free playback, or use <a href="https://brave.com" target="_blank" rel="noopener noreferrer">Brave Browser</a> / <a href="https://ublockorigin.com" target="_blank" rel="noopener noreferrer">uBlock Origin</a>.`;
+    rec.innerHTML = `💡 <strong>No Ads Tip:</strong> Tap <strong>⚡ Ad-Free HLS</strong> above for native ad-free playback, or use <a href="https://brave.com" target="_blank" rel="noopener noreferrer">Brave Browser</a> / <a href="https://ublockorigin.com" target="_blank" rel="noopener noreferrer">uBlock Origin</a>.`;
   }
 }
 
@@ -584,7 +584,7 @@ function applyServerCollapse() {
     if (el) el.classList.toggle("server-list-collapsed", collapsed);
   });
   const btn = $("toggle-all-servers-btn");
-  if (btn) btn.textContent = showAllServers ? "âˆ’ Compact Servers" : "+ More Servers";
+  if (btn) btn.textContent = showAllServers ? "− Compact Servers" : "+ More Servers";
 }
 
 function setPreferredServerLang(lang) {
@@ -616,7 +616,7 @@ function renderServerButtons() {
       + (currentServerType === "embed" && currentServerIndex === i ? " active" : "")
       + (shown >= 5 ? " srv-extra" : "");
     shown++;
-    b.innerHTML = `${escapeHtml(s.name)} <span class="shield-dot">${isServerSandboxed(s.key) ? "ðŸ›¡ï¸" : "â–¶ï¸"}</span>`;
+    b.innerHTML = `${escapeHtml(s.name)} <span class="shield-dot">${isServerSandboxed(s.key) ? "🛡️" : "▶️"}</span>`;
     b.onclick = () => loadEmbedServer(i);
     embBar.appendChild(b);
   });
@@ -630,7 +630,7 @@ function renderServerButtons() {
       + (shown >= 5 ? " srv-extra" : "");
     shown++;
     const status = avail[s.provider];
-    const dot = status === true ? " ðŸŸ¢" : (status === false ? " âšª" : "");
+    const dot = status === true ? " 🟢" : (status === false ? " ⚪" : "");
     b.textContent = s.name + dot;
     b.onclick = () => loadApiServer(i);
     apiBar.appendChild(b);
@@ -686,7 +686,7 @@ function mountEmbedIframe(url, sandboxEnabled, labelText) {
   nf.allow = "autoplay *; encrypted-media *; fullscreen *; picture-in-picture *; screen-wake-lock *";
   nf.referrerPolicy = "origin";
   nf.style.display = "block";
-  // NOTE: "allow-encrypted-media" is only valid inside allow="â€¦", not sandbox="â€¦".
+  // NOTE: "allow-encrypted-media" is only valid inside allow="…", not sandbox="…".
   if (sandboxEnabled) nf.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-presentation");
   let loaded = false;
   nf.onload = () => {
@@ -697,7 +697,7 @@ function mountEmbedIframe(url, sandboxEnabled, labelText) {
   $("video-frame").replaceWith(nf);
   embedWatchdogTimer = setTimeout(() => {
     if (!loaded && currentAnime) {
-      $("shield-notice-text").innerHTML = `<strong>â³ ${escapeHtml(labelText)} is taking a while:</strong> Tap <strong>âš¡ Next Server</strong> or pick another source below.`;
+      $("shield-notice-text").innerHTML = `<strong>⏳ ${escapeHtml(labelText)} is taking a while:</strong> Tap <strong>⚡ Next Server</strong> or pick another source below.`;
     }
   }, 10000);
 }
@@ -720,7 +720,7 @@ function loadEmbedServer(idx) {
   updateAdShieldUI(srv);
   updateStreamTechBadge();
   mountEmbedIframe(url, sb, srv.name);
-  $("now-playing-meta").textContent = `Episode ${currentEpisode} â€¢ Server: ${srv.name}`;
+  $("now-playing-meta").textContent = `Episode ${currentEpisode} • Server: ${srv.name}`;
   updatePageMetadata(currentAnime, currentEpisode);
   saveWatchHistory(currentAnime, currentEpisode);
   logDebug(`Loaded embed [${srv.name}] sandbox=${sb}: ${url}`);
@@ -782,17 +782,32 @@ function declaredAudioLang(s) {
 // animeheaven answers with a static anti-hotlink MP4 placeholder instead of the
 // episode, so a stream from it looks playable and then never plays. Blocked at
 // the source so it cannot win a race.
-function isBlockedStreamHost(url) {
-  const raw = String(url || "").trim();
-  if (!raw) return false;
-  let host = raw;
-  try { host = new URL(raw, location.href).hostname; } catch {}
-  return /(?:^|\.)animeheaven\./i.test(host);
-}
+
 
 // Kept in sync with js/hls-tv-addon.js, which overrides window.rankAnivexaStreams
 // and is therefore what actually runs. This copy is the fallback for when the
 // addon fails to load, and the two must not drift apart.
+
+
+
+
+function unwrapProxyTargetUrl(rawUrl) {
+  const raw = String(rawUrl || "").trim();
+  if (!raw) return "";
+  try {
+    const parsed = new URL(raw, window.location.origin);
+    const inner = parsed.searchParams.get("url");
+    if (inner && /^https?:\/\//i.test(inner.trim())) return inner.trim();
+  } catch {}
+  return raw;
+}
+
+function isBlockedStreamHost(rawUrl) {
+  const outer = String(rawUrl || "").trim();
+  const inner = unwrapProxyTargetUrl(outer);
+  return [outer, inner].some((u) => /(?:^|\/\/|\.)animeheaven\./i.test(u));
+}
+
 function rankAnivexaStreams(streams, expectedLang) {
   if (!Array.isArray(streams)) return [];
   const want = /^(sub|dub)$/i.test(String(expectedLang || "").trim())
@@ -803,10 +818,6 @@ function rankAnivexaStreams(streams, expectedLang) {
     .filter((s) => !isBlockedStreamHost(s.url))
     .filter((s) => getStreamType(s) !== "subtitle");
 
-  // Audio lock: drop only entries that explicitly declare the OTHER language,
-  // so a Dub button never plays a Sub track (and vice versa). If that filter
-  // would empty the list entirely, keep everything â€” a provider that mislabels
-  // all of its streams must stay playable rather than vanish.
   let pool = candidates;
   if (want) {
     const matching = candidates.filter((s) => {
@@ -818,37 +829,25 @@ function rankAnivexaStreams(streams, expectedLang) {
 
   const ranked = pool.sort((a, b) => {
     const score = (item) => {
-      const u = String(item && item.url ? item.url : "").toLowerCase();
+      const u = `${String(item?.url || "")} ${unwrapProxyTargetUrl(item?.url || "")}`.toLowerCase();
       const kind = String(getStreamType(item) || "").toLowerCase();
       let pts = kind === "hls" ? 105 : kind === "mp4" ? 95 : kind === "dash" ? 75 : 10;
-      // Prefer hosts that serve us directly. Most Referer-gated hosts work fine
-      // through the Worker, but IP/Origin-bound signed CDNs (Ani.pm's
-      // media.settlar.io, beta.cno.to) stall Auto HLS on a 403 either way.
       if (u.includes("animegg.org")) pts += 55;
       if (u.includes("media.settlar.io") || u.includes("beta.cno.to")) pts -= 140;
-      // nexabloom.top serves an ad-wrapped redirect rather than the file itself,
-      // so it resolves but never plays. Down-rank it below any real source.
       if (u.includes("nexabloom.top")) pts -= 40;
-      // Anivexa v2.3 reports per-stream health as playlist.ok; a stream whose
-      // own playlist is known-broken must never win an Auto HLS race.
-      if (item && item.playlist && item.playlist.ok === false) pts -= 150;
-      // isActive === false means the provider itself flagged the stream down.
-      if (item && item.isActive === false) pts -= 60;
-      // Prefer streams that do NOT need a Referer header first
+      if (item?.playlist && item.playlist.ok === false) pts -= 150;
+      if (item?.isActive === false) pts -= 60;
       if (!getStreamReferer(item)) pts += 20;
-      if (item && item.isActive) pts += 5;
-      if (item && item.subtitleType === "softsub") pts += 3;
-      return pts + (Number(item && item.priority) || 0);
+      if (item?.isActive) pts += 5;
+      if (item?.subtitleType === "softsub") pts += 3;
+      return pts + (Number(item.priority) || 0);
     };
     return score(b) - score(a);
   });
 
-  // Providers routinely hand back the same underlying file more than once (once
-  // direct, once through their own proxy). Keeping the duplicate spends a
-  // fallback slot on a URL that has already failed.
   const seen = new Set();
   return ranked.filter((item) => {
-    const target = String(item?.url || "").trim();
+    const target = (unwrapProxyTargetUrl(item.url) || item.url).trim();
     if (!target || seen.has(target)) return false;
     seen.add(target);
     return true;
@@ -993,7 +992,7 @@ async function fetchAllProviderEpisodesCached(anilistId, signal = null) {
     if (data && typeof data === "object") {
       const avail = {};
       for (const p of VALID_ANIVEXA_PROVIDERS) {
-        if (p === "auto") continue; // Auto HLS is a race mode, not a real Anivexa provider â€” never track its availability.
+        if (p === "auto") continue; // Auto HLS is a race mode, not a real Anivexa provider — never track its availability.
         if (data[p]) avail[p] = Boolean(data[p]?.episodes?.sub?.length || data[p]?.episodes?.dub?.length);
       }
       anivexaAvailability[anilistId] = avail;
@@ -1008,7 +1007,7 @@ async function fetchAllProviderEpisodesCached(anilistId, signal = null) {
 // Auto HLS provider priority. Promise.any resolves with whichever candidate
 // answers first, so priority is expressed as a head start, not a sequential
 // walk: preferred providers are asked immediately, the second wave joins a
-// moment later, and any unlisted provider later still â€” all in the same race,
+// moment later, and any unlisted provider later still — all in the same race,
 // so a dead favourite can never block a working provider behind it.
 const AUTO_HLS_WAVES = [
   ["anikoto", "mmani", "animegg", "reanime", "anihq", "pahenime"],
@@ -1236,7 +1235,7 @@ async function loadApiServer(idx, retry = 0, seq = null) {
   frame.src = "about:blank";
   box.style.display = "flex";
   txt.textContent = `Connecting to ${srv.name} via Anivexa v2.3...`;
-  $("now-playing-meta").textContent = `Episode ${currentEpisode} â€¢ Server: ${srv.name}`;
+  $("now-playing-meta").textContent = `Episode ${currentEpisode} • Server: ${srv.name}`;
   updatePageMetadata(currentAnime, currentEpisode);
 
   try {
@@ -1267,7 +1266,7 @@ async function loadApiServer(idx, retry = 0, seq = null) {
       box.style.display = "none";
       $("hls-hotkey-bar").style.display = "none";
       mountEmbedIframe(emb.url, true, `${srv.name} (${emb.server || "Embed"})`);
-      $("now-playing-meta").textContent = `Episode ${currentEpisode} â€¢ ${srv.name} (${emb.server || "Embed Fallback"})`;
+      $("now-playing-meta").textContent = `Episode ${currentEpisode} • ${srv.name} (${emb.server || "Embed Fallback"})`;
       saveWatchHistory(currentAnime, currentEpisode);
       logDebug(`Anivexa embed fallback [${srv.name}]: ${emb.url}`);
       return;
@@ -1287,7 +1286,7 @@ async function loadApiServer(idx, retry = 0, seq = null) {
     logDebug(`Anivexa Error (${srv.name}): ${err.message}`);
     const nextIdx = findNextSameLangApiIndex(idx, srv.lang);
     if (retry < 2 && nextIdx !== -1) {
-      txt.textContent = `âš ï¸ ${srv.name}: ${err.message} â€” trying ${API_SERVERS[nextIdx].name}...`;
+      txt.textContent = `⚠️ ${srv.name}: ${err.message} — trying ${API_SERVERS[nextIdx].name}...`;
       return setTimeout(() => {
         if (reqId === apiLoadSeq && currentAnime) loadApiServer(nextIdx, retry + 1, reqId);
       }, 300);
@@ -1303,8 +1302,8 @@ async function loadApiServer(idx, retry = 0, seq = null) {
         box.style.display = "none";
         video.style.display = "block";
         $("hls-hotkey-bar").style.display = "block";
-        $("now-playing-meta").textContent = `Episode ${currentEpisode} â€¢ Server: ${failover.srv.name}`;
-        logDebug(`Anivexa failover [${srv.name} â†’ ${failover.srv.name}]`);
+        $("now-playing-meta").textContent = `Episode ${currentEpisode} • Server: ${failover.srv.name}`;
+        logDebug(`Anivexa failover [${srv.name} → ${failover.srv.name}]`);
         attachSubtitleTracks(video, fs[0].subtitles || failover.subtitles, reqId, abortCtrl.signal);
         await attachHlsStream(video, fs[0], fs.slice(1), failover.subtitles, 0, reqId, []);
         if (reqId !== apiLoadSeq || !currentAnime) return;
@@ -1316,10 +1315,10 @@ async function loadApiServer(idx, retry = 0, seq = null) {
 
     if (preferDirectHls && EMBED_SERVERS.length) {
       const embIdx = srv.lang === "dub" ? Math.max(0, EMBED_SERVERS.findIndex((s) => s.lang === "dub")) : 0;
-      pushToast(`â„¹ï¸ No Direct HLS available for this episode â€” switched to <strong>${escapeHtml(EMBED_SERVERS[embIdx].name)}</strong>.`);
+      pushToast(`ℹ️ No Direct HLS available for this episode — switched to <strong>${escapeHtml(EMBED_SERVERS[embIdx].name)}</strong>.`);
       return loadEmbedServer(embIdx);
     }
-    txt.innerHTML = `âš ï¸ ${escapeHtml(srv.name)}: ${escapeHtml(err.message)}.<br/>Pick a ðŸŸ¢ green-dot Direct HLS server or an Embed source above.`;
+    txt.innerHTML = `⚠️ ${escapeHtml(srv.name)}: ${escapeHtml(err.message)}.<br/>Pick a 🟢 green-dot Direct HLS server or an Embed source above.`;
   }
 }
 // ===== [END] 11-streaming.js =====
@@ -1407,17 +1406,17 @@ async function attachHlsStream(video, streamObj, fallbackStreams = [], topSubtit
     }
     if (preferDirectHls && EMBED_SERVERS.length) {
       const embIdx = curSrv?.lang === "dub" ? Math.max(0, EMBED_SERVERS.findIndex((s) => s.lang === "dub")) : 0;
-      pushToast(`â„¹ï¸ Direct HLS unavailable here â€” switched to <strong>${escapeHtml(EMBED_SERVERS[embIdx].name)}</strong>.`);
+      pushToast(`ℹ️ Direct HLS unavailable here — switched to <strong>${escapeHtml(EMBED_SERVERS[embIdx].name)}</strong>.`);
       loadEmbedServer(embIdx);
       return;
     }
     $("hls-status").style.display = "flex";
-    $("hls-status-text").innerHTML = `âš ï¸ Stream blocked (${escapeHtml(reason || "403 / Offline")}). Pick a ðŸŸ¢ green-dot Direct HLS server or Embed source above.`;
+    $("hls-status-text").innerHTML = `⚠️ Stream blocked (${escapeHtml(reason || "403 / Offline")}). Pick a 🟢 green-dot Direct HLS server or Embed source above.`;
   };
 
   // Fast-fail: if the candidate has produced no metadata at all (readyState 0)
-  // after ~10s (18s for MP4), treat it as dead â€” e.g. an Ani.pm signed URL
-  // returning 403 â€” instead of letting the anti-buffer watchdog grind for ~25s.
+  // after ~10s (18s for MP4), treat it as dead — e.g. an Ani.pm signed URL
+  // returning 403 — instead of letting the anti-buffer watchdog grind for ~25s.
   // Proxy-vs-direct ordering is already decided further up by `useProxyNow`
   // (proxy first only when the stream needs a Referer), and the rest is covered
   // by tryNextCandidate()'s staged two-way fallback: proxied -> direct, then
@@ -1524,7 +1523,7 @@ async function attachHlsStream(video, streamObj, fallbackStreams = [], topSubtit
         // media.settlar.io / beta.cno.to sign their URLs to the IP that asked for
         // them, so neither this browser nor the Worker can replay one. Mark both
         // transport attempts spent so the candidate is skipped instead of paying
-        // for a directâ†’proxyâ†’candidate chain that cannot succeed.
+        // for a direct→proxy→candidate chain that cannot succeed.
         if (code === 403 && /media\.settlar\.io|beta\.cno\.to/i.test(String(sObj.url || ""))) {
           sObj._triedDirect = sObj._triedProxy = true;
         }
@@ -1675,7 +1674,7 @@ function renderContinueWatching() {
     const c = document.createElement("div");
     c.className = "cw-card";
     c.innerHTML = [
-      `<button class="cw-remove" title="Remove" onclick="removeHistoryItem(event,${it.id})">âœ•</button>`,
+      `<button class="cw-remove" title="Remove" onclick="removeHistoryItem(event,${it.id})">✕</button>`,
       `<img src="${escapeHtml(getCoverImage(it))}" alt="" loading="lazy"/>`,
       `<div class="cw-info"><div class="cw-title">${escapeHtml(getDisplayTitle(it))}</div>`,
       `<div class="cw-ep">Episode ${it.ep || 1}</div>`,
@@ -1703,7 +1702,7 @@ function toggleWatchlist() {
 }
 
 const updateWatchlistButton = () => {
-  if (currentAnime) $("watchlist-toggle-btn").textContent = watchlist.some((x) => x?.id === currentAnime.id) ? "âœ“ In My List" : "+ My List";
+  if (currentAnime) $("watchlist-toggle-btn").textContent = watchlist.some((x) => x?.id === currentAnime.id) ? "✓ In My List" : "+ My List";
 };
 
 function renderWatchlist() {
@@ -1792,7 +1791,7 @@ function switchTab(tab) {
 
   hidePanel(details); hidePanel(news); hidePanel(status); hidePanel(guides); hidePanel(settingsView);
 
-  // "SEARCH" is not a catalog feed â€” the rail's Search item focuses the header
+  // "SEARCH" is not a catalog feed — the rail's Search item focuses the header
   // input instead (loadCatalog("SEARCH") would silently render a popularity list).
   if (currentTab === "SEARCH") {
     showCatalogView();

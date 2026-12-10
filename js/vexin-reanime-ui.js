@@ -2,7 +2,7 @@
    VexinStream — Liquid Sidebar Rail, Instant SWR Schedule Timeline,
    Ranked Top Trending Widget, Advanced Palette Studio, Guides & 3D Dice
    Loads after js/hls-tv-addon.js. Writes into #view-guides / #view-settings /
-   #schedule-container; reads the settings state owned by app.js.
+   #schedule-container; reads the settings state owned by the bundles.
    ========================================================================== */
 (function () {
   const PALETTES = [
@@ -389,7 +389,7 @@
   // --------------------------------------------------------------------------
   // 5. DEDICATED SETTINGS / PREFERENCES VIEW
   // --------------------------------------------------------------------------
-  // Accent presets that styles.css and app.js's ACCENT_HEX already own. Choosing
+  // Accent presets that styles.css and app-core.js's ACCENT_HEX already own. Choosing
   // one of these goes through setAccent() so the app's own accent system stays
   // the source of truth; lime/sky have no preset, so they use the inline engine.
   const APP_PRESET_IDS = new Set(["purple", "cyan", "crimson", "emerald", "amber", "pink"]);
@@ -398,7 +398,7 @@
     const box = document.getElementById("settings-container");
     if (!box) return;
     const savedHex = currentAccentHex();
-    // These read the exact keys app.js writes: "true"/"false" strings and a
+    // These read the exact keys app-core.js writes: "true"/"false" strings and a
     // tri-state Lite FX value ("auto" | "on" | "off").
     const autoNext = localStorage.getItem("vexin_autonext") !== "false";
     const preferHls = localStorage.getItem("vexin_prefer_hls") !== "false";
@@ -604,7 +604,7 @@
     initLiquidSidebar();
 
     // Reapply the custom accent on every load, but never let it shadow the
-    // preset system: the moment app.js switches to a named preset, drop the
+    // preset system: the moment app-core.js switches to a named preset, drop the
     // inline --accent* override so the preset actually takes effect.
     if (typeof window.setAccent === "function") {
       const originalSetAccent = window.setAccent;

@@ -7,7 +7,7 @@ async function syncEpisodeToAniList(mediaId, progress) {
       p: progress,
       s: "CURRENT"
     });
-    if (d?.SaveMediaListEntry) $("anilist-sync-toast").textContent = `âœ“ Synced Ep ${progress} to AniList`;
+    if (d?.SaveMediaListEntry) $("anilist-sync-toast").textContent = `✓ Synced Ep ${progress} to AniList`;
   } catch (e) {
     logDebug("AniList sync error: " + e.message);
   }
@@ -36,8 +36,8 @@ function updateAuthUI() {
   const mb = $("mobile-auth-btn");
   if (mb) {
     mb.innerHTML = supabaseUser && supabaseProfile
-      ? `<span class="mb-ico">â­</span><span>Lv ${levelFromXp(supabaseProfile.xp)}</span>`
-      : `<span class="mb-ico">ðŸ‘¤</span><span>${supabaseUser ? "Profile" : "Sign In"}</span>`;
+      ? `<span class="mb-ico">⭐</span><span>Lv ${levelFromXp(supabaseProfile.xp)}</span>`
+      : `<span class="mb-ico">👤</span><span>${supabaseUser ? "Profile" : "Sign In"}</span>`;
   }
   const btn = $("auth-btn");
   if (!btn) return;
@@ -138,7 +138,7 @@ async function submitEmailAuth(e) {
         await loadOrCreateSupabaseProfile();
         updateAuthUI();
         closeAuthModal();
-        pushToast("ðŸŽ‰ <strong>Welcome to VexinStream!</strong> Watch episodes to earn XP.");
+        pushToast("🎉 <strong>Welcome to VexinStream!</strong> Watch episodes to earn XP.");
       } else {
         showAuthModalError("Check your email inbox to confirm your account, then sign in.");
       }
@@ -149,7 +149,7 @@ async function submitEmailAuth(e) {
       await loadOrCreateSupabaseProfile();
       updateAuthUI();
       closeAuthModal();
-      pushToast(`ðŸ‘‹ Welcome back, <strong>${escapeHtml(supabaseProfile?.display_name || "Viewer")}</strong>!`);
+      pushToast(`👋 Welcome back, <strong>${escapeHtml(supabaseProfile?.display_name || "Viewer")}</strong>!`);
     }
   } catch (err) {
     showAuthModalError(err.message || "Authentication failed.");
@@ -229,11 +229,11 @@ function renderProfileModal() {
   const nv = getCustomNameVisuals(p);
   const ef = cosmeticCss("nameEffects", p.equipped_name_effect);
   const tabs = [
-    ["titles", "ðŸ·ï¸ Titles"],
-    ["nameColors", "ðŸŽ¨ Name Colors"],
-    ["nameEffects", "âœ¨ Name Effects"],
-    ["avatarFrames", "ðŸ–¼ï¸ Frames"],
-    ["banners", "ðŸŒŒ Banners"]
+    ["titles", "🏷️ Titles"],
+    ["nameColors", "🎨 Name Colors"],
+    ["nameEffects", "✨ Name Effects"],
+    ["avatarFrames", "🖼️ Frames"],
+    ["banners", "🌌 Banners"]
   ];
   const eqMap = {
     titles: p.equipped_title,
@@ -246,7 +246,7 @@ function renderProfileModal() {
   const customBannerUrl = getCustomBannerUrl(p);
   const customBannerCardHtml = (profileCosmeticTab === "banners" && customBannerUrl) ? [
     `<button type="button" class="cos-item ${p.equipped_banner === "custom" ? "equipped" : ""}" onclick="equipCustomBanner()">`,
-    `<div class="cos-item-top"><span class="cos-item-label">âœ¨ Custom Upload</span>`,
+    `<div class="cos-item-top"><span class="cos-item-label">✨ Custom Upload</span>`,
     `<span class="cos-item-tag">${p.equipped_banner === "custom" ? "Equipped" : "Equip"}</span></div>`,
     `<div class="cos-banner-swatch" style="background:linear-gradient(90deg,var(--accent),#ec4899);"></div></button>`
   ].join("") : "";
@@ -256,7 +256,7 @@ function renderProfileModal() {
     const eq = it.id === eqMap[profileCosmeticTab];
     const pCls = (profileCosmeticTab === "nameColors" || profileCosmeticTab === "nameEffects") ? it.css : "";
     const clickAttr = unl ? `onclick="equipCosmeticItem('${profileCosmeticTab}','${it.id}')"` : "disabled";
-    const tagTxt = eq ? "Equipped" : (unl ? "Equip" : `ðŸ”’ Lv ${it.requiredLevel}`);
+    const tagTxt = eq ? "Equipped" : (unl ? "Equip" : `🔒 Lv ${it.requiredLevel}`);
     const bannerSwatch = profileCosmeticTab === "banners" ? `<div class="cos-banner-swatch ${it.css}"></div>` : "";
     return [
       `<button type="button" class="cos-item ${eq ? "equipped" : ""} ${unl ? "" : "locked"}" ${clickAttr}>`,
@@ -280,19 +280,19 @@ function renderProfileModal() {
     `<div class="profile-name-block"><div class="profile-name-row">`,
     `<div class="pc-name ${nv.css} ${ef}" style="${nv.style}">${escapeHtml(name)}</div>`,
     `${renderTitleBadge(p, "pc-title-pill")}</div>`,
-    `<div class="pc-stats">Level ${lvl} â€¢ ${xp.toLocaleString()} XP â€¢ ${p.episodes_watched || 0} Episodes Watched</div></div></div>`,
+    `<div class="pc-stats">Level ${lvl} • ${xp.toLocaleString()} XP • ${p.episodes_watched || 0} Episodes Watched</div></div></div>`,
     `<div style="display:flex;gap:.45rem;flex-wrap:wrap;">`,
-    `<button type="button" class="secondary" style="font-size:.78rem;padding:.42rem .72rem;" onclick="copyUserProfileLink('${escapeHtml(supabaseUser.id)}')">ðŸ”— Share Profile</button>`,
-    `<button type="button" class="secondary" style="font-size:.78rem;padding:.42rem .78rem;" onclick="closeProfileModal();switchTab('LEADERBOARD');">ðŸ† Ranks</button>`,
+    `<button type="button" class="secondary" style="font-size:.78rem;padding:.42rem .72rem;" onclick="copyUserProfileLink('${escapeHtml(supabaseUser.id)}')">🔗 Share Profile</button>`,
+    `<button type="button" class="secondary" style="font-size:.78rem;padding:.42rem .78rem;" onclick="closeProfileModal();switchTab('LEADERBOARD');">🏆 Ranks</button>`,
     `</div></div>`,
     `<div class="xp-bar-box"><div class="xp-bar-labels"><span>Level ${lvl}</span>`,
     `<span>${(xp - cur).toLocaleString()} / ${(nxt - cur).toLocaleString()} XP to Lv ${lvl + 1}</span></div>`,
     `<div class="xp-bar-track"><div class="xp-bar-fill" style="width:${pct}%"></div></div></div></div>`,
     `<div class="profile-edit-grid"><div class="profile-field">`,
-    `<label for="profile-display-name">Display Name (1â€“28 characters)</label>`,
+    `<label for="profile-display-name">Display Name (1–28 characters)</label>`,
     `<input type="text" id="profile-display-name" maxlength="28" value="${escapeHtml(name)}"/></div>`,
     `<button type="button" onclick="saveProfileDisplayName()">Save Name</button></div>`,
-    `<div class="setting-row"><div><div class="setting-label">ðŸŒ Public Profile &amp; Leaderboard Visibility</div>`,
+    `<div class="setting-row"><div><div class="setting-label">🌐 Public Profile &amp; Leaderboard Visibility</div>`,
     `<div class="setting-sub">Allow other viewers to view your profile card and rank</div></div>`,
     `<button type="button" class="secondary" onclick="toggleProfilePublic()">${p.is_public !== false ? "Public: ON" : "Public: OFF"}</button></div>`,
     `<div class="cosmetic-section"><div class="cosmetic-tabs">`,
@@ -300,12 +300,12 @@ function renderProfileModal() {
     `</div><div class="cosmetic-grid">${itemsHtml}</div>${customBannerStudioHtml}</div>`,
     `<div class="setting-row" style="flex-direction:column;align-items:stretch;">`,
     `<div style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;">`,
-    `<div><div class="setting-label">ðŸ”— AniList Auto-Sync (Optional)</div>`,
-    `<div class="setting-sub">${anilistUser ? `Connected as ${escapeHtml(anilistUser.name)} â€” syncs at 82% watched` : "Connect AniList to auto-update episode progress"}</div></div>`,
+    `<div><div class="setting-label">🔗 AniList Auto-Sync (Optional)</div>`,
+    `<div class="setting-sub">${anilistUser ? `Connected as ${escapeHtml(anilistUser.name)} — syncs at 82% watched` : "Connect AniList to auto-update episode progress"}</div></div>`,
     anilistUser ? `<button type="button" class="secondary" onclick="disconnectAniList()">Disconnect</button>` : "",
     `</div>${anilistRowHtml}</div>`,
     `<div class="profile-footer-actions">`,
-    p.is_dev ? `<button type="button" class="secondary" onclick="closeProfileModal();openDevModal();">ðŸ› ï¸ Open Dev Panel</button>` : `<span></span>`,
+    p.is_dev ? `<button type="button" class="secondary" onclick="closeProfileModal();openDevModal();">🛠️ Open Dev Panel</button>` : `<span></span>`,
     `<button type="button" class="secondary" onclick="signOutSupabase()">Sign Out</button></div>`
   ].join("");
 }
@@ -318,7 +318,7 @@ async function saveProfileDisplayName() {
   supabaseProfile = data;
   updateAuthUI();
   renderProfileModal();
-  pushToast("âœ“ Display name updated!");
+  pushToast("✓ Display name updated!");
 }
 
 async function toggleProfilePublic() {
@@ -327,13 +327,13 @@ async function toggleProfilePublic() {
   if (error) return pushToast("Failed to update visibility: " + escapeHtml(error.message));
   supabaseProfile = data;
   renderProfileModal();
-  pushToast(next ? "ðŸŒ Profile is now public!" : "ðŸ”’ Profile set to private.");
+  pushToast(next ? "🌐 Profile is now public!" : "🔒 Profile set to private.");
 }
 
 async function equipCosmeticItem(cat, id) {
   const map = { titles: "title", nameColors: "name_color", nameEffects: "name_effect", avatarFrames: "avatar_frame", banners: "banner" };
   const { data, error } = await supabaseClient.rpc("equip_cosmetic", { p_category: map[cat] || cat, p_value: id });
-  if (error) return pushToast("âš ï¸ " + escapeHtml(error.message));
+  if (error) return pushToast("⚠️ " + escapeHtml(error.message));
   supabaseProfile = data || await loadOrCreateSupabaseProfile();
   updateAuthUI();
   renderProfileModal();
@@ -344,7 +344,7 @@ function copyUserProfileLink(uid) {
   const u = new URL(window.location.origin + window.location.pathname);
   u.searchParams.set("user", uid);
   navigator.clipboard?.writeText(u.toString())
-    .then(() => pushToast("ðŸ”— <strong>Profile link copied!</strong>"))
+    .then(() => pushToast("🔗 <strong>Profile link copied!</strong>"))
     .catch(() => pushToast(escapeHtml(u.toString())));
 }
 
@@ -362,7 +362,7 @@ async function viewPublicProfile(uid, knownRank = null) {
     const rows = await fetchProfilesRest(`id=eq.${encodeURIComponent(uid)}&limit=1`);
     const data = rows[0] || null;
     if (!data || data.is_public === false) {
-      $("pub-profile-heading").textContent = "ðŸ‘¤ Private or Unknown Profile";
+      $("pub-profile-heading").textContent = "👤 Private or Unknown Profile";
       body.innerHTML = `<div class="loader">This profile is private or does not exist.</div>`;
       return;
     }
@@ -383,7 +383,7 @@ function renderPublicProfileCard(p, rank) {
   const nv = getCustomNameVisuals(p);
   const ef = cosmeticCss("nameEffects", p.equipped_name_effect);
   const bCss = cosmeticCss("banners", p.equipped_banner);
-  $("pub-profile-heading").textContent = `ðŸ‘¤ ${name}'s Profile`;
+  $("pub-profile-heading").textContent = `👤 ${name}'s Profile`;
   const tObj = cosmeticLabel("titles", p.equipped_title);
   const cObj = cosmeticLabel("nameColors", p.equipped_name_color);
   const eObj = cosmeticLabel("nameEffects", p.equipped_name_effect);
@@ -399,13 +399,13 @@ function renderPublicProfileCard(p, rank) {
     `<div class="profile-name-block"><div class="profile-name-row">`,
     `<div class="pc-name ${nv.css} ${ef}" style="${nv.style}">${escapeHtml(name)}</div>`,
     `${renderTitleBadge(p, "pc-title-pill")}`,
-    rank ? `<span class="pc-title-pill" style="color:#fbbf24;border-color:rgba(251,191,36,.4);">ðŸ† Rank #${rank}</span>` : "",
-    `</div><div class="pc-stats">Level ${lvl} â€¢ ${xp.toLocaleString()} XP â€¢ ${p.episodes_watched || 0} Episodes Watched</div></div></div>`,
-    `<button type="button" class="secondary" style="font-size:.78rem;padding:.42rem .78rem;" onclick="copyUserProfileLink('${escapeHtml(p.id)}')">ðŸ”— Share Link</button></div>`,
+    rank ? `<span class="pc-title-pill" style="color:#fbbf24;border-color:rgba(251,191,36,.4);">🏆 Rank #${rank}</span>` : "",
+    `</div><div class="pc-stats">Level ${lvl} • ${xp.toLocaleString()} XP • ${p.episodes_watched || 0} Episodes Watched</div></div></div>`,
+    `<button type="button" class="secondary" style="font-size:.78rem;padding:.42rem .78rem;" onclick="copyUserProfileLink('${escapeHtml(p.id)}')">🔗 Share Link</button></div>`,
     `<div class="xp-bar-box"><div class="xp-bar-labels"><span>Level ${lvl}</span>`,
     `<span>${(xp - cur).toLocaleString()} / ${(nxt - cur).toLocaleString()} XP to Lv ${lvl + 1}</span></div>`,
     `<div class="xp-bar-track"><div class="xp-bar-fill" style="width:${pct}%"></div></div></div></div>`,
-    `<div><div class="label-sm" style="margin-bottom:.55rem;">âœ¨ Equipped Loadout</div>`,
+    `<div><div class="label-sm" style="margin-bottom:.55rem;">✨ Equipped Loadout</div>`,
     `<div class="pub-loadout-grid">`,
     `<div class="pub-loadout-card"><span class="pub-loadout-k">Title</span><span class="pub-loadout-v">${escapeHtml(p.custom_title?.trim() || (tObj ? `${tObj.icon || ""} ${tObj.label}` : "Newcomer"))}</span></div>`,
     `<div class="pub-loadout-card"><span class="pub-loadout-k">Name Color</span><span class="pub-loadout-v ${nv.css}" style="${nv.style}">${escapeHtml(p.custom_name_color?.trim() ? "Custom Owner Palette" : (cObj?.label || "Default"))}</span></div>`,
@@ -413,7 +413,7 @@ function renderPublicProfileCard(p, rank) {
     `<div class="pub-loadout-card"><span class="pub-loadout-k">Avatar Frame</span><span class="pub-loadout-v">${escapeHtml(fObj?.label || "None")}</span></div>`,
     `<div class="pub-loadout-card" style="grid-column:1/-1;"><span class="pub-loadout-k">Profile Banner</span>`,
     `<div style="display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-top:.2rem;">`,
-    `<span class="pub-loadout-v">${escapeHtml(hasCustomBanner ? "âœ¨ Custom Banner" : (bObj?.label || "Sunset Drift"))}</span>`,
+    `<span class="pub-loadout-v">${escapeHtml(hasCustomBanner ? "✨ Custom Banner" : (bObj?.label || "Sunset Drift"))}</span>`,
     `<span class="cos-banner-swatch ${hasCustomBanner ? "" : bCss}" style="width:120px;height:18px;margin:0;${hasCustomBanner ? "background:linear-gradient(90deg,var(--accent),#ec4899);" : ""}"></span></div></div>`,
     `</div></div>`
   ].join("");
@@ -448,7 +448,7 @@ async function loadLeaderboard(filter = "") {
     if (supabaseUser && supabaseProfile) {
       const idx = leaderboardCache.findIndex((r) => r.id === supabaseUser.id);
       meSlot.innerHTML = [
-        `<div class="lb-me-card"><div><strong>Your Standing:</strong> ${idx !== -1 ? `#${idx + 1}` : "Unranked"} â€¢ Level ${levelFromXp(supabaseProfile.xp)} (${(supabaseProfile.xp || 0).toLocaleString()} XP)</div>`,
+        `<div class="lb-me-card"><div><strong>Your Standing:</strong> ${idx !== -1 ? `#${idx + 1}` : "Unranked"} • Level ${levelFromXp(supabaseProfile.xp)} (${(supabaseProfile.xp || 0).toLocaleString()} XP)</div>`,
         `<button type="button" class="secondary" style="padding:.35rem .7rem;font-size:.78rem;" onclick="openProfileModal()">Customize Card</button></div>`
       ].join("");
     } else {
@@ -458,7 +458,7 @@ async function loadLeaderboard(filter = "") {
       ].join("");
     }
     if (!rows.length) {
-      listEl.innerHTML = `<div class="loader">${filter ? `No public players found matching "${escapeHtml(filter)}".` : "No public profiles ranked yet â€” watch an episode to claim #1!"}</div>`;
+      listEl.innerHTML = `<div class="loader">${filter ? `No public players found matching "${escapeHtml(filter)}".` : "No public profiles ranked yet — watch an episode to claim #1!"}</div>`;
       return;
     }
     listEl.innerHTML = rows.map((p, i) => {
@@ -469,7 +469,7 @@ async function loadLeaderboard(filter = "") {
       const name = p.display_name || "Viewer";
       const nv = getCustomNameVisuals(p);
       const ef = cosmeticCss("nameEffects", p.equipped_name_effect);
-      const rankBadge = rank === 1 ? "ðŸ¥‡ #1" : (rank === 2 ? "ðŸ¥ˆ #2" : (rank === 3 ? "ðŸ¥‰ #3" : `#${rank}`));
+      const rankBadge = rank === 1 ? "🥇 #1" : (rank === 2 ? "🥈 #2" : (rank === 3 ? "🥉 #3" : `#${rank}`));
       const avatarHtml = p.avatar_url ? `<img src="${escapeHtml(p.avatar_url)}" alt=""/>` : escapeHtml(name[0].toUpperCase());
       return [
         `<div class="lb-row clickable ${isMe ? "is-me" : ""}" onclick="viewPublicProfile('${escapeHtml(p.id)}',${rank})">`,
@@ -479,7 +479,7 @@ async function loadLeaderboard(filter = "") {
         `<span class="lb-name ${nv.css} ${ef}" style="${nv.style}">${escapeHtml(name)}</span>`,
         `${renderTitleBadge(p, "lb-title-pill")}`,
         isMe ? `<span class="lb-title-pill" style="color:var(--accent);border-color:var(--accent);">You</span>` : "",
-        `</div><div class="lb-sub">${p.episodes_watched || 0} episodes watched â€¢ <span class="lb-view-hint">View Profile â†’</span></div></div>`,
+        `</div><div class="lb-sub">${p.episodes_watched || 0} episodes watched • <span class="lb-view-hint">View Profile →</span></div></div>`,
         `<div class="lb-xp-col"><div class="lb-lvl-badge">Lv ${levelFromXp(xp)}</div>`,
         `<div class="lb-xp-val">${xp.toLocaleString()} XP</div></div></div>`
       ].join("");
@@ -553,7 +553,7 @@ async function saveDevProfile() {
     updateAuthUI();
     if (currentTab === "LEADERBOARD") loadLeaderboard();
     closeDevModal();
-    pushToast("<strong>ðŸ› ï¸ Owner Dev Panel updated!</strong>");
+    pushToast("<strong>🛠️ Owner Dev Panel updated!</strong>");
   } catch (e) {
     pushToast(`<strong>Dev update blocked:</strong> ${escapeHtml(e.message)}`);
   }
@@ -569,7 +569,7 @@ function togglePlayerFullscreen() {
     if (exit) { try { const p = exit.call(document); p?.catch?.(() => {}); } catch {} }
     return;
   }
-  // iOS Safari has no element fullscreen â€” it can only fullscreen the video element.
+  // iOS Safari has no element fullscreen — it can only fullscreen the video element.
   if (currentServerType === "api" && video && video.style.display !== "none"
       && typeof video.webkitEnterFullscreen === "function" && !wrap?.requestFullscreen) {
     try { video.webkitEnterFullscreen(); return; } catch {}
@@ -587,7 +587,7 @@ function showSeekFeedback(text) {
   pill._t = setTimeout(() => pill.classList.remove("show"), 650);
 }
 
-// Double-tap the left/right third of the player to jump Â±10 seconds.
+// Double-tap the left/right third of the player to jump ±10 seconds.
 function initPlayerTouchGestures() {
   const wrap = $("player-wrapper");
   if (!wrap || wrap.dataset.touchBound) return;
@@ -609,7 +609,7 @@ function initPlayerTouchGestures() {
       e.preventDefault();
       const delta = side === "left" ? -10 : 10;
       video.currentTime = Math.min(video.duration, Math.max(0, video.currentTime + delta));
-      showSeekFeedback(delta < 0 ? "âª -10s" : "â© +10s");
+      showSeekFeedback(delta < 0 ? "⏪ -10s" : "⏩ +10s");
       lastTapTime = 0;
     } else {
       lastTapTime = now;
@@ -692,7 +692,7 @@ async function initSidebarSchedule(dayOffset = 0) {
 }
 
 /* --------------------------------------------------------------------------
-   Lite FX performance mode â€” trims shadows/transitions for low-end GPUs and
+   Lite FX performance mode — trims shadows/transitions for low-end GPUs and
    TV boxes. Stored as `vexin_lite_fx` ("auto" | "on" | "off").
    -------------------------------------------------------------------------- */
 // ===== [END] 15-player-extras.js =====
@@ -722,7 +722,7 @@ function cycleLiteFxMode() {
 /* --------------------------------------------------------------------------
    Rail drawer / sidebar collapse
    -------------------------------------------------------------------------- */
-let _heroActiveLayer = "b"; // "b" so the first render writes into #hero-layer-a (already .active in markup â†’ no first-paint flash)
+let _heroActiveLayer = "b"; // "b" so the first render writes into #hero-layer-a (already .active in markup → no first-paint flash)
 let _currentNewsCat = "all";
 let _cachedNewsItems = [];
 let _showSpoilerTags = false;
@@ -747,7 +747,7 @@ function toggleSidebarHidden(hide) {
 /* --------------------------------------------------------------------------
    Anime Details view + chronologically ordered franchise strip
    -------------------------------------------------------------------------- */
-// "â“˜ Details" button inside the player: remember what is playing, shut the
+// "ⓘ Details" button inside the player: remember what is playing, shut the
 // player down cleanly (closePlayer() restores #player-section's inline
 // display and clears currentAnime), then open the Details view for it.
 // ===== [END] 16-rail-litefx.js =====
@@ -858,9 +858,9 @@ function renderAnimeDetailsHTML(m) {
           ${(m.genres || []).map((g) => `<span class="details-chip">${escapeHtml(g)}</span>`).join("")}
         </div>
         <div class="hero-actions" style="margin-top:0.8rem;">
-          <button class="primary" id="details-watch-btn">â–¶ Watch Now</button>
+          <button class="primary" id="details-watch-btn">▶ Watch Now</button>
           <button class="secondary" id="details-list-btn">+ Add to List</button>
-          <button class="secondary" onclick="switchTab('home')">â† Back</button>
+          <button class="secondary" onclick="switchTab('home')">← Back</button>
         </div>
         <div class="details-chips">
           <span class="details-chip">${escapeHtml(m.format || "TV")}</span>
@@ -879,8 +879,8 @@ function renderAnimeDetailsHTML(m) {
         <div class="details-meta-item"><span>Status</span><strong>${escapeHtml(m.status || "Unknown")}</strong></div>
         <div class="details-meta-item"><span>Start Date</span><strong>${startStr}</strong></div>
         <div class="details-meta-item"><span>Season</span><strong>${escapeHtml((m.season || "") + " " + (m.seasonYear || ""))}</strong></div>
-        <a href="https://anilist.co/anime/${Number(m.id)}" target="_blank" rel="noopener noreferrer" style="font-size:0.8rem;color:var(--accent);">AniList â†—</a>
-        ${m.idMal ? `<a href="https://myanimelist.net/anime/${Number(m.idMal)}" target="_blank" rel="noopener noreferrer" style="font-size:0.8rem;color:var(--accent);">MyAnimeList â†—</a>` : ""}
+        <a href="https://anilist.co/anime/${Number(m.id)}" target="_blank" rel="noopener noreferrer" style="font-size:0.8rem;color:var(--accent);">AniList ↗</a>
+        ${m.idMal ? `<a href="https://myanimelist.net/anime/${Number(m.idMal)}" target="_blank" rel="noopener noreferrer" style="font-size:0.8rem;color:var(--accent);">MyAnimeList ↗</a>` : ""}
       </aside>
       <div>
         <div class="details-card">
@@ -898,7 +898,7 @@ function renderAnimeDetailsHTML(m) {
         </div>
         <div class="details-card">
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <h3 style="margin:0;font-size:0.95rem;">ðŸ“º RELATED SEASONS &amp; SERIES</h3>
+            <h3 style="margin:0;font-size:0.95rem;">📺 RELATED SEASONS &amp; SERIES</h3>
             <span style="font-size:0.75rem;color:#94a3b8;">${franchise.length} ENTRIES</span>
           </div>
           <div class="franchise-grid">
@@ -908,7 +908,7 @@ function renderAnimeDetailsHTML(m) {
                 <div class="franchise-card-bg" style="background-image:url('${fBg.replace(/'/g, "%27")}')"></div>
                 <div class="franchise-card-rel">${escapeHtml(f.relationType)}</div>
                 <div class="franchise-card-title">${escapeHtml(getDisplayTitle(f))}</div>
-                <div class="franchise-card-sub">${escapeHtml(f.format || "TV")} â€¢ ${f.seasonYear || "TBA"}</div>
+                <div class="franchise-card-sub">${escapeHtml(f.format || "TV")} • ${f.seasonYear || "TBA"}</div>
               </div>`;
             }).join("")}
           </div>
@@ -959,7 +959,7 @@ async function runLiveStatusChecks() {
     const prov = String(srv?.provider || "").trim().toLowerCase();
     if (!prov || prov === "auto" || seenProviders.has(prov)) continue;
     seenProviders.add(prov);
-    const cleanName = String(srv.name || prov).replace(/\s*â€¢\s*(Sub|Dub)\)/i, ")").trim();
+    const cleanName = String(srv.name || prov).replace(/\s*•\s*(Sub|Dub)\)/i, ")").trim();
     hlsTargets.push({
       group: "Direct HLS / Anivexa Providers",
       id: `hls-${prov}`,
@@ -1011,7 +1011,7 @@ async function runLiveStatusChecks() {
     const anyDown = done.some((r) => r.state === "down");
     if ($("status-overall-icon")) {
       $("status-overall-icon").className = `status-badge-circle ${anyDown ? "warn" : "ok"}`;
-      $("status-overall-icon").textContent = done.length < list.length ? "â€¦" : (anyDown ? "!" : "âœ“");
+      $("status-overall-icon").textContent = done.length < list.length ? "…" : (anyDown ? "!" : "✓");
     }
     if ($("status-overall-title")) {
       $("status-overall-title").textContent = done.length < list.length
@@ -1026,8 +1026,8 @@ async function runLiveStatusChecks() {
       const upCount = rows.filter((r) => r.state === "up" || r.state === "slow").length;
       const checkingCount = rows.filter((r) => r.state === "checking").length;
       const groupStatusLabel = checkingCount > 0
-        ? `â— Checking (${rows.length - checkingCount}/${rows.length})`
-        : `â— ${upCount}/${rows.length} Online`;
+        ? `● Checking (${rows.length - checkingCount}/${rows.length})`
+        : `● ${upCount}/${rows.length} Online`;
       const groupColor = checkingCount > 0 ? "#f59e0b" : (upCount === rows.length ? "#10b981" : "#f59e0b");
 
       return `<div class="status-group-card">
@@ -1037,9 +1037,9 @@ async function runLiveStatusChecks() {
         </div>
         ${rows.map((r) => {
           const upPct = Math.round((r.slots.filter((s) => s !== "down").length / r.slots.length) * 100);
-          const dot = r.state === "checking" ? "ðŸŸ¡" : r.state === "down" ? "ðŸ”´" : (r.state === "slow" ? "ðŸŸ " : "ðŸŸ¢");
+          const dot = r.state === "checking" ? "🟡" : r.state === "down" ? "🔴" : (r.state === "slow" ? "🟠" : "🟢");
           const statusText = r.state === "checking" ? "checking" : (r.state === "down" ? "DOWN" : (r.state === "slow" ? "SLOW" : "UP"));
-          const msLabel = r.ms == null ? "pinging..." : `${statusText} â€¢ ${r.ms} ms`;
+          const msLabel = r.ms == null ? "pinging..." : `${statusText} • ${r.ms} ms`;
           return `<div class="status-service-row">
             <div class="status-service-top">
               <span>${dot} <strong>${escapeHtml(r.name)}</strong> <span style="color:#64748b;font-size:0.78rem;">${msLabel}</span></span>
@@ -1133,7 +1133,7 @@ function armStatusHeartbeat() {
 }
 
 /* --------------------------------------------------------------------------
-   Anime news feed â€” release notes render instantly, then an AniList seasonal
+   Anime news feed — release notes render instantly, then an AniList seasonal
    feed fills in (single request, so it is never rate-limited like sequential
    Jikan calls).
    -------------------------------------------------------------------------- */
@@ -1162,7 +1162,7 @@ async function loadAnimeNewsFeed() {
     {
       id: "vexin-guide-hls", category: "Community",
       title: "How to Watch Ad-Free on Any Browser with Auto HLS",
-      excerpt: "VexinStream starts episodes in native Direct HLS automatically â€” 1080p playback without pop-up ads.",
+      excerpt: "VexinStream starts episodes in native Direct HLS automatically — 1080p playback without pop-up ads.",
       date: new Date(Date.now() - 86400000).toISOString(), author: "VexinStream Guide",
       image: "https://s4.anilist.co/file/anilistcdn/media/anime/banner/21-wf37VakJmZqs.jpg",
       animeId: 21
@@ -1195,11 +1195,11 @@ async function loadAnimeNewsFeed() {
       const title = getDisplayTitle(m);
       const epInfo = m.nextAiringEpisode
         ? `Episode ${m.nextAiringEpisode.episode} airs ${new Date(m.nextAiringEpisode.airingAt * 1000).toLocaleDateString()}`
-        : `${m.status || "RELEASING"} â€¢ ${m.season || ""} ${m.seasonYear || "TBA"}`;
+        : `${m.status || "RELEASING"} • ${m.season || ""} ${m.seasonYear || "TBA"}`;
       return {
         id: `ani-${m.id}`,
         category: m.nextAiringEpisode ? "Seasonal" : "Community",
-        title: m.nextAiringEpisode ? `${title} â€” Episode ${m.nextAiringEpisode.episode} Broadcast Update` : `${title} Trending in ${m.seasonYear || "TBA"}`,
+        title: m.nextAiringEpisode ? `${title} — Episode ${m.nextAiringEpisode.episode} Broadcast Update` : `${title} Trending in ${m.seasonYear || "TBA"}`,
         excerpt: `${epInfo}. ${(m.description || "").replace(/<[^>]+>/g, "").slice(0, 120)}`,
         date: new Date(Date.now() - (i + 1) * 3600000 * 6).toISOString(),
         author: "AniList Seasonal",

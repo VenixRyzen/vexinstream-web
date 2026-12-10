@@ -30,7 +30,7 @@ const DEFAULT_CATALOG = {
     purple: "7c5cff", cyan: "06b6d4", crimson: "ef4444",
     emerald: "10b981", amber: "f59e0b", pink: "ec4899"
   },
-  // CANONICAL EMBED PROVIDER SCHEMA â€” used identically by app.js and catalog.json.
+  // CANONICAL EMBED PROVIDER SCHEMA — used identically by this bundle and catalog.json.
   //   key            unique + stable; also the storage key for `vexin_sandbox_prefs`
   //   name           display label
   //   lang           "sub" | "dub"
@@ -53,48 +53,48 @@ const DEFAULT_CATALOG = {
     { key: "zoko-dub", name: "ZokoAnime (Dub)", lang: "dub", defaultSandbox: false, template: "https://zokoanime.video/stream/ani/{id}/{ep}/dub" }
   ],
 apiServers: [
-    { key: "auto-sub", name: "âš¡ Auto HLS (Best â€¢ Sub)", provider: "auto", lang: "sub" },
-    { key: "auto-dub", name: "âš¡ Auto HLS (Best â€¢ Dub)", provider: "auto", lang: "dub" },
-    { key: "animegg-sub", name: "AnimeGG (Direct â€¢ Sub)", provider: "animegg", lang: "sub" },
-    { key: "animegg-dub", name: "AnimeGG (Direct â€¢ Dub)", provider: "animegg", lang: "dub" },
-    { key: "anikoto-sub", name: "Anikoto (HLS â€¢ Sub)", provider: "anikoto", lang: "sub" },
-    { key: "anikoto-dub", name: "Anikoto (HLS â€¢ Dub)", provider: "anikoto", lang: "dub" },
-    { key: "reanime-sub", name: "Reanime (HLS â€¢ Sub)", provider: "reanime", lang: "sub" },
-    { key: "reanime-dub", name: "Reanime (HLS â€¢ Dub)", provider: "reanime", lang: "dub" },
-    { key: "anihq-sub", name: "AniHQ (HLS â€¢ Sub)", provider: "anihq", lang: "sub" },
-    { key: "anihq-dub", name: "AniHQ (HLS â€¢ Dub)", provider: "anihq", lang: "dub" },
-    { key: "pahenime-sub", name: "PahE Anime (HLS â€¢ Sub)", provider: "pahenime", lang: "sub" },
-    { key: "pahenime-dub", name: "PahE Anime (HLS â€¢ Dub)", provider: "pahenime", lang: "dub" },
-    { key: "animeheaven-sub", name: "AnimeHeaven (HLS â€¢ Sub)", provider: "animeheaven", lang: "sub" },
-    { key: "animeheaven-dub", name: "AnimeHeaven (HLS â€¢ Dub)", provider: "animeheaven", lang: "dub" },
-    { key: "mmani-sub", name: "Mmani (HLS â€¢ Sub)", provider: "mmani", lang: "sub" },
-    { key: "mmani-dub", name: "Mmani (HLS â€¢ Dub)", provider: "mmani", lang: "dub" },
-    { key: "animesalt-sub", name: "AnimeSalt (HLS â€¢ Sub)", provider: "animesalt", lang: "sub" },
-    { key: "animesalt-dub", name: "AnimeSalt (HLS â€¢ Dub)", provider: "animesalt", lang: "dub" },
-    { key: "aniwaves-sub", name: "AniWaves (HLS â€¢ Sub)", provider: "aniwaves", lang: "sub" },
-    { key: "aniwaves-dub", name: "AniWaves (HLS â€¢ Dub)", provider: "aniwaves", lang: "dub" },
-    { key: "kaa-sub", name: "KickAssAnime (HLS â€¢ Sub)", provider: "kaa", lang: "sub" },
-    { key: "kaa-dub", name: "KickAssAnime (HLS â€¢ Dub)", provider: "kaa", lang: "dub" },
-    { key: "animedunya-sub", name: "AnimeDunya (HLS â€¢ Sub)", provider: "animedunya", lang: "sub" },
-    { key: "animedunya-dub", name: "AnimeDunya (HLS â€¢ Dub)", provider: "animedunya", lang: "dub" },
-    { key: "anizone-sub", name: "AniZone (HLS â€¢ Sub)", provider: "anizone", lang: "sub" },
-    { key: "anizone-dub", name: "AniZone (HLS â€¢ Dub)", provider: "anizone", lang: "dub" },
-    { key: "anipm-sub", name: "Ani.pm (HLS â€¢ Sub)", provider: "anipm", lang: "sub" },
-    { key: "anipm-dub", name: "Ani.pm (HLS â€¢ Dub)", provider: "anipm", lang: "dub" },
-    { key: "animenosub-sub", name: "AnimeNoSub (Raw â€¢ Sub)", provider: "animenosub", lang: "sub" },
-    { key: "animenosub-dub", name: "AnimeNoSub (Raw â€¢ Dub)", provider: "animenosub", lang: "dub" },
-    { key: "animeonsen-sub", name: "AnimeOnsen (DASH â€¢ Sub)", provider: "animeonsen", lang: "sub" }
+    { key: "auto-sub", name: "⚡ Auto HLS (Best • Sub)", provider: "auto", lang: "sub" },
+    { key: "auto-dub", name: "⚡ Auto HLS (Best • Dub)", provider: "auto", lang: "dub" },
+    { key: "animegg-sub", name: "AnimeGG (Direct • Sub)", provider: "animegg", lang: "sub" },
+    { key: "animegg-dub", name: "AnimeGG (Direct • Dub)", provider: "animegg", lang: "dub" },
+    { key: "anikoto-sub", name: "Anikoto (HLS • Sub)", provider: "anikoto", lang: "sub" },
+    { key: "anikoto-dub", name: "Anikoto (HLS • Dub)", provider: "anikoto", lang: "dub" },
+    { key: "reanime-sub", name: "Reanime (HLS • Sub)", provider: "reanime", lang: "sub" },
+    { key: "reanime-dub", name: "Reanime (HLS • Dub)", provider: "reanime", lang: "dub" },
+    { key: "anihq-sub", name: "AniHQ (HLS • Sub)", provider: "anihq", lang: "sub" },
+    { key: "anihq-dub", name: "AniHQ (HLS • Dub)", provider: "anihq", lang: "dub" },
+    { key: "pahenime-sub", name: "PahE Anime (HLS • Sub)", provider: "pahenime", lang: "sub" },
+    { key: "pahenime-dub", name: "PahE Anime (HLS • Dub)", provider: "pahenime", lang: "dub" },
+    { key: "animeheaven-sub", name: "AnimeHeaven (HLS • Sub)", provider: "animeheaven", lang: "sub" },
+    { key: "animeheaven-dub", name: "AnimeHeaven (HLS • Dub)", provider: "animeheaven", lang: "dub" },
+    { key: "mmani-sub", name: "Mmani (HLS • Sub)", provider: "mmani", lang: "sub" },
+    { key: "mmani-dub", name: "Mmani (HLS • Dub)", provider: "mmani", lang: "dub" },
+    { key: "animesalt-sub", name: "AnimeSalt (HLS • Sub)", provider: "animesalt", lang: "sub" },
+    { key: "animesalt-dub", name: "AnimeSalt (HLS • Dub)", provider: "animesalt", lang: "dub" },
+    { key: "aniwaves-sub", name: "AniWaves (HLS • Sub)", provider: "aniwaves", lang: "sub" },
+    { key: "aniwaves-dub", name: "AniWaves (HLS • Dub)", provider: "aniwaves", lang: "dub" },
+    { key: "kaa-sub", name: "KickAssAnime (HLS • Sub)", provider: "kaa", lang: "sub" },
+    { key: "kaa-dub", name: "KickAssAnime (HLS • Dub)", provider: "kaa", lang: "dub" },
+    { key: "animedunya-sub", name: "AnimeDunya (HLS • Sub)", provider: "animedunya", lang: "sub" },
+    { key: "animedunya-dub", name: "AnimeDunya (HLS • Dub)", provider: "animedunya", lang: "dub" },
+    { key: "anizone-sub", name: "AniZone (HLS • Sub)", provider: "anizone", lang: "sub" },
+    { key: "anizone-dub", name: "AniZone (HLS • Dub)", provider: "anizone", lang: "dub" },
+    { key: "anipm-sub", name: "Ani.pm (HLS • Sub)", provider: "anipm", lang: "sub" },
+    { key: "anipm-dub", name: "Ani.pm (HLS • Dub)", provider: "anipm", lang: "dub" },
+    { key: "animenosub-sub", name: "AnimeNoSub (Raw • Sub)", provider: "animenosub", lang: "sub" },
+    { key: "animenosub-dub", name: "AnimeNoSub (Raw • Dub)", provider: "animenosub", lang: "dub" },
+    { key: "animeonsen-sub", name: "AnimeOnsen (DASH • Sub)", provider: "animeonsen", lang: "sub" }
   ],
   cosmetics: {
     titles: [
-      { id: "newcomer", label: "Newcomer", icon: "ðŸŒ±", requiredLevel: 1 },
-      { id: "sub-enjoyer", label: "Sub Enjoyer", icon: "ðŸ“º", requiredLevel: 2 },
-      { id: "binge-watcher", label: "Binge Watcher", icon: "ðŸ¿", requiredLevel: 4 },
-      { id: "night-owl", label: "Night Owl", icon: "ðŸŒ™", requiredLevel: 6 },
-      { id: "sakuga-hunter", label: "Sakuga Hunter", icon: "âœ¨", requiredLevel: 9 },
-      { id: "vexin-vanguard", label: "Vexin Vanguard", icon: "ðŸ›¡ï¸", requiredLevel: 12 },
-      { id: "anime-archivist", label: "Anime Archivist", icon: "ðŸ“š", requiredLevel: 16 },
-      { id: "venix-elite", label: "Venix Elite", icon: "ðŸ‘‘", requiredLevel: 20 }
+      { id: "newcomer", label: "Newcomer", icon: "🌱", requiredLevel: 1 },
+      { id: "sub-enjoyer", label: "Sub Enjoyer", icon: "📺", requiredLevel: 2 },
+      { id: "binge-watcher", label: "Binge Watcher", icon: "🍿", requiredLevel: 4 },
+      { id: "night-owl", label: "Night Owl", icon: "🌙", requiredLevel: 6 },
+      { id: "sakuga-hunter", label: "Sakuga Hunter", icon: "✨", requiredLevel: 9 },
+      { id: "vexin-vanguard", label: "Vexin Vanguard", icon: "🛡️", requiredLevel: 12 },
+      { id: "anime-archivist", label: "Anime Archivist", icon: "📚", requiredLevel: 16 },
+      { id: "venix-elite", label: "Venix Elite", icon: "👑", requiredLevel: 20 }
     ],
     nameColors: [
       { id: "default", label: "Default", css: "nc-default", requiredLevel: 1 },
@@ -434,7 +434,7 @@ function setNetworkMode(mode) {
     if ($("quality-select")) $("quality-select").value = map[mode];
   }
   if (mode === "ultralow") {
-    pushToast("ðŸ“¶ <strong>Ultra-Low Internet Mode:</strong> Capped at 240p with fast-start buffers.");
+    pushToast("📶 <strong>Ultra-Low Internet Mode:</strong> Capped at 240p with fast-start buffers.");
     if (currentAnime && currentServerType === "embed" && API_SERVERS.length) return loadApiServer(0);
   }
   applyHlsQualityAndCodec();
@@ -452,7 +452,7 @@ function setStreamQuality(q) {
   applyHlsQualityAndCodec();
   updateStreamTechBadge();
   if (currentAnime && currentServerType === "embed" && ["144", "240", "360"].includes(q)) {
-    pushToast(`ðŸŽžï¸ <strong>${q}p Data Saver selected:</strong> Switch to a <em>Direct HLS</em> server below for strict resolution locking.`);
+    pushToast(`🎞️ <strong>${q}p Data Saver selected:</strong> Switch to a <em>Direct HLS</em> server below for strict resolution locking.`);
   }
 }
 
@@ -460,7 +460,7 @@ function setStreamCodec(codec) {
   preferredCodec = codec;
   localStorage.setItem("vexin_codec", codec);
   if (codec !== "auto" && !supportedCodecs[codec]) {
-    pushToast(`âš ï¸ Browser/GPU reports limited hardware support for <strong>${codec.toUpperCase()}</strong>; will auto-fallback if unavailable.`);
+    pushToast(`⚠️ Browser/GPU reports limited hardware support for <strong>${codec.toUpperCase()}</strong>; will auto-fallback if unavailable.`);
   }
   applyHlsQualityAndCodec();
   updateStreamTechBadge();
@@ -514,7 +514,7 @@ function populateDynamicHlsQualityOptions() {
     ["240", "240p Low Data"],
     ["144", "144p Ultra-Low"]
   ];
-  qSel.innerHTML = opts.map(([v, l]) => `<option value="${v}">${l}${v !== "auto" && heights.has(+v) ? " âœ“" : ""}</option>`).join("");
+  qSel.innerHTML = opts.map(([v, l]) => `<option value="${v}">${l}${v !== "auto" && heights.has(+v) ? " ✓" : ""}</option>`).join("");
   qSel.value = preferredQuality;
 }
 
@@ -525,7 +525,7 @@ function updateStreamTechBadge() {
   const h = hlsInstance?.currentLevel >= 0 ? hlsInstance.levels[hlsInstance.currentLevel]?.height : null;
   const res = h ? `${h}p` : (preferredQuality === "auto" ? "Auto" : `${preferredQuality}p`);
   const mode = networkMode === "ultralow" ? "2G/3G Saver" : (networkMode === "balanced" ? "480p Cap" : "ABR");
-  b.textContent = `${mode} â€¢ ${res} â€¢ ${codec} â€¢ ${playbackSpeed}x`;
+  b.textContent = `${mode} • ${res} • ${codec} • ${playbackSpeed}x`;
 }
 
 function cycleNextServer() {
@@ -603,11 +603,11 @@ function handleCustomBannerFile(input) {
   const allowed = ["image/png", "image/jpeg", "image/webp", "image/gif", "video/mp4", "video/webm"];
   if (!allowed.includes(file.type)) {
     input.value = "";
-    return pushToast("âš ï¸ Supported formats: PNG, JPG, WebP, GIF, MP4, or WebM.");
+    return pushToast("⚠️ Supported formats: PNG, JPG, WebP, GIF, MP4, or WebM.");
   }
   if (file.size > 4 * 1024 * 1024) {
     input.value = "";
-    return pushToast("âš ï¸ File too large (max 4 MB).");
+    return pushToast("⚠️ File too large (max 4 MB).");
   }
   resetBannerCropState();
   const isVideo = file.type.startsWith("video/");
@@ -769,13 +769,13 @@ async function saveCustomBanner() {
     resetBannerCropState();
     renderProfileModal();
     if (currentTab === "LEADERBOARD") loadLeaderboard();
-    pushToast("ðŸŒŒ <strong>Custom Banner saved &amp; equipped!</strong>");
+    pushToast("🌌 <strong>Custom Banner saved &amp; equipped!</strong>");
   } catch (err) {
-    pushToast(`âš ï¸ Banner upload failed: ${escapeHtml(err.message)}`);
+    pushToast(`⚠️ Banner upload failed: ${escapeHtml(err.message)}`);
   } finally {
     if (btn) {
       btn.disabled = false;
-      btn.textContent = "ðŸ’¾ Save Custom Banner";
+      btn.textContent = "💾 Save Custom Banner";
     }
   }
 }
@@ -791,7 +791,7 @@ async function equipCustomBanner() {
       .select("*")
       .single();
   }
-  if (res.error) return pushToast("âš ï¸ " + escapeHtml(res.error.message));
+  if (res.error) return pushToast("⚠️ " + escapeHtml(res.error.message));
   supabaseProfile = (res.data && res.data.id) ? res.data : await loadOrCreateSupabaseProfile();
   renderProfileModal();
   if (currentTab === "LEADERBOARD") loadLeaderboard();
@@ -803,8 +803,8 @@ function renderCustomBannerStudio(lvl, p) {
     return [
       `<div class="custom-banner-box" style="opacity:.72;">`,
       `<div class="custom-banner-head">`,
-      `<span class="custom-banner-title">ðŸŒŒ Custom &amp; Animated Banner</span>`,
-      `<span class="cos-item-tag">ðŸ”’ Unlocks at Lv. 30</span></div>`,
+      `<span class="custom-banner-title">🌌 Custom &amp; Animated Banner</span>`,
+      `<span class="cos-item-tag">🔒 Unlocks at Lv. 30</span></div>`,
       `<div class="custom-banner-sub">Reach Level 50 to upload PNG, JPG, WebP (with crop) or animated GIF / MP4 / WebM banners.</div>`,
       `</div>`
     ].join("");
@@ -818,9 +818,9 @@ function renderCustomBannerStudio(lvl, p) {
         : `<img class="anim-preview" src="${escapeHtml(bannerCropState.objectUrl)}" alt="Animated Banner Preview" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;"/>`;
       editorHtml = [
         `<div class="banner-crop-stage" id="banner-crop-stage" style="position:relative;width:100%;height:112px;max-height:112px;overflow:hidden;border-radius:10px;background:#06070b;border:1px solid var(--accent);">${mediaTag}</div>`,
-        `<div class="banner-crop-hint">âœ¨ Animated ${bannerCropState.isVideo ? "video" : "GIF"} ready â€” loops automatically on your profile</div>`,
+        `<div class="banner-crop-hint">✨ Animated ${bannerCropState.isVideo ? "video" : "GIF"} ready — loops automatically on your profile</div>`,
         `<div class="custom-banner-actions">`,
-        `<button type="button" id="save-custom-banner-btn" onclick="saveCustomBanner()" style="flex:1;">ðŸ’¾ Save Custom Banner</button>`,
+        `<button type="button" id="save-custom-banner-btn" onclick="saveCustomBanner()" style="flex:1;">💾 Save Custom Banner</button>`,
         `<button type="button" class="secondary" onclick="resetBannerCropState();renderProfileModal();">Cancel</button>`,
         `</div>`
       ].join("");
@@ -829,14 +829,14 @@ function renderCustomBannerStudio(lvl, p) {
         `<div class="banner-crop-stage draggable" id="banner-crop-stage" style="position:relative;width:100%;height:112px;max-height:112px;overflow:hidden;border-radius:10px;background:#06070b;border:1px solid var(--accent);">`,
         `<img class="crop-target" id="banner-crop-img" src="${escapeHtml(bannerCropState.objectUrl)}" onload="onBannerCropImgLoad(this)" alt="Crop Preview" style="position:absolute;left:50%;top:50%;max-width:none;"/>`,
         `</div>`,
-        `<div class="banner-crop-hint">Drag inside the 112px banner strip to reposition â€¢ Use slider to zoom</div>`,
+        `<div class="banner-crop-hint">Drag inside the 112px banner strip to reposition • Use slider to zoom</div>`,
         `<div class="banner-crop-controls">`,
         `<label for="banner-zoom-range">Zoom</label>`,
         `<input type="range" id="banner-zoom-range" min="1" max="3" step="0.02" value="${bannerCropState.zoom}" oninput="setBannerCropZoom(this.value)"/>`,
         `<button type="button" class="secondary" style="padding:.28rem .55rem;font-size:.72rem;" onclick="recenterBannerCrop()">Reset</button>`,
         `</div>`,
         `<div class="custom-banner-actions">`,
-        `<button type="button" id="save-custom-banner-btn" onclick="saveCustomBanner()" style="flex:1;">ðŸ’¾ Save Custom Banner</button>`,
+        `<button type="button" id="save-custom-banner-btn" onclick="saveCustomBanner()" style="flex:1;">💾 Save Custom Banner</button>`,
         `<button type="button" class="secondary" onclick="resetBannerCropState();renderProfileModal();">Cancel</button>`,
         `</div>`
       ].join("");
@@ -846,10 +846,10 @@ function renderCustomBannerStudio(lvl, p) {
   return [
     `<div class="custom-banner-box">`,
     `<div class="custom-banner-head">`,
-    `<span class="custom-banner-title">ðŸŒŒ Custom &amp; Animated Banner</span>`,
-    `<span class="cos-item-tag" style="color:#34d399;border-color:rgba(52,211,153,.35);">âœ“ Lv. 30 Unlocked</span></div>`,
+    `<span class="custom-banner-title">🌌 Custom &amp; Animated Banner</span>`,
+    `<span class="cos-item-tag" style="color:#34d399;border-color:rgba(52,211,153,.35);">✓ Lv. 30 Unlocked</span></div>`,
     `<div class="custom-banner-sub">Upload PNG, JPG, WebP (with crop) or animated GIF / MP4 / WebM (max 4 MB).</div>`,
-    `<label class="custom-banner-file-label">ðŸ“ Choose Photo, GIF, or Video`,
+    `<label class="custom-banner-file-label">📁 Choose Photo, GIF, or Video`,
     `<input type="file" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm" style="display:none;" onchange="handleCustomBannerFile(this)"/>`,
     `</label>`,
     editorHtml,
@@ -985,7 +985,7 @@ async function awardWatchXp(anime, epNum) {
   if (xpSessionAwarded.has(key)) return;
   if (!supabaseClient || !supabaseUser) {
     xpSessionAwarded.add(key);
-    return pushToast(`âœ¨ Sign in to bank <strong>+${XP_PER_EPISODE} XP</strong> &amp; unlock cosmetics!`);
+    return pushToast(`✨ Sign in to bank <strong>+${XP_PER_EPISODE} XP</strong> &amp; unlock cosmetics!`);
   }
   // Once the server-side daily cap is hit, remember it for the rest of the UTC
   // day so we stop firing an RPC on every episode. Keyed per user so switching
@@ -1030,7 +1030,7 @@ async function awardWatchXp(anime, epNum) {
       pushToast(`<strong>Daily XP Cap Reached:</strong> ${result.daily_xp || 1500}/${result.daily_cap || 1500} XP earned today. Resets at 00:00 UTC.`);
       return;
     }
-    // Cooldown is transient â€” drop the session key so a later attempt can retry.
+    // Cooldown is transient — drop the session key so a later attempt can retry.
     if (result.reason === "cooldown") {
       xpSessionAwarded.delete(key);
       return;
@@ -1048,8 +1048,8 @@ async function awardWatchXp(anime, epNum) {
       updateAuthUI();
       pushToast(
         result.level > prev
-          ? `ðŸŽ‰ <strong>LEVEL UP! You reached Level ${result.level}!</strong><br/>Check Profile &amp; Cosmetics for new unlocks.`
-          : `âš¡ <strong>+${result.xp_gained || XP_PER_EPISODE} XP</strong> â€¢ Lv ${result.level} (${result.xp.toLocaleString()} XP)`,
+          ? `🎉 <strong>LEVEL UP! You reached Level ${result.level}!</strong><br/>Check Profile &amp; Cosmetics for new unlocks.`
+          : `⚡ <strong>+${result.xp_gained || XP_PER_EPISODE} XP</strong> • Lv ${result.level} (${result.xp.toLocaleString()} XP)`,
         result.level > prev ? "levelup" : "ok"
       );
       if (currentTab === "LEADERBOARD") loadLeaderboard();
@@ -1112,7 +1112,7 @@ function updateMaturityUI() {
   if ($("setting-maturity")) $("setting-maturity").value = maturityMode;
   const p = $("maturity-pill-btn");
   if (!p) return;
-  p.textContent = maturityMode === "SFW" ? "ðŸ›¡ï¸ SFW" : (maturityMode === "STANDARD" ? "ðŸŽ­ Standard" : "ðŸ”ž 18+");
+  p.textContent = maturityMode === "SFW" ? "🛡️ SFW" : (maturityMode === "STANDARD" ? "🎭 Standard" : "🔞 18+");
 }
 
 const filterAnimeByMaturity = (list) => (Array.isArray(list) ? list : []).filter(
@@ -1160,8 +1160,8 @@ function togglePreferDirectHls() {
   localStorage.setItem("vexin_prefer_hls", String(preferDirectHls));
   updateAppearanceUI();
   pushToast(preferDirectHls
-    ? "âš¡ <strong>Ad-Free Direct HLS First:</strong> Episodes will start in native ad-free HLS automatically."
-    : "â–¶ï¸ <strong>Embed Player First:</strong> Episodes will open in MegaPlay embed first.");
+    ? "⚡ <strong>Ad-Free Direct HLS First:</strong> Episodes will start in native ad-free HLS automatically."
+    : "▶️ <strong>Embed Player First:</strong> Episodes will open in MegaPlay embed first.");
 }
 
 function toggleAutoNext() {
@@ -1171,12 +1171,12 @@ function toggleAutoNext() {
 }
 
 function updateAppearanceUI() {
-  if ($("setting-theme-btn")) $("setting-theme-btn").textContent = themeMode === "dark" ? "ðŸŒ™ Dark Mode" : "â˜€ï¸ Light Mode";
+  if ($("setting-theme-btn")) $("setting-theme-btn").textContent = themeMode === "dark" ? "🌙 Dark Mode" : "☀️ Light Mode";
   if ($("setting-title-lang")) $("setting-title-lang").value = titleLang;
   $("lang-en-btn")?.classList.toggle("active", titleLang === "ENGLISH");
   $("lang-jp-btn")?.classList.toggle("active", titleLang === "ROMAJI");
   const t = autoNextEnabled ? "ON" : "OFF";
-  if ($("autonext-btn")) $("autonext-btn").textContent = `â­ Auto-Next: ${t}`;
+  if ($("autonext-btn")) $("autonext-btn").textContent = `⏭ Auto-Next: ${t}`;
   if ($("setting-autonext-btn")) $("setting-autonext-btn").textContent = t;
   if ($("setting-prefer-hls-btn")) $("setting-prefer-hls-btn").textContent = preferDirectHls ? "ON" : "OFF";
   document.querySelectorAll("#accent-swatches .swatch").forEach((s) => s.classList.toggle("active", s.dataset.color === accentColor));
@@ -1201,24 +1201,18 @@ function getDisplayTitle(a) {
   return a.title.english || syn || a.title.romaji || a.title.native || "Unknown Title";
 }
 
-function getSecondaryTitle(a) {
-  if (!a?.title || typeof a.title === "string") return "";
-  const p = getDisplayTitle(a);
-  const alt = titleLang === "ROMAJI" ? a.title.english : a.title.romaji;
-  return alt && alt !== p ? alt : "";
-}
 
 function updatePageMetadata(anime, ep) {
-  const defT = "VexinStream â€” Watch Anime Free | by VenixRyzen";
+  const defT = "VexinStream — Watch Anime Free | by VenixRyzen";
   const defD = "Stream trending, airing, and classic anime free in HD with multi-source servers, Ad-Shield protection, and AniList sync. Created by VenixRyzen.";
   const defI = "https://s4.anilist.co/file/anilistcdn/media/anime/banner/16498-8jpFCOcDmneX.jpg";
   // `ep` is optional: the Details view names a series, not an episode. Only a
-  // real positive number earns the "Episode N" title and the ?ep= parameter â€”
+  // real positive number earns the "Episode N" title and the ?ep= parameter —
   // otherwise the old code emitted "Episode undefined" and ?ep=undefined.
   const epNum = Number(ep);
   const hasEp = Number.isFinite(epNum) && epNum > 0;
   const t = anime
-    ? (hasEp ? `Watch ${getDisplayTitle(anime)} Episode ${epNum} â€” VexinStream` : `Watch ${getDisplayTitle(anime)} â€” VexinStream`)
+    ? (hasEp ? `Watch ${getDisplayTitle(anime)} Episode ${epNum} — VexinStream` : `Watch ${getDisplayTitle(anime)} — VexinStream`)
     : defT;
   const d = anime ? (anime.description || defD).replace(/<[^>]+>/g, "").slice(0, 180) : defD;
   const img = anime ? (anime.bannerImage || getCoverImage(anime) || defI) : defI;
