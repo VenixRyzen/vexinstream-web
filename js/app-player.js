@@ -1,4 +1,4 @@
-﻿// ===== [START] 07-discovery.js =====
+// ===== [START] 07-discovery.js =====
 function initFilterDropdowns() {
   const ySel = $("year-filter");
   for (let y = new Date().getFullYear() + 1; y >= 1980; y--) {
@@ -111,34 +111,112 @@ async function fetchAniList(query, variables = {}, attempt = 0) {
   }
 }
 
-async function fetchJikanFallback(mode = "TRENDING", search = "") {
+const _jikanInflight = new Map();
+
+function applyLocalJikanFilters(items) {
+  if (!Array.isArray(items)) return [];
+  return items.filter((a) => {
+    if (selectedYear && String(a.seasonYear || "") !== String(selectedYear)) return false;
+    if (selectedFormat && String(a.format || "").toUpperCase() !== String(selectedFormat).toUpperCase()) return false;
+    if (selectedStatus && String(a.status || "").toUpperCase() !== String(selectedStatus).toUpperCase()) return false;
+    if (selectedGenres.size) {
+      const gSet = new Set((a.genres || []).map((g) => g.toLowerCase()));
+      for (const req of selectedGenres) {
+        if (!gSet.has(req.toLowerCase())) return false;
+      }
+    }
+    return true;
+  });
+}
+
+async function fetchJikanFallback(mode = "TRENDING", search = "", attempt = 0) {
+  const sfwParam = maturityMode !== "MATURE" ? "&sfw=true" : "";
+  const typeParam = selectedFormat && ["TV", "MOVIE", "OVA", "ONA", "SPECIAL"].includes(selectedFormat)
+    ? `&type=${encodeURIComponent(selectedFormat.toLowerCase())}`
+    : "";
   const endpoint = search
-    ? `${JIKAN_API}/anime?q=${encodeURIComponent(search)}&limit=24&sfw=true`
+    ? `${JIKAN_API}/anime?q=${encodeURIComponent(search)}&limit=24${sfwParam}${typeParam}`
     : (mode === "AIRING"
-      ? `${JIKAN_API}/seasons/now?limit=24&sfw=true`
-      : (mode === "MOVIES" ? `${JIKAN_API}/top/anime?type=movie&limit=24` : `${JIKAN_API}/top/anime?filter=airing&limit=24`));
-  const res = await fetchWithTimeout(endpoint, {}, 10000);
-  if (!res.ok) throw new Error(`Fallback HTTP ${res.status}`);
-  const json = await res.json();
-  return (json.data || []).map((m) => ({
-    id: m.mal_id,
-    idMal: m.mal_id,
-    isAdult: false,
-    title: { romaji: m.title, english: m.title_english || m.title, native: m.title_japanese || m.title },
-    synonyms: m.title_synonyms || [],
-    coverImage: {
-      extraLarge: m.images?.jpg?.large_image_url,
-      large: m.images?.jpg?.large_image_url || m.images?.jpg?.image_url
-    },
-    bannerImage: m.trailer?.images?.maximum_image_url || m.images?.jpg?.large_image_url,
-    episodes: m.episodes || 24,
-    status: m.airing ? "RELEASING" : "FINISHED",
-    format: (m.type || "TV").toUpperCase(),
-    seasonYear: m.year || m.aired?.prop?.from?.year || "",
-    averageScore: m.score ? Math.round(m.score * 10) : null,
-    genres: (m.genres || []).map((g) => g.name),
-    description: m.synopsis || ""
-  }));
+      ? `${JIKAN_API}/seasons/now?limit=24${sfwParam}`
+      : (mode === "MOVIES"
+        ? `${JIKAN_API}/top/anime?type=movie&limit=24${sfwParam}`
+        : (mode === "POPULAR"
+          ? `${JIKAN_API}/top/anime?filter=bypopularity&limit=24${sfwParam}`
+          : `${JIKAN_API}/top/anime?filter=airing&limit=24${sfwParam}`)));
+
+  const cacheKey = hashQueryKey("jikan:" + endpoint);
+  try {
+    const cached = sessionStorage.getItem(cacheKey);
+    if (cached) return applyLocalJikanFilters(JSON.parse(cached));
+  } catch {}
+
+  if (_jikanInflight.has(endpoint)) {
+    const shared = await _jikanInflight.get(endpoint);
+    return applyLocalJikanFilters(shared);
+  }
+
+  const reqPromise = (async () => {
+    try {
+      const res = await fetchWithTimeout(endpoint, { headers: { Accept: "application/json" } }, 12000);
+      if ((res.status === 429 || res.status === 503) && attempt < 1) {
+        await new Promise((r) => setTimeout(r, 1150));
+        _jikanInflight.delete(endpoint);
+        return await fetchJikanFallback(mode, search, attempt + 1);
+      }
+      if (!res.ok) throw new Error(`Fallback HTTP ${res.status}`);
+      const json = await res.json();
+      const seen = new Set();
+      const mapped = [];
+      for (const m of (json.data || [])) {
+        if (!m?.mal_id || seen.has(m.mal_id)) continue;
+        seen.add(m.mal_id);
+        const allGenres = [
+          ...(m.genres || []).map((g) => g.name),
+          ...(m.explicit_genres || []).map((g) => g.name)
+        ];
+        mapped.push({
+          id: m.mal_id,
+          idMal: m.mal_id,
+          _fromJikan: true,
+          isAdult: /^rx\b/i.test(String(m.rating || "")),
+          title: { romaji: m.title, english: m.title_english || m.title, native: m.title_japanese || m.title },
+          synonyms: m.title_synonyms || [],
+          coverImage: {
+            extraLarge: m.images?.webp?.large_image_url || m.images?.jpg?.large_image_url,
+            large: m.images?.webp?.large_image_url || m.images?.jpg?.large_image_url || m.images?.jpg?.image_url
+          },
+          bannerImage: m.trailer?.images?.maximum_image_url || m.images?.webp?.large_image_url || m.images?.jpg?.large_image_url,
+          episodes: m.episodes || null,
+          status: m.airing ? "RELEASING" : (m.status === "Not yet aired" ? "NOT_YET_RELEASED" : "FINISHED"),
+          format: (m.type || "TV").toUpperCase(),
+          seasonYear: m.year || m.aired?.prop?.from?.year || "",
+          averageScore: m.score ? Math.round(m.score * 10) : null,
+          genres: Array.from(new Set(allGenres)),
+          description: m.synopsis || ""
+        });
+      }
+      try { sessionStorage.setItem(cacheKey, JSON.stringify(mapped)); } catch {}
+      return mapped;
+    } finally {
+      _jikanInflight.delete(endpoint);
+    }
+  })();
+
+  _jikanInflight.set(endpoint, reqPromise);
+  const items = await reqPromise;
+  return applyLocalJikanFilters(items);
+}
+
+async function resolveJikanAnimeIds(anime) {
+  if (!anime?._fromJikan || !anime.idMal) return anime;
+  try {
+    const q = `query($idMal:Int){Media(idMal:$idMal,type:ANIME){${MEDIA_FIELDS}}}`;
+    const data = await fetchAniList(q, { idMal: Number(anime.idMal) });
+    if (data?.Media?.id) {
+      Object.assign(anime, data.Media, { _fromJikan: false });
+    }
+  } catch {}
+  return anime;
 }
 
 const buildFilterVariables = (base = {}) => ({
@@ -359,10 +437,10 @@ function renderGrid(list) {
       `<div class="card-meta">${a.seasonYear || ""} • ${escapeHtml((a.genres || []).slice(0, 2).join(", "))}</div></div>`
     ].join("");
     card.onclick = (e) => {
-  e.preventDefault();
-  e.stopPropagation();
-  openAnimeDetails(a);
-};
+      e.preventDefault();
+      e.stopPropagation();
+      openAnimeDetails(a);
+    };
     const playOverlay = card.querySelector(".card-play-overlay");
     if (playOverlay) {
       playOverlay.onclick = (ev) => {
@@ -518,7 +596,9 @@ function setWatchingMode(active) {
     "#leaderboard-section",
     "#view-details",
     "#view-news",
-    "#view-status"
+    "#view-status",
+    "#view-guides",
+    "#view-settings"
   ];
   for (const sel of hideSelectors) {
     document.querySelectorAll(sel).forEach((el) => {
@@ -532,8 +612,9 @@ function setWatchingMode(active) {
 // ===== [END] 08-schedule-sandbox.js =====
 
 // ===== [START] 09-player-shell.js =====
-function openAnime(anime, ep = 1) {
+async function openAnime(anime, ep = 1) {
   setWatchingMode(true);
+  if (anime?._fromJikan) await resolveJikanAnimeIds(anime);
   currentAnime = anime;
   currentEpisode = ep;
   anilistSyncedThisEp = xpAwardedThisEp = false;
@@ -763,7 +844,7 @@ function buildProxiedStreamUrl(rawUrl, referer, forceProxy = false) {
   const sep = proxy.includes("?") ? "&" : "?";
   const refPart = referer ? `&referer=${encodeURIComponent(referer)}` : "";
   return `${proxy}${sep}url=${encodeURIComponent(rawUrl)}${refPart}`;
-}            
+}
 
 // Only an explicit "sub"/"dub" declaration is trusted for the audio lock.
 // Provider-native values (`jpn`, `eng`, a language code) return "" so they can
@@ -779,18 +860,6 @@ function declaredAudioLang(s) {
   return "";
 }
 
-// animeheaven answers with a static anti-hotlink MP4 placeholder instead of the
-// episode, so a stream from it looks playable and then never plays. Blocked at
-// the source so it cannot win a race.
-
-
-// Kept in sync with js/hls-tv-addon.js, which overrides window.rankAnivexaStreams
-// and is therefore what actually runs. This copy is the fallback for when the
-// addon fails to load, and the two must not drift apart.
-
-
-
-
 function unwrapProxyTargetUrl(rawUrl) {
   const raw = String(rawUrl || "").trim();
   if (!raw) return "";
@@ -802,12 +871,17 @@ function unwrapProxyTargetUrl(rawUrl) {
   return raw;
 }
 
+// animeheaven answers with a static commercial/anti-hotlink placeholder instead
+// of the episode; kept as a host-level block even after catalog removal.
 function isBlockedStreamHost(rawUrl) {
   const outer = String(rawUrl || "").trim();
   const inner = unwrapProxyTargetUrl(outer);
   return [outer, inner].some((u) => /(?:^|\/\/|\.)animeheaven\./i.test(u));
 }
 
+// Kept in sync with js/hls-tv-addon.js, which overrides window.rankAnivexaStreams
+// and is therefore what actually runs. This copy is the fallback for when the
+// addon fails to load, and the two must not drift apart.
 function rankAnivexaStreams(streams, expectedLang) {
   if (!Array.isArray(streams)) return [];
   const want = /^(sub|dub)$/i.test(String(expectedLang || "").trim())
@@ -1015,14 +1089,8 @@ const AUTO_HLS_WAVES = [
 ];
 const AUTO_HLS_STAGGER_MS = 120;
 
-// Racing every eligible provider at once made the browser ask Anivexa to scrape
-// a dozen-plus providers in parallel on a single request, which is what pushed
-// Render's instance into 500/502 territory. Only the providers confirmed to
-// resolve live (anikoto, mmani) are raced; the rest join only when neither
-// carries the title. The whole race is capped so one slow provider cannot hold
-// the player open indefinitely. Animeheaven was removed from this list: it
-// answers with a static anti-hotlink MP4 placeholder, so it can win the race
-// with a URL that never plays.
+// Only the providers confirmed to resolve live (anikoto, mmani) are raced in
+// Stage 1; the rest join only when neither carries the title.
 const AUTO_HLS_FAST_PROVIDERS = ["anikoto", "mmani"];
 const AUTO_HLS_TIMEOUT_MS = 12000;
 
@@ -1081,7 +1149,7 @@ async function resolveAutoHlsPayload(lang, anilistId, ep, signal = null) {
   };
 
   try {
-    // Stage 1: the live-confirmed three, raced with the /episodes/:id map
+    // Stage 1: the live-confirmed fast providers, raced with the /episodes/:id map
     // skipped. That call is the ~19s cold-start bottleneck and the fast
     // providers do not need it to answer.
     const fastSrvs = API_SERVERS.filter(
@@ -1171,7 +1239,7 @@ async function resolveAnivexaWatchPayload(srv, anilistId, ep, preloadedEpMap = n
 }
 
 // A non-auto Direct HLS server can fail on a title the fast providers still
-// carry. Those three answer without the /episodes/:id map, so one bounded walk
+// carry. Those providers answer without the /episodes/:id map, so one bounded walk
 // is worth it before dropping all the way to an embed.
 async function tryWorkingHlsFailover(failedProvider, lang, anilistId, ep, outerSignal = null) {
   const order = AUTO_HLS_FAST_PROVIDERS.filter((p) => p !== failedProvider);
@@ -1414,17 +1482,6 @@ async function attachHlsStream(video, streamObj, fallbackStreams = [], topSubtit
     $("hls-status-text").innerHTML = `⚠️ Stream blocked (${escapeHtml(reason || "403 / Offline")}). Pick a 🟢 green-dot Direct HLS server or Embed source above.`;
   };
 
-  // Fast-fail: if the candidate has produced no metadata at all (readyState 0)
-  // after ~10s (18s for MP4), treat it as dead — e.g. an Ani.pm signed URL
-  // returning 403 — instead of letting the anti-buffer watchdog grind for ~25s.
-  // Proxy-vs-direct ordering is already decided further up by `useProxyNow`
-  // (proxy first only when the stream needs a Referer), and the rest is covered
-  // by tryNextCandidate()'s staged two-way fallback: proxied -> direct, then
-  // direct -> proxy via _forceProxy. That handles animegg.org (Referer required,
-  // so proxy first) and media.settlar.io (direct-first, proxy as the retry)
-  // without a second, duplicate attempt list.
-  // crossOrigin is only needed when external WebVTT tracks are attached;
-  // leaving it set makes direct <video> loads fail CORS-Origin on some CDNs.
   video.referrerPolicy = "no-referrer";
   if (!video.querySelector("track")) video.removeAttribute("crossorigin");
   const isMp4 = streamType === "mp4" || /\.mp4(\?|$)/i.test(String(sObj.url || ""));
@@ -1520,10 +1577,6 @@ async function attachHlsStream(video, streamObj, fallbackStreams = [], topSubtit
       if (!d?.fatal) return;
       const code = d.response?.code || 0;
       if (code === 401 || code === 403 || code === 404 || code === 410) {
-        // media.settlar.io / beta.cno.to sign their URLs to the IP that asked for
-        // them, so neither this browser nor the Worker can replay one. Mark both
-        // transport attempts spent so the candidate is skipped instead of paying
-        // for a direct→proxy→candidate chain that cannot succeed.
         if (code === 403 && /media\.settlar\.io|beta\.cno\.to/i.test(String(sObj.url || ""))) {
           sObj._triedDirect = sObj._triedProxy = true;
         }
@@ -1711,7 +1764,7 @@ function renderWatchlist() {
   renderGrid(filterAnimeByMaturity(watchlist));
 }
 
-const setActiveNavTab = (tab) => document.querySelectorAll(".tab-btn, .rail-btn[data-tab], .mb-btn[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+const setActiveNavTab = (tab) => document.querySelectorAll(".tab-btn, .rail-btn[data-tab], .mb-btn[data-tab], .re-mb-btn[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
 
 function showCatalogView() {
   $("schedule-section").style.display = $("leaderboard-section").style.display = "none";
@@ -1721,14 +1774,14 @@ function showCatalogView() {
 
 function switchTab(tab) {
   setWatchingMode(false);
-  // The left rail uses lowercase data-tab values; normalise them to the app's
-  // tab names so both the rail and the header/mobile nav drive the same state.
+  // The left rail and mobile bar use lowercase data-tab values; normalise them
+  // to the app's tab names so all nav surfaces drive the same state.
   const raw = String(tab || "").toLowerCase();
   const TAB_MAP = {
     home: "TRENDING", trending: "TRENDING", search: "SEARCH", schedule: "SCHEDULE",
     leaderboard: "LEADERBOARD", watchlist: "WATCHLIST", airing: "AIRING",
     popular: "POPULAR", movies: "MOVIES", news: "NEWS", status: "STATUS", details: "DETAILS",
-    guides: "GUIDES", settings: "SETTINGS"
+    guides: "GUIDES", settings: "SETTINGS", preferences: "SETTINGS"
   };
   const RAIL_KEY = {
     TRENDING: "home", SEARCH: "search", SCHEDULE: "schedule", LEADERBOARD: "leaderboard",
@@ -1738,7 +1791,7 @@ function switchTab(tab) {
   currentTab = TAB_MAP[raw] || String(tab || "").toUpperCase();
   setActiveNavTab(currentTab);
   const railKey = RAIL_KEY[currentTab] || raw;
-  document.querySelectorAll(".side-rail .rail-item[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === railKey));
+  document.querySelectorAll(".side-rail .rail-item[data-tab], .re-mobile-bar .re-mb-btn[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === railKey));
 
   const content = $("content-layout");
   const schedule = $("schedule-section");
@@ -1826,4 +1879,3 @@ function resetHome() {
   switchTab("TRENDING");
 }
 // ===== [END] 13-navigation.js =====
-

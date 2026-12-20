@@ -1,5 +1,5 @@
 {
-  "version": "1.2.8",
+  "version": "1.2.9",
   "xpPerEpisode": 50,
   "baseGenres": ["Action","Adventure","Comedy","Drama","Fantasy","Horror","Mecha","Music","Mystery","Psychological","Romance","Sci-Fi","Slice of Life","Sports","Supernatural","Thriller"],
   "accentHex": {"purple":"7c5cff","cyan":"06b6d4","crimson":"ef4444","emerald":"10b981","amber":"f59e0b","pink":"ec4899"},
@@ -32,8 +32,6 @@
     { "key": "anihq-dub", "name": "AniHQ (HLS • Dub)", "provider": "anihq", "lang": "dub" },
     { "key": "pahenime-sub", "name": "PahE Anime (HLS • Sub)", "provider": "pahenime", "lang": "sub" },
     { "key": "pahenime-dub", "name": "PahE Anime (HLS • Dub)", "provider": "pahenime", "lang": "dub" },
-    { "key": "animeheaven-sub", "name": "AnimeHeaven (HLS • Sub)", "provider": "animeheaven", "lang": "sub" },
-    { "key": "animeheaven-dub", "name": "AnimeHeaven (HLS • Dub)", "provider": "animeheaven", "lang": "dub" },
     { "key": "mmani-sub", "name": "Mmani (HLS • Sub)", "provider": "mmani", "lang": "sub" },
     { "key": "mmani-dub", "name": "Mmani (HLS • Dub)", "provider": "mmani", "lang": "dub" },
     { "key": "animesalt-sub", "name": "AnimeSalt (HLS • Sub)", "provider": "animesalt", "lang": "sub" },
