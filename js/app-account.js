@@ -1144,7 +1144,7 @@ async function loadAnimeNewsFeed() {
   const grid = $("news-grid");
   if (!grid) return;
 
-  const cached = readStoredJson(sessionStorage, "vexin_news_cache_v2", null, "array");
+  const cached = readStoredJson(sessionStorage, "vexin_news_cache_v3", null, "array");
   if (cached?.length) {
     _cachedNewsItems = cached;
     return renderNewsGrid();
@@ -1152,20 +1152,28 @@ async function loadAnimeNewsFeed() {
 
   const releaseAnnouncements = [
     {
-      id: "vexin-release", category: "Announcement",
-      title: "VexinStream Live: Ad-Free Direct HLS, Franchise Strip & Performance Overhaul",
-      excerpt: "Zero backdrop-filter GPU pass, instant live status telemetry, chronological franchise order, and AnimeGG direct HLS priority.",
-      date: new Date().toISOString(), author: "VexinStream Team",
-      image: "https://s4.anilist.co/file/anilistcdn/media/anime/banner/269-0836966634.jpg",
-      animeId: 269
+      id: "vexin-v130", category: "Announcement",
+      title: "VexinStream v1.3.0 — Anivexa API v2.3, Credits Hub & Expanded Guides",
+      excerpt: "Adopted Anivexa v2.3 filtered episode lookups, removed dead VidSrc.cc / AniWaves / AnimeHeaven & MMani-Dub, unified Settings & Themes, added 9 detailed Guides, and launched the new Credits hub.",
+      date: new Date().toISOString(), author: "VenixRyzen • Release v1.3.0",
+      image: "https://s4.anilist.co/file/anilistcdn/media/anime/banner/16498-8jpFCOcDmneX.jpg",
+      tab: "credits"
+    },
+    {
+      id: "vexin-v129", category: "Announcement",
+      title: "VexinStream v1.2.9 — Jikan Fallback Hardening & Unified Preferences",
+      excerpt: "Hardened Jikan/MyAnimeList fallback with caching, 429 retry, and idMal → AniList resolution, plus merged Settings & Preferences into one dedicated view.",
+      date: new Date(Date.now() - 86400000).toISOString(), author: "VenixRyzen • Release v1.2.9",
+      image: "https://s4.anilist.co/file/anilistcdn/media/anime/banner/21-wf37VakJmZqs.jpg",
+      tab: "settings"
     },
     {
       id: "vexin-guide-hls", category: "Community",
-      title: "How to Watch Ad-Free on Any Browser with Auto HLS",
-      excerpt: "VexinStream starts episodes in native Direct HLS automatically — 1080p playback without pop-up ads.",
-      date: new Date(Date.now() - 86400000).toISOString(), author: "VexinStream Guide",
-      image: "https://s4.anilist.co/file/anilistcdn/media/anime/banner/21-wf37VakJmZqs.jpg",
-      animeId: 21
+      title: "New Guides: Cold Starts, Subtitles, Ad-Shield & TV Mode Explained",
+      excerpt: "Read all 9 Guides covering Auto HLS, why first loads take 15–30s, Sub/Dub language lock, data-saver modes, and Level 50 animated banners.",
+      date: new Date(Date.now() - 172800000).toISOString(), author: "VexinStream Guides",
+      image: "https://s4.anilist.co/file/anilistcdn/media/anime/banner/101922-YfZhKBUDDS6L.jpg",
+      tab: "guides"
     }
   ];
 
@@ -1209,7 +1217,7 @@ async function loadAnimeNewsFeed() {
     });
     if (dynamicNews.length) {
       _cachedNewsItems = [...releaseAnnouncements, ...dynamicNews];
-      try { sessionStorage.setItem("vexin_news_cache_v2", JSON.stringify(_cachedNewsItems)); } catch {}
+      try { sessionStorage.setItem("vexin_news_cache_v3", JSON.stringify(_cachedNewsItems)); } catch {}
       renderNewsGrid();
     }
   } catch {}
@@ -1244,7 +1252,7 @@ function renderNewsGrid() {
     grid.innerHTML = `<div class="loader">No news articles match this filter.</div>`;
     return;
   }
-  grid.innerHTML = items.map((n) => `<article class="news-card" data-url="${escapeHtml(n.url || "")}" data-anime-id="${n.animeId ? Number(n.animeId) : ""}">
+  grid.innerHTML = items.map((n) => `<article class="news-card" data-url="${escapeHtml(n.url || "")}" data-tab="${escapeHtml(n.tab || "")}" data-anime-id="${n.animeId ? Number(n.animeId) : ""}">
     <div class="news-thumb-wrap">
       ${n.image ? `<img src="${escapeHtml(n.image)}" alt="" loading="lazy" />` : ""}
       <span class="news-cat-badge">${escapeHtml(n.category)}</span>
@@ -1260,7 +1268,8 @@ function renderNewsGrid() {
   });
   grid.querySelectorAll(".news-card").forEach((el) => {
     el.onclick = () => {
-      // Internal AniList-sourced cards open the in-app details view; external ones open a tab.
+      const targetTab = (el.dataset.tab || "").trim();
+      if (targetTab) return switchTab(targetTab);
       const animeId = Number(el.dataset.animeId);
       if (Number.isInteger(animeId) && animeId > 0) return openAnimeDetails({ id: animeId });
       const u = el.dataset.url || "";

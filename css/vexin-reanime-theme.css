@@ -1,6 +1,7 @@
 /* ==========================================================================
    VexinStream — Obsidian Surface System, Liquid Navigation,
-   Alternating Schedule Timeline, Ranked Trending, Guides, Settings & 3D Dice
+   Alternating Schedule Timeline, Ranked Trending, News Search,
+   Guides, Unified Settings, Credits Hub, Mobile Sheet & 3D Dice
    Extends styles.css. Append-only: never redefine theme tokens owned there.
    ========================================================================== */
 
@@ -11,12 +12,10 @@
   --surface-3: #181c24;
   --border-subtle: rgba(255, 255, 255, 0.07);
   --border-strong: rgba(255, 255, 255, 0.14);
-  /* Derived from the live accent preset so all six themes keep working. */
   --accent-glow: rgba(var(--accent-rgb), 0.35);
   --ease-liquid: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* The surfaces above are dark-only; in light mode fall back to styles.css. */
 html[data-theme="dark"] body {
   background: var(--bg-obsidian);
 }
@@ -70,9 +69,6 @@ html[data-theme="dark"] body {
 
 /* --------------------------------------------------------------------------
    2. CHAMFERED CTA BUTTONS
-   (No hero backdrop overlay here: `.hero-vignette` in styles.css already
-   paints a theme-aware directional vignette — a second hardcoded dark
-   gradient would break light mode.)
    -------------------------------------------------------------------------- */
 .btn-chamfer,
 #hero-watch-btn {
@@ -296,8 +292,6 @@ html[data-theme="dark"] body {
   font-size: 0.88rem;
 }
 
-/* The week timeline replaces the legacy day picker while it is mounted. Class
-   gated, so if the timeline script never runs the legacy schedule stays visible. */
 #schedule-section.re-schedule-active .schedule-toolbar,
 #schedule-section.re-schedule-active #schedule-list { display: none; }
 
@@ -352,29 +346,6 @@ html[data-theme="dark"] body {
   font-size: 1.18rem;
   font-weight: 900;
   color: #f8fafc;
-}
-
-.re-sched-lang-tabs {
-  display: flex;
-  justify-content: center;
-  gap: 1.25rem;
-  margin-bottom: 2rem;
-}
-
-.re-sched-lang-btn {
-  background: transparent !important;
-  border: none !important;
-  color: #64748b !important;
-  font-size: 0.82rem !important;
-  font-weight: 800 !important;
-  padding: 0.25rem 0.4rem !important;
-  cursor: pointer;
-  transition: color 0.2s ease !important;
-}
-
-.re-sched-lang-btn.active,
-.re-sched-lang-btn:hover {
-  color: var(--accent) !important;
 }
 
 .re-timeline {
@@ -518,16 +489,6 @@ html[data-theme="dark"] body {
   color: #64748b;
 }
 
-.re-tl-badge {
-  padding: 0.1rem 0.38rem;
-  border-radius: 4px;
-  font-size: 0.64rem;
-  font-weight: 900;
-  background: rgba(6, 182, 212, 0.16);
-  color: #38bdf8;
-  border: 1px solid rgba(56, 189, 248, 0.3);
-}
-
 .re-tl-row.left .re-tl-card  { grid-column: 1; }
 .re-tl-row.left .re-tl-time  { grid-column: 3; text-align: left; }
 .re-tl-row.right .re-tl-time { grid-column: 1; text-align: right; }
@@ -544,10 +505,10 @@ html[data-theme="dark"] body {
 }
 
 /* --------------------------------------------------------------------------
-   5. GUIDES & INTRODUCTIONS PAGE (HOME / GUIDES)
+   5. GUIDES VIEW (HOME / GUIDES)
    -------------------------------------------------------------------------- */
 .re-guides-wrap {
-  max-width: 860px;
+  max-width: 880px;
   margin: 0 auto;
   padding: 1.5rem 0.75rem 3.5rem;
 }
@@ -576,10 +537,10 @@ html[data-theme="dark"] body {
 
 .re-guides-head p {
   margin: 0 auto;
-  max-width: 460px;
+  max-width: 520px;
   color: #94a3b8;
   font-size: 0.88rem;
-  line-height: 1.5;
+  line-height: 1.55;
 }
 
 .re-guides-search {
@@ -598,6 +559,34 @@ html[data-theme="dark"] body {
   outline: none;
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.re-guides-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #64748b;
+  margin-bottom: 0.85rem;
+}
+
+.re-guides-expand-btn {
+  background: transparent;
+  border: 1px solid var(--border-subtle);
+  color: #cbd5e1;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.28rem 0.65rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.re-guides-expand-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .re-guide-card {
@@ -646,6 +635,18 @@ html[data-theme="dark"] body {
   vertical-align: middle;
 }
 
+.re-guide-chev {
+  color: #64748b;
+  font-weight: 800;
+  font-size: 1.1rem;
+  transition: transform 0.24s var(--ease-liquid), color 0.2s ease;
+}
+
+.re-guide-card.open .re-guide-chev {
+  transform: rotate(90deg);
+  color: var(--accent);
+}
+
 .re-guide-body {
   max-height: 0;
   overflow: hidden;
@@ -653,11 +654,19 @@ html[data-theme="dark"] body {
   transition: max-height 0.36s var(--ease-liquid), opacity 0.26s ease, margin-top 0.26s ease;
   color: #cbd5e1;
   font-size: 0.85rem;
-  line-height: 1.6;
+  line-height: 1.65;
+}
+
+.re-guide-body code {
+  background: rgba(255, 255, 255, 0.08);
+  padding: 0.1rem 0.38rem;
+  border-radius: 5px;
+  font-size: 0.8rem;
+  color: var(--accent);
 }
 
 .re-guide-card.open .re-guide-body {
-  max-height: 420px;
+  max-height: 520px;
   opacity: 1;
   margin-top: 0.9rem;
   padding-top: 0.85rem;
@@ -665,7 +674,7 @@ html[data-theme="dark"] body {
 }
 
 /* --------------------------------------------------------------------------
-   6. DEDICATED SETTINGS / PREFERENCES PAGE & PALETTE STUDIO
+   6. UNIFIED SETTINGS / PREFERENCES PAGE & PALETTE STUDIO
    -------------------------------------------------------------------------- */
 .re-settings-wrap {
   max-width: 1040px;
@@ -688,7 +697,7 @@ html[data-theme="dark"] body {
 
 .re-settings-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 1.1rem;
 }
 
@@ -703,6 +712,34 @@ html[data-theme="dark"] body {
   margin: 0 0 0.55rem;
   font-size: 0.77rem;
   color: #64748b;
+  line-height: 1.45;
+}
+
+.re-setting-select,
+.re-setting-input {
+  width: 100%;
+  padding: 0.65rem 0.85rem;
+  border-radius: 10px;
+  background: var(--surface-1);
+  border: 1px solid var(--border-subtle);
+  color: var(--text);
+  font-size: 0.84rem;
+  font-weight: 600;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.re-setting-select:focus,
+.re-setting-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.re-action-btn {
+  width: 100%;
+  padding: 0.65rem 1rem;
+  border-radius: 10px;
+  font-weight: 700;
 }
 
 .re-toggle-box {
@@ -895,9 +932,6 @@ html[data-theme="dark"] body {
 
 /* --------------------------------------------------------------------------
    9. HOVER MICRO-ANIMATIONS & NEWS IMAGE PLACEHOLDER
-   Secondary CTAs and the poster quick-play button only had a flat colour swap.
-   All of it is disabled under Lite FX (body.lite-fx) so low-end GPUs and TV
-   browsers keep a static UI.
    -------------------------------------------------------------------------- */
 button.secondary,
 #hero-details-btn,
@@ -929,7 +963,6 @@ button.secondary:active,
   box-shadow: 0 6px 22px rgba(var(--accent-rgb), 0.75);
 }
 
-/* News thumbs whose upstream CDN image 404s (see newsImageFallback in js/app-account.js). */
 .news-thumb-fallback { display: block; width: 100%; height: 100%; }
 .news-thumb-fallback svg { display: block; width: 100%; height: 100%; }
 
@@ -940,4 +973,341 @@ body.lite-fx .card .card-play-circle {
   transition: none !important;
   transform: none !important;
   box-shadow: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   10. OBSIDIAN NEWS TOOLBAR, SEARCH BAR & SORT CONTROLS
+   -------------------------------------------------------------------------- */
+.news-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem;
+  margin-bottom: 1.5rem;
+  padding: 0.85rem 1rem;
+  border-radius: 14px;
+  background: var(--surface-1);
+  border: 1px solid var(--border-subtle);
+}
+
+.news-cat-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.news-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex: 1 1 280px;
+  justify-content: flex-end;
+}
+
+.news-search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 220px;
+  max-width: 340px;
+}
+
+.news-search-ico {
+  position: absolute;
+  left: 0.85rem;
+  color: #64748b;
+  pointer-events: none;
+  transition: color 0.2s ease;
+}
+
+#news-search-input {
+  width: 100%;
+  padding: 0.62rem 0.95rem 0.62rem 2.45rem;
+  border-radius: 11px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-subtle);
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 500;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+#news-search-input::placeholder {
+  color: #64748b;
+}
+
+#news-search-input:focus {
+  outline: none;
+  background: var(--surface-3);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.news-search-box:focus-within .news-search-ico {
+  color: var(--accent);
+}
+
+#news-sort-select {
+  padding: 0.62rem 2rem 0.62rem 0.85rem;
+  border-radius: 11px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-subtle);
+  color: var(--text);
+  font-size: 0.83rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#news-sort-select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+@media (max-width: 680px) {
+  .news-controls {
+    width: 100%;
+    justify-content: stretch;
+  }
+  .news-search-box {
+    max-width: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   11. CREDITS & PROVIDERS HUB (#view-credits)
+   -------------------------------------------------------------------------- */
+.re-credits-wrap {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 1.5rem 0.75rem 3.5rem;
+}
+
+.re-credits-section {
+  margin-bottom: 2.15rem;
+}
+
+.re-credits-section h3 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin: 0 0 1rem;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.re-credits-count {
+  font-size: 0.66rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  padding: 0.18rem 0.55rem;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.re-credits-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.re-credit-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1.15rem 1.2rem;
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(var(--accent-rgb), 0.08), transparent 55%),
+    var(--surface-1);
+  border: 1px solid var(--border-subtle);
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.24s var(--ease-liquid), border-color 0.24s ease, box-shadow 0.24s ease;
+}
+
+.re-credit-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(var(--accent-rgb), 0.55);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.42);
+}
+
+.re-credit-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.2rem;
+}
+
+.re-credit-badge {
+  font-size: 0.64rem;
+  font-weight: 900;
+  letter-spacing: 0.09em;
+  padding: 0.16rem 0.5rem;
+  border-radius: 5px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.re-credit-ext {
+  color: #64748b;
+  font-weight: 800;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.re-credit-card:hover .re-credit-ext {
+  color: var(--accent);
+  transform: translate(2px, -2px);
+}
+
+.re-credit-card h4 {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.re-credit-role {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.re-credit-card p {
+  margin: 0.25rem 0 0;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: #94a3b8;
+}
+
+.re-provider-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+  gap: 0.7rem;
+}
+
+.re-provider-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.72rem 0.9rem;
+  border-radius: 11px;
+  background: var(--surface-1);
+  border: 1px solid var(--border-subtle);
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.re-provider-chip:hover {
+  border-color: rgba(var(--accent-rgb), 0.45);
+  background: var(--surface-2);
+}
+
+.re-provider-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent-glow);
+  flex-shrink: 0;
+}
+
+.re-provider-name {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #f1f5f9;
+}
+
+.re-provider-note {
+  font-size: 0.71rem;
+  color: #64748b;
+  margin-top: 0.1rem;
+}
+
+.re-credits-note {
+  padding: 1.1rem 1.25rem;
+  border-radius: 14px;
+  background: var(--surface-1);
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--accent);
+}
+
+.re-credits-note strong {
+  display: block;
+  font-size: 0.9rem;
+  margin-bottom: 0.3rem;
+  color: #f8fafc;
+}
+
+.re-credits-note p {
+  margin: 0;
+  font-size: 0.81rem;
+  line-height: 1.6;
+  color: #94a3b8;
+}
+
+/* --------------------------------------------------------------------------
+   12. MOBILE MORE SHEET
+   -------------------------------------------------------------------------- */
+.mobile-more-sheet {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 7, 10, 0.72);
+  backdrop-filter: blur(8px);
+  z-index: 1200;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0.75rem;
+}
+
+.mobile-more-sheet[hidden] {
+  display: none !important;
+}
+
+.mobile-more-panel {
+  width: 100%;
+  max-width: 460px;
+  background: #0d0f13;
+  border: 1px solid var(--border-strong);
+  border-radius: 18px;
+  padding: 1rem 1rem 1.25rem;
+  margin-bottom: 4.5rem;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+}
+
+.mobile-more-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.9rem;
+  font-size: 0.95rem;
+  color: #f8fafc;
+}
+
+.mobile-more-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.55rem;
+}
+
+.mobile-more-grid button {
+  padding: 0.75rem 0.45rem;
+  border-radius: 11px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-subtle);
+  color: #e2e8f0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.mobile-more-grid button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
 }

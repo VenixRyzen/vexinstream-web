@@ -68,9 +68,13 @@
         <span class="rail-indicator"></span>
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5v15z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/><path d="M9 7h7M9 11h5"/></svg>
       </button>
-      <button class="rail-item" data-tab="settings" onclick="switchTab('settings')" title="Preferences">
+      <button class="rail-item" data-tab="credits" onclick="switchTab('credits')" title="Credits &amp; Providers">
         <span class="rail-indicator"></span>
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5A5.4 5.4 0 0 1 7.5 3c1.74 0 3.41.81 4.5 2.09A5.99 5.99 0 0 1 16.5 3 5.4 5.4 0 0 1 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+      </button>
+      <button class="rail-item" data-tab="settings" onclick="switchTab('settings')" title="Settings &amp; Preferences">
+        <span class="rail-indicator"></span>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       </button>
 
       <button class="rail-item" id="rail-more-btn" onclick="toggleRailMoreDrawer()" title="More" aria-expanded="false">
@@ -87,9 +91,6 @@
         </button>
         <button class="rail-item" id="rail-dev-btn" style="display:none;" onclick="openDevModal && openDevModal()" title="Dev Panel">
           <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>
-        </button>
-        <button class="rail-item" onclick="openSettingsModal && openSettingsModal()" title="Settings">
-          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </button>
       </div>
     </div>
@@ -122,8 +123,8 @@
               <button type="button" class="lang-opt" id="lang-jp-btn" onclick="updateTitleLang('ROMAJI')">JP</button>
             </div>
             <button class="install-btn" id="header-install-btn" onclick="triggerInstallPWA()">📲 Install</button>
-            <button class="secondary hide-xs" id="maturity-pill-btn" onclick="openSettingsModal()" title="Content Maturity Filter">🛡️ SFW</button>
-            <button class="secondary icon-btn" onclick="openSettingsModal()" title="Settings & Themes">⚙️</button>
+            <button class="secondary hide-xs" id="maturity-pill-btn" onclick="switchTab('settings')" title="Content Maturity Filter">🛡️ SFW</button>
+            <button class="secondary icon-btn" onclick="switchTab('settings')" title="Settings &amp; Themes">⚙️</button>
             <button type="button" class="secondary hide-xs" id="tv-mode-btn" onclick="toggleTvMode()" title="Toggle TV D-Pad Remote Mode">📺 TV Mode</button>
             <button type="button" class="secondary hide-xs" id="tv-install-btn" onclick="openTvInstallModal()" title="Install VexinStream on TV or Mobile">📲 TV / App</button>
             <button class="signin-cta" id="auth-btn" onclick="handleAuthButtonClick()">SIGN IN</button>
@@ -140,7 +141,7 @@
         <button class="tab-btn" data-tab="AIRING" onclick="switchTab('AIRING')">Top Airing</button>
         <button class="tab-btn" data-tab="POPULAR" onclick="switchTab('POPULAR')">Popular</button>
         <button class="tab-btn" data-tab="MOVIES" onclick="switchTab('MOVIES')">Movies</button>
-        <button class="tab-btn" onclick="playRandomAnime()">🎲 Random</button>
+        <button class="tab-btn" onclick="triggerRandomAnimeDice ? triggerRandomAnimeDice() : playRandomAnime()">🎲 Random</button>
       </nav>
     </header>
 
@@ -325,8 +326,8 @@
 
       <section id="view-news" class="view-panel" hidden>
         <div class="view-header-centered">
-          <h2>News</h2>
-          <p>Announcements, seasonal updates and community guides</p>
+          <h2>News &amp; Announcements</h2>
+          <p>Release updates, seasonal broadcasts, and community guides</p>
         </div>
         <div class="news-toolbar">
           <div class="news-cat-pills" id="news-cat-pills">
@@ -336,8 +337,11 @@
             <button class="pill-btn" data-cat="Community" onclick="setNewsCategory('Community')">Community</button>
           </div>
           <div class="news-controls">
-            <input type="search" id="news-search-input" placeholder="Search news..." oninput="renderNewsGrid()" />
-            <select id="news-sort-select" onchange="renderNewsGrid()">
+            <div class="news-search-box">
+              <svg class="news-search-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+              <input type="search" id="news-search-input" placeholder="Search announcements &amp; news..." oninput="renderNewsGrid()" />
+            </div>
+            <select id="news-sort-select" onchange="renderNewsGrid()" aria-label="Sort news">
               <option value="newest">Newest first</option>
               <option value="oldest">Oldest first</option>
             </select>
@@ -357,31 +361,28 @@
       </section>
 
       <section id="view-guides" class="view-panel" hidden>
-        <div class="view-header-centered">
-          <h2>Guides</h2>
-          <p>How streaming, playback and account progression work</p>
-        </div>
         <div id="guides-container"></div>
       </section>
 
       <section id="view-settings" class="view-panel" hidden>
-        <div class="view-header-centered">
-          <h2>Preferences</h2>
-          <p>Appearance, playback behaviour and performance</p>
-        </div>
         <div id="settings-container"></div>
+      </section>
+
+      <section id="view-credits" class="view-panel" hidden>
+        <div id="credits-container"></div>
       </section>
 
       <div class="announce-strip" id="announce-strip">
         <div class="announce-left">
           <span class="announce-bolt">⚡</span>
           <div>
-            <div class="announce-kicker">VEXINSTREAM v1.2.8 • ENCODING REPAIR</div>
-            <div class="announce-text">The three <code>/js</code> bundles were shipping every non-ASCII character double-encoded, so server names, badges and arrows (<code>⚡</code>, <code>🛡️</code>, <code>•</code>, <code>✓</code>) rendered as garbage. Text encoding is repaired and verified glyph-for-glyph against the pre-consolidation source. Watch episodes ad-free via Direct HLS to earn <strong>+50 XP</strong> and climb the Global Leaderboard!</div>
+            <div class="announce-kicker">VEXINSTREAM v1.3.0 • ANIVEXA v2.3, CREDITS &amp; GUIDES OVERHAUL</div>
+            <div class="announce-text">Upgraded to <strong>Anivexa API v2.3</strong> filtered provider lookups, removed dead <strong>VidSrc.cc</strong> / <strong>AniWaves</strong> / <strong>AnimeHeaven</strong> &amp; <strong>MMani-Dub</strong>, unified <strong>Settings &amp; Themes</strong>, expanded <strong>Guides</strong>, and added the new <strong>Credits</strong> hub!</div>
           </div>
         </div>
         <div style="display:flex;gap:0.4rem;align-items:center;">
-          <button class="secondary" style="padding:0.32rem 0.65rem;font-size:0.74rem;" onclick="switchTab('LEADERBOARD')">RANKS ›</button>
+          <button class="secondary" style="padding:0.32rem 0.65rem;font-size:0.74rem;" onclick="switchTab('news')">NEWS ›</button>
+          <button class="secondary" style="padding:0.32rem 0.65rem;font-size:0.74rem;" onclick="switchTab('credits')">CREDITS ›</button>
           <button class="secondary" style="padding:0.3rem 0.52rem;font-size:0.74rem;" onclick="document.getElementById('announce-strip').style.display='none'" aria-label="Dismiss">✕</button>
         </div>
       </div>
@@ -443,7 +444,7 @@
                   <button type="button" class="audio-pill" data-audio="SUB" onclick="setAudioPreference('SUB')">Sub</button>
                   <button type="button" class="audio-pill" data-audio="DUB" onclick="setAudioPreference('DUB')">Dub</button>
                 </div>
-                <button class="secondary" onclick="playRandomAnime()">🎲 Surprise</button>
+                <button class="secondary" onclick="triggerRandomAnimeDice ? triggerRandomAnimeDice() : playRandomAnime()">🎲 Surprise</button>
               </div>
             </div>
 
@@ -507,29 +508,49 @@
         <div>
           <div class="footer-links" style="margin-bottom:0.55rem;">
             <button type="button" onclick="switchTab('TRENDING')">Trending</button>
-            <button type="button" onclick="switchTab('AIRING')">Top Airing</button>
-            <button type="button" onclick="switchTab('POPULAR')">Popular</button>
             <button type="button" onclick="switchTab('SCHEDULE')">Schedule</button>
             <button type="button" onclick="switchTab('LEADERBOARD')">Leaderboard</button>
-            <button type="button" onclick="playRandomAnime()">Random Anime</button>
+            <button type="button" onclick="switchTab('GUIDES')">Guides</button>
+            <button type="button" onclick="switchTab('CREDITS')">Credits</button>
+            <button type="button" onclick="switchTab('SETTINGS')">Settings</button>
           </div>
-          <div style="color:var(--muted);font-size:0.74rem;">Created by VenixRyzen • Powered by AniList &amp; Anivexa</div>
+          <div style="color:var(--muted);font-size:0.74rem;">Created by VenixRyzen • Powered by AniList, Jikan &amp; Anivexa API</div>
         </div>
       </div>
     </footer>
   </div>
 
+  <!-- Mobile More Sheet -->
+  <div id="mobile-more-sheet" class="mobile-more-sheet" hidden onclick="if(event.target===this) toggleMobileMoreSheet(false)">
+    <div class="mobile-more-panel">
+      <div class="mobile-more-head">
+        <strong>Explore VexinStream</strong>
+        <button type="button" class="secondary icon-btn" onclick="toggleMobileMoreSheet(false)" aria-label="Close">✕</button>
+      </div>
+      <div class="mobile-more-grid">
+        <button type="button" onclick="toggleMobileMoreSheet(false); switchTab('AIRING');">🔥 Top Airing</button>
+        <button type="button" onclick="toggleMobileMoreSheet(false); switchTab('LEADERBOARD');">🏆 Ranks</button>
+        <button type="button" onclick="toggleMobileMoreSheet(false); switchTab('NEWS');">📰 News</button>
+        <button type="button" onclick="toggleMobileMoreSheet(false); switchTab('STATUS');">📡 Status</button>
+        <button type="button" onclick="toggleMobileMoreSheet(false); switchTab('GUIDES');">📘 Guides</button>
+        <button type="button" onclick="toggleMobileMoreSheet(false); switchTab('CREDITS');">💜 Credits</button>
+        <button type="button" onclick="toggleMobileMoreSheet(false); switchTab('SETTINGS');">⚙️ Settings</button>
+        <button type="button" onclick="toggleMobileMoreSheet(false); triggerRandomAnimeDice ? triggerRandomAnimeDice() : playRandomAnime();">🎲 Random</button>
+        <button type="button" onclick="toggleMobileMoreSheet(false); toggleTvMode && toggleTvMode();">📺 TV Mode</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Mobile Bottom Navigation Bar -->
   <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
-    <button type="button" class="mb-btn active" data-tab="TRENDING" onclick="switchTab('TRENDING')"><span class="mb-ico">🏠</span><span>Home</span></button>
-    <button type="button" class="mb-btn" data-tab="AIRING" onclick="switchTab('AIRING')"><span class="mb-ico">🔥</span><span>Airing</span></button>
+    <button type="button" class="mb-btn active" data-tab="TRENDING" onclick="resetHome()"><span class="mb-ico">🏠</span><span>Home</span></button>
     <button type="button" class="mb-btn" data-tab="SCHEDULE" onclick="switchTab('SCHEDULE')"><span class="mb-ico">📅</span><span>Schedule</span></button>
-    <button type="button" class="mb-btn" data-tab="LEADERBOARD" onclick="switchTab('LEADERBOARD')"><span class="mb-ico">🏆</span><span>Ranks</span></button>
     <button type="button" class="mb-btn" data-tab="WATCHLIST" onclick="switchTab('WATCHLIST')"><span class="mb-ico">🔖</span><span>My List</span></button>
     <button type="button" class="mb-btn" id="mobile-auth-btn" onclick="handleAuthButtonClick()"><span class="mb-ico">👤</span><span>Profile</span></button>
+    <button type="button" class="mb-btn" id="mobile-more-btn" onclick="toggleMobileMoreSheet()"><span class="mb-ico">☰</span><span>More</span></button>
   </nav>
 
-  <!-- Settings Modal -->
+  <!-- Settings Modal (kept as fallback mirror for legacy calls) -->
   <div class="modal-backdrop" id="settings-modal" onclick="if(event.target===this) closeSettingsModal()">
     <div class="modal">
       <h3>⚙️ VexinStream Settings</h3>

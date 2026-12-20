@@ -598,7 +598,8 @@ function setWatchingMode(active) {
     "#view-news",
     "#view-status",
     "#view-guides",
-    "#view-settings"
+    "#view-settings",
+    "#view-credits"
   ];
   for (const sel of hideSelectors) {
     document.querySelectorAll(sel).forEach((el) => {
@@ -1054,6 +1055,47 @@ function findNextSameLangApiIndex(fromIdx, lang) {
   return -1;
 }
 
+function mergeAnivexaAvailability(anilistId, data) {
+  if (!data || typeof data !== "object") return;
+  const avail = anivexaAvailability[anilistId] || {};
+  let changed = false;
+  for (const p of VALID_ANIVEXA_PROVIDERS) {
+    if (p === "auto") continue;
+    if (data[p]) {
+      avail[p] = Boolean(data[p]?.episodes?.sub?.length || data[p]?.episodes?.dub?.length);
+      changed = true;
+    }
+  }
+  if (changed) {
+    anivexaAvailability[anilistId] = avail;
+    if (currentAnime?.id === anilistId) renderServerButtons();
+  }
+}
+
+async function fetchProviderEpisodesCached(providers, anilistId, signal = null) {
+  const slugs = (Array.isArray(providers) ? providers : [providers])
+    .map((p) => String(p || "").trim().toLowerCase())
+    .filter((p) => p && p !== "auto" && VALID_ANIVEXA_PROVIDERS.has(p));
+  if (!slugs.length) return null;
+  const slugPath = slugs.join("/");
+  const key = `vexin_anivexa_ep_${slugPath}_${anilistId}`;
+  const cached = readStoredJson(sessionStorage, key, null);
+  if (cached) return cached;
+  try {
+    const data = await fetchJsonWithTimeout(
+      `${ANIVEXA_API_URL}/episodes/${slugPath}/${encodeURIComponent(anilistId)}?map=false`,
+      { headers: { Accept: "application/json" }, signal },
+      25000
+    );
+    if (data && typeof data === "object") {
+      mergeAnivexaAvailability(anilistId, data);
+      try { sessionStorage.setItem(key, JSON.stringify(data)); } catch {}
+      return data;
+    }
+  } catch {}
+  return null;
+}
+
 async function fetchAllProviderEpisodesCached(anilistId, signal = null) {
   const key = `vexin_anivexa_epmap_${anilistId}`;
   const cached = readStoredJson(sessionStorage, key, null);
@@ -1064,13 +1106,7 @@ async function fetchAllProviderEpisodesCached(anilistId, signal = null) {
       signal
     }, 35000);
     if (data && typeof data === "object") {
-      const avail = {};
-      for (const p of VALID_ANIVEXA_PROVIDERS) {
-        if (p === "auto") continue; // Auto HLS is a race mode, not a real Anivexa provider — never track its availability.
-        if (data[p]) avail[p] = Boolean(data[p]?.episodes?.sub?.length || data[p]?.episodes?.dub?.length);
-      }
-      anivexaAvailability[anilistId] = avail;
-      if (currentAnime?.id === anilistId) renderServerButtons();
+      mergeAnivexaAvailability(anilistId, data);
       try { sessionStorage.setItem(key, JSON.stringify(data)); } catch {}
       return data;
     }
@@ -1085,7 +1121,7 @@ async function fetchAllProviderEpisodesCached(anilistId, signal = null) {
 // so a dead favourite can never block a working provider behind it.
 const AUTO_HLS_WAVES = [
   ["anikoto", "mmani", "animegg", "reanime", "anihq", "pahenime"],
-  ["animesalt", "aniwaves", "kaa"]
+  ["animesalt", "kaa"]
 ];
 const AUTO_HLS_STAGGER_MS = 120;
 
@@ -1164,13 +1200,20 @@ async function resolveAutoHlsPayload(lang, anilistId, ep, signal = null) {
       }
     }
 
-    // Stage 2: everything else, now with the episode map so availability can
-    // narrow the list. Whatever is left of the ceiling applies.
-    const epMap = await Promise.race([fetchAllProviderEpisodesCached(anilistId, signal), ceiling]);
-    const fallbackPool = API_SERVERS.filter((s) => {
-      if (s.provider === "auto" || s.lang !== lang) return false;
-      if (s.provider === "animeonsen") return false; // DASH-only; slow to hand back a playable stream
-      if (AUTO_HLS_FAST_PROVIDERS.includes(s.provider)) return false;
+    // Stage 2: query only the remaining eligible providers via Anivexa's filtered
+    // /episodes/:provider/.../:id?map=false route so dead/excluded providers are skipped.
+    const stage2Candidates = API_SERVERS.filter((s) =>
+      s.provider !== "auto" &&
+      s.lang === lang &&
+      s.provider !== "animeonsen" &&
+      !AUTO_HLS_FAST_PROVIDERS.includes(s.provider)
+    );
+    const stage2Slugs = Array.from(new Set(stage2Candidates.map((s) => s.provider)));
+    const epMap = await Promise.race([
+      fetchProviderEpisodesCached(stage2Slugs, anilistId, signal),
+      ceiling
+    ]);
+    const fallbackPool = stage2Candidates.filter((s) => {
       if (!epMap) return true;
       return Boolean(epMap[s.provider]?.episodes?.[lang]?.length);
     });
@@ -1198,10 +1241,10 @@ async function resolveAnivexaWatchPayload(srv, anilistId, ep, preloadedEpMap = n
     return await fetchJsonWithTimeout(url, { headers: { Accept: "application/json" }, signal }, timeout);
   };
 
-  // skipEpMap: the /episodes/:id map is the ~19s cold-start bottleneck, so a
-  // caller that only needs one provider can opt out and go straight to the
-  // provider's own route.
-  const epMap = preloadedEpMap || (skipEpMap ? null : await fetchAllProviderEpisodesCached(anilistId, signal));
+  // Use the single-provider filtered endpoint (?map=false) instead of scraping
+  // all providers at once; avoids the ~19s full-catalog bottleneck while still
+  // getting exact episode slugs (needed by providers like AnimeSalt).
+  const epMap = preloadedEpMap || (skipEpMap ? null : await fetchProviderEpisodesCached(srv.provider, anilistId, signal));
   const provBlock = epMap?.[srv.provider];
   if (provBlock?.error && !provBlock?.episodes) {
     throw new Error(typeof provBlock.error === "string" ? provBlock.error : `${srv.name} unavailable for this title`);
@@ -1781,12 +1824,12 @@ function switchTab(tab) {
     home: "TRENDING", trending: "TRENDING", search: "SEARCH", schedule: "SCHEDULE",
     leaderboard: "LEADERBOARD", watchlist: "WATCHLIST", airing: "AIRING",
     popular: "POPULAR", movies: "MOVIES", news: "NEWS", status: "STATUS", details: "DETAILS",
-    guides: "GUIDES", settings: "SETTINGS", preferences: "SETTINGS"
+    guides: "GUIDES", settings: "SETTINGS", preferences: "SETTINGS", credits: "CREDITS"
   };
   const RAIL_KEY = {
     TRENDING: "home", SEARCH: "search", SCHEDULE: "schedule", LEADERBOARD: "leaderboard",
     WATCHLIST: "watchlist", NEWS: "news", STATUS: "status", DETAILS: "details",
-    GUIDES: "guides", SETTINGS: "settings"
+    GUIDES: "guides", SETTINGS: "settings", CREDITS: "credits"
   };
   currentTab = TAB_MAP[raw] || String(tab || "").toUpperCase();
   setActiveNavTab(currentTab);
@@ -1802,33 +1845,34 @@ function switchTab(tab) {
   const status = $("view-status");
   const guides = $("view-guides");
   const settingsView = $("view-settings");
+  const creditsView = $("view-credits");
   const hidePanel = (el) => { if (el) el.hidden = true; };
 
   if (currentTab === "NEWS") {
     content.style.display = schedule.style.display = board.style.display = "none";
     hero.style.display = "none";
-    hidePanel(details); hidePanel(status); hidePanel(guides); hidePanel(settingsView);
+    hidePanel(details); hidePanel(status); hidePanel(guides); hidePanel(settingsView); hidePanel(creditsView);
     if (news) news.hidden = false;
     return loadAnimeNewsFeed();
   }
   if (currentTab === "STATUS") {
     content.style.display = schedule.style.display = board.style.display = "none";
     hero.style.display = "none";
-    hidePanel(details); hidePanel(news); hidePanel(guides); hidePanel(settingsView);
+    hidePanel(details); hidePanel(news); hidePanel(guides); hidePanel(settingsView); hidePanel(creditsView);
     if (status) status.hidden = false;
     return runLiveStatusChecks();
   }
   if (currentTab === "DETAILS") {
     content.style.display = schedule.style.display = board.style.display = "none";
     hero.style.display = "none";
-    hidePanel(news); hidePanel(status); hidePanel(guides); hidePanel(settingsView);
+    hidePanel(news); hidePanel(status); hidePanel(guides); hidePanel(settingsView); hidePanel(creditsView);
     if (details) details.hidden = false;
     return;
   }
   if (currentTab === "GUIDES") {
     content.style.display = schedule.style.display = board.style.display = "none";
     hero.style.display = "none";
-    hidePanel(details); hidePanel(news); hidePanel(status); hidePanel(settingsView);
+    hidePanel(details); hidePanel(news); hidePanel(status); hidePanel(settingsView); hidePanel(creditsView);
     if (guides) guides.hidden = false;
     if (typeof renderGuidesView === "function") renderGuidesView();
     return;
@@ -1836,13 +1880,21 @@ function switchTab(tab) {
   if (currentTab === "SETTINGS") {
     content.style.display = schedule.style.display = board.style.display = "none";
     hero.style.display = "none";
-    hidePanel(details); hidePanel(news); hidePanel(status); hidePanel(guides);
+    hidePanel(details); hidePanel(news); hidePanel(status); hidePanel(guides); hidePanel(creditsView);
     if (settingsView) settingsView.hidden = false;
     if (typeof renderSettingsView === "function") renderSettingsView();
     return;
   }
+  if (currentTab === "CREDITS") {
+    content.style.display = schedule.style.display = board.style.display = "none";
+    hero.style.display = "none";
+    hidePanel(details); hidePanel(news); hidePanel(status); hidePanel(guides); hidePanel(settingsView);
+    if (creditsView) creditsView.hidden = false;
+    if (typeof renderCreditsView === "function") renderCreditsView();
+    return;
+  }
 
-  hidePanel(details); hidePanel(news); hidePanel(status); hidePanel(guides); hidePanel(settingsView);
+  hidePanel(details); hidePanel(news); hidePanel(status); hidePanel(guides); hidePanel(settingsView); hidePanel(creditsView);
 
   // "SEARCH" is not a catalog feed — the rail's Search item focuses the header
   // input instead (loadCatalog("SEARCH") would silently render a popularity list).

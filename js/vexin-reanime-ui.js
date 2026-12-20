@@ -1,8 +1,8 @@
 /* ==========================================================================
    VexinStream — Liquid Sidebar Rail, Instant SWR Schedule Timeline,
-   Ranked Top Trending Widget, Advanced Palette Studio, Guides & 3D Dice
+   Expanded Guides, Unified Settings & Preferences, Credits Hub & 3D Dice
    Loads after js/hls-tv-addon.js. Writes into #view-guides / #view-settings /
-   #schedule-container; reads the settings state owned by the bundles.
+   #view-credits / #schedule-container; reads settings state from core bundles.
    ========================================================================== */
 (function () {
   const PALETTES = [
@@ -18,36 +18,139 @@
 
   const GUIDES_DATA = [
     {
-      title: "Getting In & Fast Playback",
+      title: "Getting Started & Choosing the Best Server",
       tag: "ACCESS",
-      summary: "How VexinStream streams anime directly via Auto HLS or Embed servers, and how to fix slow ISP DNS or cache issues.",
-      body: "Use <strong>⚡ Auto HLS (Best • Sub)</strong> for zero-ad direct video with native speed controls and keyboard shortcuts. If a stream stalls, click <strong>Next Server</strong> or toggle <strong>Ad-Shield Sandbox</strong> in the player toolbar. For slow ISP routing, switch your device DNS to <code>1.1.1.1</code> or <code>8.8.8.8</code>."
+      summary: "How Auto HLS, Direct HLS providers, and Embed servers differ — and what to do if a stream buffers.",
+      body: "<strong>⚡ Auto HLS (Best • Sub/Dub)</strong> races our fastest ad-free providers in parallel and plays whichever answers first with native speed, quality lock, and hotkeys. If a specific episode is missing or stalls, tap <strong>⚡ Next Server</strong> or pick a single provider from the <strong>Direct HLS</strong> or <strong>Multi-Source Embed</strong> bars below the player. For slow ISP routing, switch your device DNS to <code>1.1.1.1</code> or <code>8.8.8.8</code>."
     },
     {
-      title: "Subtitles, Dubs & Language Lock",
+      title: "Why the First Episode Can Take 15–30s (Cold Starts)",
+      tag: "STREAMING",
+      summary: "Understanding Anivexa API wake-up time, filtered provider lookups, and why later episodes load faster.",
+      body: "The <strong>Anivexa API</strong> runs on free cloud hosting that sleeps after inactivity. Your very first Direct HLS play of the session wakes the server up (typically 15–30 seconds). Once awake, VexinStream uses Anivexa v2.3's filtered single-provider route (<code>/episodes/:provider/:id?map=false</code>) and caches stream data in your session so switching episodes is much faster. If you don't want to wait during a cold start, tap any <strong>Embed Server</strong> (like MegaPlay or Vidnest) for instant playback."
+    },
+    {
+      title: "Subtitles, Dubs, Sub-Only Providers & Language Lock",
       tag: "PLAYER",
-      summary: "How Sub/Dub audio selection stays locked during server fallback and how soft-subtitles work.",
-      body: "Use the <strong>SUB / DUB / ALL</strong> pills above the server list to control which audio sources are shown, and <strong>Next Server</strong> stays inside the audio language you picked so a Sub stream never silently turns into a Dub. Soft-subtitle tracks are converted on the fly and your chosen subtitle language is remembered between episodes."
+      summary: "How SUB/DUB/ALL filters stay locked on failover, how soft-subs load, and which providers are Sub-only.",
+      body: "Use the <strong>SUB / DUB / ALL</strong> pills above the server list to filter sources. Tapping <strong>⚡ Next Server</strong> always stays inside your selected language so a Sub stream never silently turns into a Dub. External <code>.vtt</code> and <code>.srt</code> subtitles are converted on the fly into WebVTT and your chosen track language is remembered across episodes. Note that <strong>MMani</strong> and <strong>AnimeOnsen (DASH)</strong> are Sub-only catalogs, and <strong>AnimeNoSub</strong> provides raw (unsubtitled) streams."
     },
     {
-      title: "Level System, XP & Cosmetics",
+      title: "Ad-Shield Sandbox & Blocking Embed Pop-Ups",
+      tag: "SAFETY",
+      summary: "How per-server Ad-Shield memory works and when to leave it ON or OFF.",
+      body: "Direct HLS servers have <strong>zero pop-up ads</strong>. Third-party Embed servers sometimes open pop-up tabs when you click play. Toggling <strong>🛡️ Ad-Shield</strong> sandboxes that embed iframe to block pop-ups and redirects, and VexinStream remembers your choice per server. Because a few embed hosts refuse to load inside a sandbox, Ad-Shield defaults to OFF — if a sandboxed embed shows a black screen, turn Ad-Shield OFF for that server or use <strong>Brave Browser</strong> / <strong>uBlock Origin</strong>."
+    },
+    {
+      title: "Connection Saver, Quality Lock & Custom Proxy",
+      tag: "OPTIMIZER",
+      summary: "How to save mobile data (144p–480p), pick codecs, or override the Cloudflare Referer Proxy.",
+      body: "In the player optimizer bar, choose <strong>Ultra-Low Internet (2G/3G Saver)</strong> to cap playback at 240p with fast-start buffers, or pick a resolution manually (<strong>144p–1080p</strong>) on Direct HLS streams. The <strong>Codec</strong> picker checks your device's hardware support for AV1, HEVC, VP9, and H.264. In <strong>Settings &amp; Preferences → Streaming &amp; Proxy</strong>, you can also configure a custom Cloudflare Worker URL or type <code>off</code> to test direct playback without proxying."
+    },
+    {
+      title: "Keyboard Shortcuts & Mobile Touch Gestures",
+      tag: "CONTROLS",
+      summary: "Fast playback hotkeys on desktop and double-tap seeking on phones & tablets.",
+      body: "While watching on the Direct HLS player, press <code>Space</code> to Play/Pause, <code>F</code> for Fullscreen, <code>M</code> to Mute, <code>N</code> to jump to the Next Episode, and <code>[</code> / <code>]</code> to decrease or increase playback speed (0.25x–2.0x). On phones and tablets, <strong>double-tap the left or right third</strong> of the video player to jump <strong>-10s / +10s</strong>."
+    },
+    {
+      title: "Level System, Daily XP Cap & Level 50 Banners",
       tag: "PROFILE",
-      summary: "How levels, +50 XP episode rewards, rank colors, animated name effects, and custom banners work.",
-      body: "Watching at least <strong>82%</strong> of an episode awards <strong>+50 XP</strong> (once per unique episode) and syncs your progress if AniList is linked. Leveling up unlocks exclusive <strong>Titles</strong>, <strong>Gradient Name Colors</strong>, <strong>Animated Name Effects</strong>, <strong>Avatar Frames</strong>, and custom banner uploads."
+      summary: "How +50 XP rewards, the 1,500 XP daily cap, cosmetics, and custom animated banners work.",
+      body: "Sign in with Email or Google to earn <strong>+50 XP</strong> once you watch at least <strong>82%</strong> of a unique episode (with a 90-second anti-spam cooldown and a <strong>1,500 XP/day</strong> UTC cap). Leveling up unlocks <strong>Titles</strong>, <strong>Gradient Name Colors</strong>, <strong>Animated Name Effects</strong>, <strong>Avatar Frames</strong>, and <strong>Preset Banners</strong>. Reaching <strong>Level 50</strong> unlocks the Custom &amp; Animated Banner Studio supporting cropped PNG/JPG/WebP and looping GIF/MP4/WebM uploads (up to 4 MB)."
     },
     {
-      title: "Weekly Schedule & Instant Cache",
-      tag: "SCHEDULE",
-      summary: "How the alternating vertical timeline tracks local airing times with zero loading delay.",
-      body: "Each day of the <strong>MON–SUN</strong> strip is fetched and cached separately in your browser, so switching days renders instantly and every day stays populated. Times are shown in your local timezone; tap any card to jump straight into that episode."
+      title: "AniList Sync, Maturity Filters & Jikan Fallback",
+      tag: "DISCOVERY",
+      summary: "Auto-syncing episodes to AniList, switching EN/JP titles, and what happens if AniList goes down.",
+      body: "Open <strong>Profile &amp; Cosmetics</strong> to connect an optional AniList OAuth Client ID — episodes will automatically update your AniList watching progress at 82% watched. Use the header <strong>EN / JP</strong> switch to toggle English vs Romaji titles, and choose <strong>SFW</strong>, <strong>Standard</strong>, or <strong>18+ Mature</strong> in Settings. If AniList ever experiences downtime, VexinStream seamlessly switches catalog discovery to the <strong>Jikan (MyAnimeList)</strong> fallback API."
     },
     {
-      title: "TV Remote Mode & App Install",
+      title: "Weekly Schedule, TV Remote Mode & PWA Install",
       tag: "SMART TV & PWA",
-      summary: "How to install VexinStream on Sony BRAVIA / Google TV, Android, or iOS and navigate with a D-pad.",
-      body: "Click <strong>📺 TV Mode</strong> in the header (auto-enabled on BRAVIA / Android TV / Google TV) to navigate every card and button with D-pad arrows + Enter. Click <strong>📲 Install App</strong> to add VexinStream to your home screen as a full-screen Progressive Web App."
+      summary: "How the instant cached MON–SUN timeline works, plus Sony BRAVIA / Google TV & app install tips.",
+      body: "Each day on the <strong>Weekly Schedule</strong> timeline is fetched and cached locally for 30 minutes so day switching feels instant, with broadcast times automatically converted to your local timezone. On smart TVs (Sony BRAVIA, Android TV, Google TV), enable <strong>📺 TV Mode</strong> for 2D spatial D-pad navigation and <strong>Lite FX</strong> for smooth performance. Tap <strong>📲 Install</strong> (or Safari Share → Add to Home Screen on iOS) to run VexinStream as a full-screen app."
     }
   ];
+
+  const CREDITS_DATA = {
+    apis: [
+      {
+        name: "Anivexa API (v2.3)",
+        role: "Unified Streaming Aggregator",
+        desc: "Resolves episode lists, filtered provider routes, decrypted HLS/DASH manifests, subtitle tracks, and ID mappings across our direct streaming providers.",
+        url: "https://anivexa-api-55v6.onrender.com",
+        badge: "STREAMING API"
+      },
+      {
+        name: "AniList GraphQL API",
+        role: "Primary Metadata, Schedule & Sync",
+        desc: "Powers anime search, trending & seasonal catalogs, high-resolution artwork, franchise relations, broadcast schedules, and optional OAuth watch-progress sync.",
+        url: "https://anilist.co",
+        badge: "METADATA"
+      },
+      {
+        name: "Jikan REST API (MyAnimeList)",
+        role: "Automatic Metadata Fallback",
+        desc: "Open-source MyAnimeList REST API providing resilient catalog browsing, search, and metadata continuity whenever AniList is unavailable.",
+        url: "https://jikan.moe",
+        badge: "FALLBACK API"
+      }
+    ],
+    directProviders: [
+      { name: "AnimeGG", note: "Direct / HLS • Sub & Dub" },
+      { name: "Anikoto", note: "HLS • Sub & Dub" },
+      { name: "Reanime", note: "Decrypted HLS • Sub & Dub" },
+      { name: "AniHQ", note: "HLS • Sub & Dub" },
+      { name: "PahE Anime (Pahenime)", note: "Unwrapped HLS • Sub & Dub" },
+      { name: "MMani", note: "Multi-Quality HLS • Sub Only" },
+      { name: "AnimeSalt", note: "Ravok HLS • Sub & Multi-Dub" },
+      { name: "KickAssAnime (KAA)", note: "CatStream HLS • Sub & Dub" },
+      { name: "AnimeDunya", note: "Direct HLS + Subs • Sub & Dub" },
+      { name: "AniZone", note: "HLS • Sub & Dub" },
+      { name: "Ani.pm", note: "Softsub & Hardsub HLS • Sub & Dub" },
+      { name: "AnimeNoSub", note: "Raw HLS • Sub & Dub" },
+      { name: "AnimeOnsen", note: "DASH + Bearer Auth • Sub Only" }
+    ],
+    embedProviders: [
+      { name: "MegaPlay", note: "MAL Embed • Sub & Dub" },
+      { name: "Vidnest", note: "AniList Embed • Sub & Dub" },
+      { name: "AnimePahe Embed", note: "MAL Embed • Sub & Dub" },
+      { name: "VidLink Pro", note: "Accent-Themed Embed • Sub & Dub" },
+      { name: "MultiEmbed", note: "MAL Embed • Sub" },
+      { name: "ZokoAnime", note: "AniList Embed • Sub & Dub" }
+    ],
+    stack: [
+      {
+        name: "HLS.js & DASH.js",
+        role: "Adaptive Media Playback",
+        desc: "Open-source MSE engines powering native browser HLS (v1.7.4) and MPEG-DASH (v4.7.4) streaming, ABR quality capping, and stall recovery.",
+        url: "https://github.com/video-dev/hls.js",
+        badge: "PLAYER"
+      },
+      {
+        name: "Supabase",
+        role: "Auth, Database & Storage",
+        desc: "Handles Email & Google PKCE sign-in, PostgreSQL user profiles, XP/Level RPCs, Global Leaderboard rankings, and Level 50+ custom banner storage.",
+        url: "https://supabase.com",
+        badge: "BACKEND"
+      },
+      {
+        name: "Cloudflare Workers",
+        role: "Referer Proxy & Manifest Relay",
+        desc: "Edge worker proxy securely injecting required upstream Referer headers and rewriting M3U8 playlists & subtitles for cross-origin playback.",
+        url: "https://workers.cloudflare.com",
+        badge: "EDGE PROXY"
+      },
+      {
+        name: "Render",
+        role: "Cloud Hosting",
+        desc: "Hosts both the zero-build VexinStream PWA frontend and the Anivexa API backend.",
+        url: "https://render.com",
+        badge: "HOSTING"
+      }
+    ]
+  };
 
   // --------------------------------------------------------------------------
   // 1. ADVANCED COLOR PALETTE ENGINE
@@ -66,7 +169,7 @@
     if (custom) return custom;
     const preset = document.documentElement.getAttribute("data-accent");
     const hit = PALETTES.find((p) => p.id === preset);
-    return hit ? hit.hex : "#84cc16";
+    return hit ? hit.hex : "#7c5cff";
   }
 
   window.applyCustomPaletteHex = function (hex, persist = true) {
@@ -77,15 +180,14 @@
     root.style.setProperty("--accent-rgb", rgb);
     root.style.setProperty("--accent-soft", `rgba(${rgb}, 0.14)`);
     root.style.setProperty("--accent-glow", `rgba(${rgb}, 0.36)`);
+    const metaTheme = document.getElementById("meta-theme-color");
+    if (metaTheme) metaTheme.setAttribute("content", hex);
     if (persist) localStorage.setItem("vexin_custom_hex", hex);
     document.querySelectorAll(".re-swatch").forEach((el) => {
       el.classList.toggle("active", el.dataset.hex?.toLowerCase() === hex.toLowerCase());
     });
   };
 
-  // Inline --accent* on <html> outranks the html[data-accent="…"] presets in
-  // styles.css, so picking a preset must first drop the custom override or the
-  // preset would appear to do nothing.
   function clearCustomPaletteHex() {
     const root = document.documentElement;
     ["--accent", "--accent-rgb", "--accent-soft", "--accent-glow"].forEach((prop) =>
@@ -96,7 +198,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // 2. LIQUID SLIDING SIDEBAR INDICATOR
+  // 2. LIQUID SLIDING SIDEBAR INDICATOR & MOBILE MORE SHEET
   // --------------------------------------------------------------------------
   function updateLiquidNavPill(targetBtn) {
     const rail = document.querySelector(".side-rail");
@@ -108,7 +210,7 @@
       rail.appendChild(pill);
     }
     const active = targetBtn || rail.querySelector(".rail-item.active");
-    if (!active) {
+    if (!active || active.offsetParent === null) {
       pill.style.opacity = "0";
       return;
     }
@@ -119,13 +221,20 @@
     pill.style.transform = `translateY(${Math.round(offsetY)}px)`;
   }
 
+  window.toggleMobileMoreSheet = function (force) {
+    const sheet = document.getElementById("mobile-more-sheet");
+    if (!sheet) return;
+    const shouldOpen = typeof force === "boolean" ? force : sheet.hidden;
+    sheet.hidden = !shouldOpen;
+  };
+
   function initLiquidSidebar() {
     const rail = document.querySelector(".side-rail");
     if (!rail) return;
     rail.addEventListener("click", (e) => {
       const btn = e.target.closest(".rail-item, button");
       if (btn && rail.contains(btn)) {
-        requestAnimationFrame(() => updateLiquidNavPill(btn));
+        requestAnimationFrame(() => updateLiquidNavPill());
       }
     });
     window.addEventListener("resize", () => updateLiquidNavPill());
@@ -135,12 +244,9 @@
   // --------------------------------------------------------------------------
   // 3. INSTANT SWR WEEKLY SCHEDULE (ALTERNATING VERTICAL TIMELINE)
   // --------------------------------------------------------------------------
-  // One cache entry per calendar day. A single 7-day window query would return
-  // at most the 50 soonest broadcasts (AniList pages by 50), so days 2-7 would
-  // always render empty; asking for one day at a time keeps every day populated.
   const SCHED_CACHE_PREFIX = "vexin_re_sched_day_";
   const SCHED_TTL_MS = 30 * 60 * 1000;
-  let selectedDayOffset = 0; // 0 = Today
+  let selectedDayOffset = 0;
 
   function getWeekDays() {
     const names = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
@@ -214,8 +320,6 @@
 
   window.renderFastReanimeSchedule = async function () {
     const host = document.getElementById("schedule-container");
-    // Without the dedicated mount, leave the legacy schedule markup untouched
-    // rather than overwriting #schedule-section's toolbar and #schedule-list.
     if (!host) return;
     const section = document.getElementById("schedule-section");
     if (section) section.classList.add("re-schedule-active");
@@ -311,16 +415,15 @@
     const loadDay = async () => {
       const day = days[selectedDayOffset] || days[0];
       const seq = ++requestSeq;
-      // Stale-while-revalidate: paint the cached day immediately, then refresh.
       const cached = readDayCache(day);
       paintRows(cached || [], cached ? null : "loading");
       let fresh = null;
       try {
         fresh = await fetchDaySchedule(day);
-      } catch (e) {
+      } catch {
         fresh = null;
       }
-      if (seq !== requestSeq) return; // another day was picked while this was in flight
+      if (seq !== requestSeq) return;
       if (fresh) paintRows(fresh, null);
       else if (!cached) paintRows([], "error");
     };
@@ -330,7 +433,7 @@
   };
 
   // --------------------------------------------------------------------------
-  // 4. GUIDES & INTRODUCTIONS VIEW
+  // 4. EXPANDED GUIDES VIEW
   // --------------------------------------------------------------------------
   window.renderGuidesView = function () {
     const box = document.getElementById("guides-container");
@@ -338,19 +441,27 @@
     const renderCards = (q = "") => {
       const term = q.trim().toLowerCase();
       const filtered = GUIDES_DATA.filter(
-        (g) => !term || g.title.toLowerCase().includes(term) || g.summary.toLowerCase().includes(term) || g.tag.toLowerCase().includes(term)
+        (g) =>
+          !term ||
+          g.title.toLowerCase().includes(term) ||
+          g.summary.toLowerCase().includes(term) ||
+          g.body.toLowerCase().includes(term) ||
+          g.tag.toLowerCase().includes(term)
       );
       box.innerHTML = `
         <div class="re-guides-wrap">
           <div class="re-guides-head">
             <div class="re-guides-crumb">HOME &nbsp;/&nbsp; GUIDES</div>
             <h1>GUIDES</h1>
-            <p>How VexinStream works and how to get the most out of every feature. Search below or click any guide.</p>
+            <p>Everything you need to know about streaming, cold starts, subtitles, Ad-Shield, XP, and TV Mode. Click any card to expand.</p>
           </div>
-          <input type="search" class="re-guides-search" id="re-guide-search-input" placeholder="Search guides..." value="${q.replace(/"/g, "&quot;")}" />
-          <div style="font-size:0.72rem;font-weight:800;letter-spacing:0.1em;color:#64748b;margin-bottom:0.85rem;">${filtered.length} GUIDES</div>
-          ${filtered.map((g) => `
-            <div class="re-guide-card" onclick="this.classList.toggle('open')">
+          <input type="search" class="re-guides-search" id="re-guide-search-input" placeholder="Search guides (e.g. cold start, subtitles, proxy, XP, TV)..." value="${q.replace(/"/g, "&quot;")}" />
+          <div class="re-guides-meta-row">
+            <span>${filtered.length} ${filtered.length === 1 ? "GUIDE" : "GUIDES"}</span>
+            <button type="button" class="re-guides-expand-btn" id="re-guides-toggle-all">Expand All</button>
+          </div>
+          ${filtered.map((g, idx) => `
+            <div class="re-guide-card ${idx === 0 && !term ? "open" : ""}" onclick="this.classList.toggle('open')">
               <div class="re-guide-top">
                 <span class="re-guide-slash"></span>
                 <div style="flex:1;">
@@ -359,22 +470,29 @@
                   </div>
                   <div style="font-size:0.8rem;color:#94a3b8;margin-top:0.25rem;">${g.summary}</div>
                 </div>
-                <span style="color:#64748b;font-weight:800;">›</span>
+                <span class="re-guide-chev">›</span>
               </div>
               <div class="re-guide-body">${g.body}</div>
             </div>
           `).join("")}
         </div>
       `;
+
+      const toggleAllBtn = document.getElementById("re-guides-toggle-all");
+      if (toggleAllBtn) {
+        toggleAllBtn.onclick = () => {
+          const cards = [...box.querySelectorAll(".re-guide-card")];
+          const allOpen = cards.every((c) => c.classList.contains("open"));
+          cards.forEach((c) => c.classList.toggle("open", !allOpen));
+          toggleAllBtn.textContent = allOpen ? "Expand All" : "Collapse All";
+        };
+      }
+
       const inp = document.getElementById("re-guide-search-input");
       if (inp) {
-        inp.focus();
-        inp.setSelectionRange(inp.value.length, inp.value.length);
         inp.oninput = (e) => {
           const pos = e.target.selectionStart;
           renderCards(e.target.value);
-          // Repainting swallows the caret; put it back where it was so typing
-          // in the middle of a query doesn't jump to the end every keystroke.
           const again = document.getElementById("re-guide-search-input");
           if (again) {
             again.focus();
@@ -387,37 +505,76 @@
   };
 
   // --------------------------------------------------------------------------
-  // 5. DEDICATED SETTINGS / PREFERENCES VIEW
+  // 5. UNIFIED SETTINGS & PREFERENCES VIEW (NO OVERLAPPING THEME PICKERS)
   // --------------------------------------------------------------------------
-  // Accent presets that styles.css and app-core.js's ACCENT_HEX already own. Choosing
-  // one of these goes through setAccent() so the app's own accent system stays
-  // the source of truth; lime/sky have no preset, so they use the inline engine.
   const APP_PRESET_IDS = new Set(["purple", "cyan", "crimson", "emerald", "amber", "pink"]);
 
   window.renderSettingsView = function () {
     const box = document.getElementById("settings-container");
     if (!box) return;
     const savedHex = currentAccentHex();
-    // These read the exact keys app-core.js writes: "true"/"false" strings and a
-    // tri-state Lite FX value ("auto" | "on" | "off").
     const autoNext = localStorage.getItem("vexin_autonext") !== "false";
     const preferHls = localStorage.getItem("vexin_prefer_hls") !== "false";
     const liteFxMode = localStorage.getItem("vexin_lite_fx") || "auto";
     const liteFx = liteFxMode !== "off";
     const tvMode = document.body.classList.contains("tv-mode");
+    const currentTheme = localStorage.getItem("vexin_theme") || "dark";
+    const currentMaturity = localStorage.getItem("vexin_maturity") || "SFW";
+    const currentLang = localStorage.getItem("vexin_title_lang") || "ENGLISH";
     const sandboxMode = typeof defaultSandboxMode === "function" ? defaultSandboxMode() : "auto";
     const savedProxy = localStorage.getItem("vexin_hls_proxy") || "";
+    const sandboxCount = Object.keys(typeof sandboxPrefs !== "undefined" && sandboxPrefs ? sandboxPrefs : {}).length;
+    const canInstall = Boolean(typeof deferredInstallPrompt !== "undefined" && deferredInstallPrompt);
 
     box.innerHTML = `
       <div class="re-settings-wrap">
-        <h2 style="font-size:1.75rem;font-weight:900;margin:0 0 1.5rem;">Preferences</h2>
+        <div class="re-guides-head" style="margin-bottom:2rem;">
+          <div class="re-guides-crumb">HOME &nbsp;/&nbsp; SETTINGS &amp; PREFERENCES</div>
+          <h1>SETTINGS</h1>
+          <p>Content filters, playback defaults, performance, proxy, and one unified theme studio.</p>
+        </div>
+
+        <div class="re-settings-section">
+          <h3>App &amp; Content</h3>
+          <div class="re-settings-grid">
+            <div class="re-setting-item">
+              <h4>Content &amp; Maturity Filter</h4>
+              <p>Control whether Ecchi or 18+ mature titles appear in search and discovery feeds.</p>
+              <select class="re-setting-select" id="set-maturity">
+                <option value="SFW" ${currentMaturity === "SFW" ? "selected" : ""}>🛡️ Safe / SFW (No Ecchi)</option>
+                <option value="STANDARD" ${currentMaturity === "STANDARD" ? "selected" : ""}>🎭 Standard (Allow Ecchi)</option>
+                <option value="MATURE" ${currentMaturity === "MATURE" ? "selected" : ""}>🔞 18+ Mature (All)</option>
+              </select>
+            </div>
+            <div class="re-setting-item">
+              <h4>Anime Title Language</h4>
+              <p>Switch catalog, hero, and player titles between English and Japanese Romaji.</p>
+              <select class="re-setting-select" id="set-title-lang">
+                <option value="ENGLISH" ${currentLang === "ENGLISH" ? "selected" : ""}>English (Default)</option>
+                <option value="ROMAJI" ${currentLang === "ROMAJI" ? "selected" : ""}>Japanese Romaji</option>
+              </select>
+            </div>
+            ${canInstall ? `
+              <div class="re-setting-item">
+                <h4>Install VexinStream App</h4>
+                <p>Add VexinStream to your home screen or desktop as a standalone full-screen PWA.</p>
+                <button type="button" class="re-action-btn" id="set-install-pwa">📲 Install App</button>
+              </div>
+            ` : ""}
+            <div class="re-setting-item">
+              <h4>Per-Server Sandbox Memory</h4>
+              <p>${sandboxCount ? `${sandboxCount} custom embed Ad-Shield rule(s) saved.` : "Using fast unlocked embed defaults."}</p>
+              <button type="button" class="secondary" id="set-reset-sandbox" style="width:100%;">🛡️ Reset Saved Sandbox Rules</button>
+            </div>
+          </div>
+        </div>
 
         <div class="re-settings-section">
           <h3>Playback</h3>
           <div class="re-settings-grid">
             <div class="re-setting-item">
               <h4>Auto next episode</h4>
-              <p>Automatically play the next episode when the current one finishes.</p>
+              <p>Automatically play the next episode when the current HLS episode finishes.</p>
               <div class="re-toggle-box ${autoNext ? "on" : ""}" id="set-autonext">
                 <span style="font-size:0.83rem;font-weight:700;">Auto next episode</span>
                 <span class="re-switch"></span>
@@ -425,7 +582,7 @@
             </div>
             <div class="re-setting-item">
               <h4>Ad-Free Direct HLS first</h4>
-              <p>Start episodes in native ad-free HLS, falling back to embeds automatically.</p>
+              <p>Start episodes in native ad-free Direct HLS, falling back to embeds automatically.</p>
               <div class="re-toggle-box ${preferHls ? "on" : ""}" id="set-preferhls">
                 <span style="font-size:0.83rem;font-weight:700;">Ad-Free HLS first</span>
                 <span class="re-switch"></span>
@@ -437,6 +594,14 @@
         <div class="re-settings-section">
           <h3>Display &amp; Performance</h3>
           <div class="re-settings-grid">
+            <div class="re-setting-item">
+              <h4>Appearance Mode</h4>
+              <p>Switch the entire interface between Obsidian Dark and clean Light mode.</p>
+              <div class="re-toggle-box ${currentTheme === "dark" ? "on" : ""}" id="set-thememode">
+                <span style="font-size:0.83rem;font-weight:700;">${currentTheme === "dark" ? "🌙 Dark Mode" : "☀️ Light Mode"}</span>
+                <span class="re-switch"></span>
+              </div>
+            </div>
             <div class="re-setting-item">
               <h4>TV Remote Mode (D-Pad)</h4>
               <p>Enable 2D spatial D-pad navigation for Sony BRAVIA &amp; Google TV.</p>
@@ -461,17 +626,17 @@
           <div class="re-settings-grid">
             <div class="re-setting-item">
               <h4>Embed Ad-Shield default</h4>
-              <p>Sandbox rule for embed servers that have no saved per-server rule yet. Cycles AUTO → ON → OFF.</p>
+              <p>Sandbox rule for embed servers without a saved per-server preference. Cycles AUTO → ON → OFF.</p>
               <div class="re-toggle-box ${sandboxMode === "on" ? "on" : ""}" id="set-sandbox">
                 <span style="font-size:0.83rem;font-weight:700;">Ad-Shield: ${sandboxMode.toUpperCase()}</span>
                 <span class="re-switch"></span>
               </div>
             </div>
             <div class="re-setting-item">
-              <h4>Cloudflare HLS proxy</h4>
-              <p>The Referer proxy used for Referer-locked HLS streams. Leave it empty to use the built-in Worker, or type <code>off</code> to disable proxying.</p>
+              <h4>Cloudflare HLS Proxy</h4>
+              <p>Referer proxy for locked HLS streams. Leave blank for the built-in Worker, or type <code>off</code> to disable.</p>
               <div style="display:flex;gap:0.5rem;">
-                <input type="url" id="set-hls-proxy" value="${esc(savedProxy)}" placeholder="https://…workers.dev" style="flex:1;min-width:0;padding:0.5rem 0.6rem;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:0.82rem;" />
+                <input type="url" id="set-hls-proxy" class="re-setting-input" value="${esc(savedProxy)}" placeholder="https://…workers.dev" />
                 <button type="button" class="secondary" id="set-hls-proxy-save">Save</button>
               </div>
             </div>
@@ -479,8 +644,8 @@
         </div>
 
         <div class="re-settings-section" style="border-bottom:none;">
-          <h3>Advanced Color Palette</h3>
-          <p style="color:#94a3b8;font-size:0.82rem;margin:-0.5rem 0 1rem;">Choose a signature obsidian-neon preset or pick any custom hex accent.</p>
+          <h3>Theme &amp; Accent Palette</h3>
+          <p style="color:#94a3b8;font-size:0.82rem;margin:-0.5rem 0 1rem;">Pick a signature obsidian-neon preset or dial in any custom hex accent — updates the entire app instantly.</p>
           <div class="re-palette-grid">
             ${PALETTES.map((p) => `
               <button type="button" class="re-swatch ${savedHex.toLowerCase() === p.hex ? "active" : ""}" data-hex="${p.hex}" data-preset="${p.id}">
@@ -497,10 +662,21 @@
       </div>
     `;
 
+    const matSel = document.getElementById("set-maturity");
+    if (matSel) matSel.onchange = (e) => { if (typeof updateMaturitySetting === "function") updateMaturitySetting(e.target.value); };
+    const langSel = document.getElementById("set-title-lang");
+    if (langSel) langSel.onchange = (e) => { if (typeof updateTitleLang === "function") updateTitleLang(e.target.value); };
+    const instBtn = document.getElementById("set-install-pwa");
+    if (instBtn) instBtn.onclick = () => { if (typeof triggerInstallPWA === "function") triggerInstallPWA(); };
+    const resetSandboxBtn = document.getElementById("set-reset-sandbox");
+    if (resetSandboxBtn) resetSandboxBtn.onclick = () => { if (typeof resetSandboxMemory === "function") resetSandboxMemory(); window.renderSettingsView(); };
+
     const autoNextEl = document.getElementById("set-autonext");
     if (autoNextEl) autoNextEl.onclick = () => { toggleAutoNext(); window.renderSettingsView(); };
     const preferEl = document.getElementById("set-preferhls");
     if (preferEl) preferEl.onclick = () => { togglePreferDirectHls(); window.renderSettingsView(); };
+    const themeEl = document.getElementById("set-thememode");
+    if (themeEl) themeEl.onclick = () => { if (typeof toggleTheme === "function") toggleTheme(); window.renderSettingsView(); };
     const tvEl = document.getElementById("set-tvmode");
     if (tvEl) tvEl.onclick = () => { if (typeof toggleTvMode === "function") toggleTvMode(); window.renderSettingsView(); };
     const liteEl = document.getElementById("set-litefx");
@@ -511,8 +687,6 @@
     if (proxySave) proxySave.onclick = () => {
       const raw = (document.getElementById("set-hls-proxy")?.value || "").trim();
       const lowered = raw.toLowerCase();
-      // Empty = built-in Worker, "off"/"disabled" = no proxy (getActiveHlsProxy
-      // reads exactly these three shapes), anything else must be an http(s) URL.
       const ok = !raw || lowered === "off" || lowered === "disabled" || /^https?:\/\/\S+$/i.test(raw);
       if (!ok) {
         if (typeof pushToast === "function") pushToast("⚠️ Proxy URL must start with http:// or https://", "levelup");
@@ -525,8 +699,6 @@
     box.querySelectorAll(".re-swatch[data-hex]").forEach((btn) => {
       btn.onclick = () => {
         const preset = btn.dataset.preset;
-        // A preset must clear the inline override first, otherwise the inline
-        // --accent* on <html> would keep winning and the preset looks dead.
         if (APP_PRESET_IDS.has(preset) && typeof setAccent === "function") {
           clearCustomPaletteHex();
           setAccent(preset);
@@ -540,9 +712,75 @@
     if (picker) picker.oninput = (e) => applyCustomPaletteHex(e.target.value, true);
   };
 
+  // --------------------------------------------------------------------------
+  // 6. CREDITS & PROVIDERS VIEW (#view-credits)
+  // --------------------------------------------------------------------------
+  window.renderCreditsView = function () {
+    const box = document.getElementById("credits-container");
+    if (!box) return;
+
+    const renderCards = (items) => items.map((item) => `
+      <a class="re-credit-card" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">
+        <div class="re-credit-card-top">
+          <span class="re-credit-badge">${esc(item.badge)}</span>
+          <span class="re-credit-ext" aria-hidden="true">↗</span>
+        </div>
+        <h4>${esc(item.name)}</h4>
+        <div class="re-credit-role">${esc(item.role)}</div>
+        <p>${esc(item.desc)}</p>
+      </a>
+    `).join("");
+
+    const renderChips = (items) => items.map((p) => `
+      <div class="re-provider-chip">
+        <span class="re-provider-dot"></span>
+        <div>
+          <div class="re-provider-name">${esc(p.name)}</div>
+          <div class="re-provider-note">${esc(p.note)}</div>
+        </div>
+      </div>
+    `).join("");
+
+    box.innerHTML = `
+      <div class="re-credits-wrap">
+        <div class="re-guides-head" style="margin-bottom:2.1rem;">
+          <div class="re-guides-crumb">HOME &nbsp;/&nbsp; CREDITS</div>
+          <h1>CREDITS</h1>
+          <p>VexinStream is a personal, non-commercial passion project by <strong>VenixRyzen</strong>. Huge appreciation to the APIs, streaming providers, and open-source tools that power it.</p>
+        </div>
+
+        <div class="re-credits-section">
+          <h3>Core Data &amp; Streaming APIs</h3>
+          <div class="re-credits-grid">${renderCards(CREDITS_DATA.apis)}</div>
+        </div>
+
+        <div class="re-credits-section">
+          <h3>Direct Stream Providers <span class="re-credits-count">${CREDITS_DATA.directProviders.length} ACTIVE VIA ANIVEXA v2.3</span></h3>
+          <div class="re-provider-grid">${renderChips(CREDITS_DATA.directProviders)}</div>
+        </div>
+
+        <div class="re-credits-section">
+          <h3>Multi-Source Embed Providers <span class="re-credits-count">${CREDITS_DATA.embedProviders.length} ACTIVE</span></h3>
+          <div class="re-provider-grid">${renderChips(CREDITS_DATA.embedProviders)}</div>
+        </div>
+
+        <div class="re-credits-section">
+          <h3>Playback Engines &amp; Infrastructure</h3>
+          <div class="re-credits-grid">${renderCards(CREDITS_DATA.stack)}</div>
+        </div>
+
+        <div class="re-credits-note">
+          <div>
+            <strong>Design Inspiration &amp; Disclaimer</strong>
+            <p>Interface craftsmanship inspired by modern obsidian anime platforms including <strong>Re:Anime</strong>. VexinStream does not host, upload, or store any video files on its own servers — all streams and metadata are resolved in real time from external third-party APIs and providers listed above.</p>
+          </div>
+        </div>
+      </div>
+    `;
+  };
 
   // --------------------------------------------------------------------------
-  // 6. 3D TUMBLING DICE RANDOM ANIME LAUNCHER
+  // 7. 3D TUMBLING DICE RANDOM ANIME LAUNCHER
   // --------------------------------------------------------------------------
   window.triggerRandomAnimeDice = async function () {
     let overlay = document.getElementById("vexin-dice-overlay");
@@ -587,8 +825,6 @@
       if (typeof openAnimeDetails === "function") openAnimeDetails(pick);
       else if (typeof openAnime === "function") openAnime(pick, 1);
     } else if (typeof playRandomAnime === "function") {
-      // AniList unreachable — fall back to the app's own randomizer so the dice
-      // button never dead-ends on a network hiccup.
       playRandomAnime();
     } else if (typeof pushToast === "function") {
       pushToast("🎲 Couldn't reach AniList for a random pick. Check your connection and roll again.");
@@ -596,21 +832,27 @@
   };
 
   // --------------------------------------------------------------------------
-  // 7. INIT ON DOM READY
+  // 8. INIT ON DOM READY
   // --------------------------------------------------------------------------
   document.addEventListener("DOMContentLoaded", () => {
     const savedHex = localStorage.getItem("vexin_custom_hex");
     if (savedHex) applyCustomPaletteHex(savedHex, false);
     initLiquidSidebar();
 
-    // Reapply the custom accent on every load, but never let it shadow the
-    // preset system: the moment app-core.js switches to a named preset, drop the
-    // inline --accent* override so the preset actually takes effect.
     if (typeof window.setAccent === "function") {
       const originalSetAccent = window.setAccent;
       window.setAccent = function () {
         const result = originalSetAccent.apply(this, arguments);
         clearCustomPaletteHex();
+        return result;
+      };
+    }
+
+    if (typeof window.switchTab === "function") {
+      const originalSwitchTab = window.switchTab;
+      window.switchTab = function () {
+        const result = originalSwitchTab.apply(this, arguments);
+        requestAnimationFrame(() => updateLiquidNavPill());
         return result;
       };
     }

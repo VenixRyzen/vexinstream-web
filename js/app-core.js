@@ -8,7 +8,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_rw52jeNwyNvzLkb-zVXBLQ_NYENSgWS";
 
 const VALID_ANIVEXA_PROVIDERS = new Set([
   "auto", "animegg", "anikoto", "reanime", "anihq", "pahenime",
-  "animeheaven", "mmani", "animesalt", "aniwaves", "kaa", "animedunya",
+  "mmani", "animesalt", "kaa", "animedunya",
   "anizone", "anipm", "animenosub", "animeonsen"
 ]);
 
@@ -46,8 +46,6 @@ const DEFAULT_CATALOG = {
     { key: "animepahe-dub", name: "AnimePahe Embed (Dub)", lang: "dub", defaultSandbox: false, template: "https://animepahe.si/embed/{idMal}/{ep}/dub" },
     { key: "vidlink-sub", name: "VidLink Pro (Sub)", lang: "sub", defaultSandbox: false, template: "https://vidlink.pro/anime/{idMal}/{ep}/sub?primaryColor={accent}&fallback=true" },
     { key: "vidlink-dub", name: "VidLink Pro (Dub)", lang: "dub", defaultSandbox: false, template: "https://vidlink.pro/anime/{idMal}/{ep}/dub?primaryColor={accent}&fallback=true" },
-    { key: "vidsrccc-sub", name: "VidSrc.cc (Sub)", lang: "sub", defaultSandbox: false, template: "https://vidsrc.cc/v2/embed/anime/ani{id}/{ep}/sub" },
-    { key: "vidsrccc-dub", name: "VidSrc.cc (Dub)", lang: "dub", defaultSandbox: false, template: "https://vidsrc.cc/v2/embed/anime/ani{id}/{ep}/dub" },
     { key: "multiembed-sub", name: "MultiEmbed (Sub)", lang: "sub", defaultSandbox: false, template: "https://multiembed.mov/?video_id={idMal}&mal=1&s=1&e={ep}" },
     { key: "zoko-sub", name: "ZokoAnime (Sub)", lang: "sub", defaultSandbox: false, template: "https://zokoanime.video/stream/ani/{id}/{ep}/sub" },
     { key: "zoko-dub", name: "ZokoAnime (Dub)", lang: "dub", defaultSandbox: false, template: "https://zokoanime.video/stream/ani/{id}/{ep}/dub" }
@@ -65,14 +63,9 @@ apiServers: [
     { key: "anihq-dub", name: "AniHQ (HLS • Dub)", provider: "anihq", lang: "dub" },
     { key: "pahenime-sub", name: "PahE Anime (HLS • Sub)", provider: "pahenime", lang: "sub" },
     { key: "pahenime-dub", name: "PahE Anime (HLS • Dub)", provider: "pahenime", lang: "dub" },
-    { key: "animeheaven-sub", name: "AnimeHeaven (HLS • Sub)", provider: "animeheaven", lang: "sub" },
-    { key: "animeheaven-dub", name: "AnimeHeaven (HLS • Dub)", provider: "animeheaven", lang: "dub" },
     { key: "mmani-sub", name: "Mmani (HLS • Sub)", provider: "mmani", lang: "sub" },
-    { key: "mmani-dub", name: "Mmani (HLS • Dub)", provider: "mmani", lang: "dub" },
     { key: "animesalt-sub", name: "AnimeSalt (HLS • Sub)", provider: "animesalt", lang: "sub" },
     { key: "animesalt-dub", name: "AnimeSalt (HLS • Dub)", provider: "animesalt", lang: "dub" },
-    { key: "aniwaves-sub", name: "AniWaves (HLS • Sub)", provider: "aniwaves", lang: "sub" },
-    { key: "aniwaves-dub", name: "AniWaves (HLS • Dub)", provider: "aniwaves", lang: "dub" },
     { key: "kaa-sub", name: "KickAssAnime (HLS • Sub)", provider: "kaa", lang: "sub" },
     { key: "kaa-dub", name: "KickAssAnime (HLS • Dub)", provider: "kaa", lang: "dub" },
     { key: "animedunya-sub", name: "AnimeDunya (HLS • Sub)", provider: "animedunya", lang: "sub" },
