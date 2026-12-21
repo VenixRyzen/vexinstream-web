@@ -376,13 +376,13 @@
         <div class="announce-left">
           <span class="announce-bolt">⚡</span>
           <div>
-            <div class="announce-kicker">VEXINSTREAM v1.3.0 • ANIVEXA v2.3, CREDITS &amp; GUIDES OVERHAUL</div>
-            <div class="announce-text">Upgraded to <strong>Anivexa API v2.3</strong> filtered provider lookups, removed dead <strong>VidSrc.cc</strong> / <strong>AniWaves</strong> / <strong>AnimeHeaven</strong> &amp; <strong>MMani-Dub</strong>, unified <strong>Settings &amp; Themes</strong>, expanded <strong>Guides</strong>, and added the new <strong>Credits</strong> hub!</div>
+            <div class="announce-kicker">VEXINSTREAM v1.3.1 • AVATAR CROP STUDIO &amp; USERNAME PROTECTION</div>
+            <div class="announce-text">Upload &amp; crop your custom <strong>Profile Picture</strong> with pan/zoom inside Profile &amp; Cosmetics, live <strong>Username Availability</strong> check on sign-up, and <strong>Custom Banner Studio</strong> now unlocks at <strong>Level 50</strong>!</div>
           </div>
         </div>
         <div style="display:flex;gap:0.4rem;align-items:center;">
+          <button class="secondary" style="padding:0.32rem 0.65rem;font-size:0.74rem;" onclick="handleAuthButtonClick()">PROFILE ›</button>
           <button class="secondary" style="padding:0.32rem 0.65rem;font-size:0.74rem;" onclick="switchTab('news')">NEWS ›</button>
-          <button class="secondary" style="padding:0.32rem 0.65rem;font-size:0.74rem;" onclick="switchTab('credits')">CREDITS ›</button>
           <button class="secondary" style="padding:0.3rem 0.52rem;font-size:0.74rem;" onclick="document.getElementById('announce-strip').style.display='none'" aria-label="Dismiss">✕</button>
         </div>
       </div>
@@ -550,7 +550,7 @@
     <button type="button" class="mb-btn" id="mobile-more-btn" onclick="toggleMobileMoreSheet()"><span class="mb-ico">☰</span><span>More</span></button>
   </nav>
 
-  <!-- Settings Modal (kept as fallback mirror for legacy calls) -->
+  <!-- Settings Modal (fallback mirror for legacy calls) -->
   <div class="modal-backdrop" id="settings-modal" onclick="if(event.target===this) closeSettingsModal()">
     <div class="modal">
       <h3>⚙️ VexinStream Settings</h3>
@@ -662,7 +662,7 @@
   <div class="modal-backdrop" id="dev-modal" onclick="if(event.target===this) closeDevModal()">
     <div class="modal" style="max-width:520px;">
       <h3>🛠️ VenixRyzen Owner / Dev Panel</h3>
-      <p>Adjust XP, level, custom title, and custom name colors. Changes sync live to your profile and the global leaderboard.</p>
+      <p>Adjust XP, level, custom title, custom name colors, and run Supabase Storage duplicate/orphan media cleanup.</p>
       <div class="modal-actions">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;">
           <div class="profile-field"><label for="dev-xp-input">Total XP</label><input type="number" id="dev-xp-input" min="0" max="10000000" oninput="syncDevLevelFromXp()" /></div>
@@ -672,7 +672,7 @@
           <button type="button" class="secondary" onclick="addDevXp(500)">+500 XP</button>
           <button type="button" class="secondary" onclick="addDevXp(5000)">+5,000 XP</button>
           <button type="button" class="secondary" onclick="setDevLevel(20)">Lvl 20 (Unlock All)</button>
-          <button type="button" class="secondary" onclick="setDevLevel(50)">Lvl 50</button>
+          <button type="button" class="secondary" onclick="setDevLevel(50)">Lvl 50 (Banner Studio)</button>
         </div>
         <div class="profile-field"><label for="dev-eps-input">Episodes Watched Counter</label><input type="number" id="dev-eps-input" min="0" /></div>
         <div class="profile-field">
@@ -700,6 +700,14 @@
             <button type="button" class="secondary" style="font-size:0.74rem;padding:0.3rem 0.55rem;" onclick="setDevColorPreset('#06b6d4', '#3b82f6')">Cyber Gradient</button>
             <button type="button" class="secondary" style="font-size:0.74rem;padding:0.3rem 0.55rem;" onclick="document.getElementById('dev-use-custom-color').checked=false">Use Catalog Color</button>
           </div>
+        </div>
+        <div class="setting-row" style="flex-direction:column;align-items:stretch;gap:0.45rem;">
+          <div>
+            <div class="setting-label">🧹 Storage Media Maintenance</div>
+            <div class="setting-sub">Find and safely remove unreferenced or duplicate photos/videos in avatars &amp; banner buckets</div>
+          </div>
+          <button type="button" class="secondary" id="dev-cleanup-btn" onclick="cleanDuplicateStorageMedia()">🧹 Scan &amp; Clean Duplicate / Orphan Media</button>
+          <div id="dev-cleanup-status" style="font-size:0.75rem;color:var(--muted);min-height:1em;"></div>
         </div>
         <div style="display:flex;gap:0.5rem;">
           <button onclick="saveDevProfile()" style="flex:1;">💾 Apply Dev Changes</button>

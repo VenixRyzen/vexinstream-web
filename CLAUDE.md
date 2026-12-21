@@ -5,7 +5,7 @@
 **Project:** VexinStream  
 **Creator / Maintainer:** VenixRyzen  
 **Project Nature:** Personal passion project (non-commercial)  
-**Current Release:** `vexin-v1.3.0`  
+**Current Release:** `vexin-v1.3.1`  
 **Application Type:** Zero-build static web application / Progressive Web App (PWA)  
 **Frontend Hosting:** Render (`https://vexinstream-web.onrender.com`)  
 **Primary Frontend:** HTML, CSS, Vanilla JavaScript  
@@ -28,9 +28,9 @@
 |---|---|
 | `index.html` | All markup: left rail, header, hero, player, modals, views (details/news/status/guides/settings/credits), footer, mobile nav & More sheet |
 | `styles.css` | Base styling: themes, rail, hero billboard, views, TV mode, Lite FX |
-| `css/vexin-reanime-theme.css` | Obsidian surface system, liquid nav pill, News search/controls, week timeline, Guides, unified Settings, Credits hub & mobile More sheet |
+| `css/vexin-reanime-theme.css` | Obsidian surface system, liquid nav pill, News search/controls, week timeline, Guides, unified Settings, Credits hub, Avatar Crop Studio & mobile More sheet |
 | `app.js` | **Gone as of v1.2.5** — split into the 21 ordered `js/NN-*.js` chunks, then re-consolidated into 3 bundles as of v1.2.6. Do not recreate it; edit the bundle that owns the code |
-| `js/app-core.js`, `js/app-player.js`, `js/app-account.js` | **All** application logic, 3 combined classic scripts loaded in that order. Each bundle is a byte-exact concatenation of the former `js/NN-*.js` chunks it replaces, which together were byte-identical to the old `app.js`. Order and grouping: §3.2.2 |
+| `js/app-core.js`, `js/app-player.js`, `js/app-account.js` | **All** core application logic, 3 combined classic scripts loaded in that order. Each bundle is a byte-exact concatenation of the former `js/NN-*.js` chunks it replaces. Order and grouping: §3.2.2 |
 | `js/hls-tv-addon.js` | Classic script loaded *after* the bundles; overrides the HLS stream-kind/ranking helpers and adds TV Remote Mode. See §3.2.2 — it wins at runtime |
 | `js/vexin-reanime-ui.js` | Classic deferred script loaded *after* the addon; renders the week timeline, expanded Guides, unified Settings & Preferences, Credits hub, 3D dice launcher, and custom hex palette |
 | `catalog.json` | Provider definitions (`embedServers`, `apiServers`), genres, accent hex map, cosmetics |
@@ -72,7 +72,7 @@ Every architectural, visual, and engineering decision should serve the project's
 3. **Multi-Source Server Support:** Resilience through redundancy—combining 26 Anivexa v2.3 direct HLS/DASH server entries across 13 active provider families with 11 curated third-party embed servers, automatic provider racing, and fallback chains.
 4. **HLS, DASH & Connection Control:** Native browser playback powered by `HLS.js`, `DASH.js`, a hardened Cloudflare Worker `Referer` proxy, on-the-fly `.srt` to WebVTT subtitle conversion, stall recovery watchdogs, and connection-saver modes (`Auto`, `2G/3G Saver`, `Balanced`, `Max Quality`).
 5. **Anime Discovery & Metadata:** Rich AniList GraphQL integration with Jikan fallback, airing schedules, sidebar release timetables, smart randomizer, maturity preferences, Continue Watching timestamps, My List, and optional AniList OAuth progress sync.
-6. **Deep Personalization & Progression:** Account profiles, XP and leveling (`+50 XP` per episode, `1,500 XP/day` cap), 5 unlockable cosmetic slots (Titles, Name Colors, Name Effects, Avatar Frames, Banners), a Level 50+ Custom & Animated Banner Studio (`WebP`, `GIF`, `MP4`, `WebM` with pan/zoom crop), public profiles, and a global leaderboard.
+6. **Deep Personalization & Progression:** Account profiles with custom interactive Avatar Crop Studio, live duplicate-username protection, XP and leveling (`+50 XP` per episode, `1,500 XP/day` cap), 5 unlockable cosmetic slots (Titles, Name Colors, Name Effects, Avatar Frames, Banners), a Level 50+ Custom & Animated Banner Studio (`WebP`, `GIF`, `MP4`, `WebM` with pan/zoom crop), public profiles, and a global leaderboard.
 
 ---
 
@@ -138,12 +138,12 @@ VexinStream/
 │   └── schema.sql            # PostgreSQL tables, RLS policies, column grants & RPCs
 │
 ├── css/
-│   └── vexin-reanime-theme.css  # Obsidian surface system, liquid nav pill, News toolbar, week timeline, Guides, Settings, Credits hub & mobile More sheet
+│   └── vexin-reanime-theme.css  # Obsidian surface system, liquid nav pill, News search, timeline, Guides, Settings, Credits, Avatar Crop Studio & mobile More sheet
 │
 └── js/
     ├── app-core.js           # Combined bundle 1 — config, state, utils, catalog-config, cosmetics, Supabase, app-shell (was 00-06)
     ├── app-player.js         # Combined bundle 2 — discovery, schedule-sandbox, player-shell, stream-utils, streaming, hls-player, navigation (was 07-13)
-    ├── app-account.js        # Combined bundle 3 — account, player-extras, rail-litefx, details, status, news, init (was 14-20)
+    ├── app-account.js        # Combined bundle 3 — account, Avatar Crop Studio, username checker, player-extras, rail-litefx, details, status, news, init (was 14-20)
     ├── hls-tv-addon.js       # TV Remote Mode, D-Pad nav, PWA install modal, HLS/ranking overrides
     └── vexin-reanime-ui.js   # Week schedule timeline, expanded Guides, unified Settings & Preferences, Credits hub, dice launcher, custom palette
 ```
@@ -165,9 +165,9 @@ VexinStream/
 |---|---|---|
 | `index.html` | Semantic shell: rail, header, hero billboard, player, modals, views (`#view-details`, `#view-news`, `#view-status`, `#view-guides`, `#view-settings`, `#view-credits`), footer, mobile nav & More sheet | Inline `onclick=` handlers; IDs are referenced directly from JS, so renaming an id breaks behaviour silently |
 | `styles.css` | Themes (6 accents + dark/light), layout, rail, hero, details/news/status panels, TV mode, Lite FX | Later additions live at the end of the file and intentionally win by cascade order |
-| `js/app-core.js`, `js/app-player.js`, `js/app-account.js` | Catalog, AniList/Jikan, player + HLS/DASH, XP, auth, watchlist/history, views | 3 plain classic scripts loaded in that exact order. Top-level function declarations become window properties; top-level `let`/`const` share the global lexical scope |
+| `js/app-core.js`, `js/app-player.js`, `js/app-account.js` | Catalog, AniList/Jikan, player + HLS/DASH, XP, auth, Avatar Crop Studio, username checker, watchlist/history, views | 3 plain classic scripts loaded in that exact order. Top-level function declarations become window properties; top-level `let`/`const` share the global lexical scope |
 | `js/hls-tv-addon.js` | Overrides `window.getStreamType`, `getStreamReferer`, `getActiveHlsProxy`, `rankAnivexaStreams`; adds TV Remote Mode, D-pad nav, install modal | Loaded after all 3 bundles, so its overrides win |
-| `css/vexin-reanime-theme.css` | Obsidian surface system, liquid `#vexin-nav-pill`, News toolbar/search bar, week timeline, Guides, Settings, Credits hub, mobile More sheet, swatch and dice styling | Loaded after `styles.css`, so its rules win on equal specificity |
+| `css/vexin-reanime-theme.css` | Obsidian surface system, liquid `#vexin-nav-pill`, News toolbar/search bar, week timeline, Guides, Settings, Credits hub, Avatar Crop Studio, mobile More sheet, swatch and dice styling | Loaded after `styles.css`, so its rules win on equal specificity |
 | `js/vexin-reanime-ui.js` | Global functions: `applyCustomPaletteHex`, `renderFastReanimeSchedule`, `renderGuidesView`, `renderSettingsView`, `renderCreditsView`, `toggleMobileMoreSheet`, `triggerRandomAnimeDice`, `initLiquidSidebar` | Loaded after the addon and deferred; drives `switchTab("guides"/"settings"/"credits")` branches and keeps `#vexin-nav-pill` synced on `switchTab()` |
 | `catalog.json` | Provider lists + genres/accents/cosmetics, fetched at startup and used in place of `DEFAULT_CATALOG` | Must stay in exact parity with `DEFAULT_CATALOG.embedServers` / `.apiServers` and `VALID_ANIVEXA_PROVIDERS` in `js/app-core.js` |
 | `sw.js` | Offline shell + network-first asset refresh | `CACHE_NAME` = cache buster; activation evicts only `/^vexin/i` caches |
@@ -178,7 +178,14 @@ VexinStream/
 
 # 4. FEATURE HISTORY & CURRENT PROGRESS
 
-## v1.3.0 (Current Release)
+## v1.3.1 (Current Release)
+
+- **Profile Picture Upload & Interactive Crop/Zoom Studio:** Added an interactive circular avatar cropper inside Profile & Cosmetics supporting JPG/PNG/WebP/GIF uploads, mouse & touch drag-to-pan, 100%–300% zoom, 512×512 WebP export to the Supabase `avatars` bucket, automatic cleanup of the user's previous avatar file, and Remove Current Photo.
+- **Live Username Availability Checker:** Added real-time availability checks on Create Account and Profile Rename backed by `public.is_display_name_available(text)` + case-insensitive unique index, blocking account creation or rename with "Name already used".
+- **Custom & Animated Banner Studio Gate Raised to Level 50:** Locked Custom & Animated Banner Studio below Level 50 (`CUSTOM_BANNER_UNLOCK_LEVEL = 50`) and normalized UI messaging to Level 50+.
+- **Dev Panel Storage Maintenance:** Added 🧹 Scan & Clean Duplicate / Orphan Media in `#dev-modal`, calling `public.get_storage_cleanup_targets()` and deleting flagged orphan/duplicate objects via Supabase Storage API.
+
+## v1.3.0
 
 - **Anivexa API v2.3 Upgrade & Dead Server Cleanup:** Adopted filtered `/episodes/:provider/:anilistId?map=false` for single-provider and Auto HLS Stage 2 lookups (avoiding full-catalog scrapes); removed dead VidSrc.cc (`vidsrccc-sub`, `vidsrccc-dub`), retired AniWaves (`aniwaves-sub`, `aniwaves-dub`), AnimeHeaven (`animeheaven-sub`, `animeheaven-dub`), and sub-only MMani-Dub (`mmani-dub`). Now 11 Embed Servers and 26 Anivexa API entries across 13 active provider families.
 - **New Credits Hub (`#view-credits`):** Added a dedicated Credits sidebar icon, mobile More sheet entry, footer link, and `#view-credits` view crediting Anivexa API v2.3, AniList GraphQL, Jikan (MyAnimeList), all 13 active direct providers, all 6 active embed providers, HLS.js / DASH.js, Supabase, Cloudflare Workers, and Render.
@@ -240,11 +247,12 @@ All features listed below are active parts of VexinStream and must remain functi
 
 ## 5.4 Supabase accounts, XP, cosmetics & Dev panel
 
-- **Auth:** Email/password + Google OAuth (PKCE callback), auto-profile creation trigger (`handle_new_user`).
+- **Auth & Unique Usernames:** Email/password with live "Name already used" availability guard + Google OAuth (PKCE callback), auto-profile creation trigger (`handle_new_user`).
+- **Profile Picture Crop/Zoom Studio:** Interactive circular pan/zoom cropper uploading 512×512 WebP to `avatars/<uid>/` and cleaning up old avatar files automatically.
 - **XP & Leveling (`award_watch_xp`):** +50 XP per unique (`user_id`, `anime_id`, `episode_num`), level formula `floor(sqrt(xp / 100)) + 1`, server-enforced 1,500 XP/day UTC cap + 90s cooldown, and client-side UTC-day lock.
-- **5 Cosmetic Slots (`equip_cosmetic`):** Titles, Name Colors, Name Effects, Avatar Frames, Preset Banners + Custom/Animated Banner Studio (Level 50+ / Dev).
+- **5 Cosmetic Slots (`equip_cosmetic`):** Titles, Name Colors, Name Effects, Avatar Frames, Preset Banners + Level 50+ Custom & Animated Banner Studio.
 - **Leaderboard & Public Profiles:** Top 50 public profiles (`is_public = true`), search filter, rank display, and `?user=<uid>` deep links.
-- **Owner / Developer Panel (`dev_update_profile`):** Server-enforced via `profiles.is_dev = true`.
+- **Owner / Developer Panel (`dev_update_profile` & `get_storage_cleanup_targets`):** Server-enforced via `profiles.is_dev = true`, including duplicate/orphan media scanner & cleaner.
 
 ---
 
@@ -252,9 +260,10 @@ All features listed below are active parts of VexinStream and must remain functi
 
 ## 6.1 Supabase PostgreSQL (`supabase/schema.sql`)
 
-- **Tables:** `public.profiles`, `public.watch_xp_logs`.
+- **Tables:** `public.profiles` (with case-insensitive unique index `profiles_display_name_unique_ci`), `public.watch_xp_logs`.
+- **RPCs:** `award_watch_xp`, `equip_cosmetic`, `dev_update_profile`, `is_display_name_available`, `get_storage_cleanup_targets`.
 - **Row-Level Security & Column-Level Privileges:** Enabled on all tables; `REVOKE UPDATE ON public.profiles FROM authenticated;` `GRANT UPDATE (display_name, avatar_url, custom_banner_url, is_public, updated_at) ON public.profiles TO authenticated;`.
-- **Storage Buckets (`banners`, `profile-banners`):** 4 MB max upload size; INSERT gated to `is_dev = true` or `level >= 50` with max 2 uploads per 24 hours.
+- **Storage Buckets:** `avatars` (2 MB max, images only, user manages `<uid>/`), `banners` & `profile-banners` (4 MB max, Level 50+ or `is_dev = true`), plus Dev delete policy for maintenance cleanup.
 
 ## 6.2 Cloudflare Worker (`Referer.js` + `wrangler.jsonc`)
 
@@ -273,10 +282,11 @@ Validates destination `url` and optional `referer`, allows VexinStream origins a
 
 # 8. CURRENT STATUS & REMAINING CHECKLIST
 
+- [x] v1.3.1 Profile Picture Interactive Crop/Zoom Studio, Live "Name already used" Username Checker, Level 50 Banner Gate & Dev Media Cleanup
 - [x] v1.3.0 Anivexa API v2.3 Filtered Lookups, Credits Hub (`#view-credits`), Expanded Guides, News Search Polish, Unified Settings/Themes & VidSrc/AniWaves/MMani-Dub Cleanup
 - [x] v1.2.9 Unified Settings & Preferences, Re:Anime Mobile Nav, Jikan Fallback Fix & AnimeHeaven Removal
-- [ ] Sync `supabase/schema.sql` in repo & verify `award_watch_xp` RPC live
-- [ ] Verify HLS, filtered `/episodes/:provider/:id?map=false` & TV Mode live on Render and Sony BRAVIA / Google TV
+- [ ] Sync `supabase/schema.sql` in repo & verify banners storage RLS policy checks `level >= 50`
+- [ ] Verify HLS, Avatar Crop Studio & TV Mode live on Render and Sony BRAVIA / Google TV
 - [ ] Replace Inline HTML Event Handlers & Add CSP
 - [ ] Pin Subresource Integrity (SRI) hashes on CDN scripts
 

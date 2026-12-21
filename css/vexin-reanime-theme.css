@@ -1,7 +1,7 @@
 /* ==========================================================================
    VexinStream — Obsidian Surface System, Liquid Navigation,
    Alternating Schedule Timeline, Ranked Trending, News Search,
-   Guides, Unified Settings, Credits Hub, Mobile Sheet & 3D Dice
+   Guides, Unified Settings, Credits Hub, Avatar Crop Studio & 3D Dice
    Extends styles.css. Append-only: never redefine theme tokens owned there.
    ========================================================================== */
 
@@ -1310,4 +1310,172 @@ body.lite-fx .card .card-play-circle {
 .mobile-more-grid button:hover {
   border-color: var(--accent);
   color: var(--accent);
+}
+
+/* --------------------------------------------------------------------------
+   13. AVATAR UPLOAD & INTERACTIVE CROP/ZOOM STUDIO + USERNAME CHECKER
+   -------------------------------------------------------------------------- */
+.auth-name-status {
+  font-size: 0.75rem;
+  font-weight: 700;
+  min-height: 1.05em;
+  padding-left: 0.15rem;
+}
+
+.auth-name-status.checking { color: #94a3b8; }
+.auth-name-status.ok       { color: #10b981; }
+.auth-name-status.taken    { color: #ef4444; }
+
+.profile-avatar-editable {
+  position: relative;
+  cursor: pointer;
+}
+
+.avatar-edit-badge {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #07090c;
+  display: grid;
+  place-items: center;
+  font-size: 0.72rem;
+  border: 2px solid #0d0f13;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+  transition: transform 0.2s var(--ease-liquid);
+}
+
+.profile-avatar-editable:hover .avatar-edit-badge {
+  transform: scale(1.12);
+}
+
+.avatar-studio-box {
+  padding: 1rem;
+  border-radius: 14px;
+  background: var(--surface-1);
+  border: 1px solid var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.avatar-studio-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.avatar-studio-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  align-items: center;
+}
+
+.avatar-file-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #07090c;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: filter 0.2s ease, transform 0.2s var(--ease-liquid);
+}
+
+.avatar-file-btn:hover {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+}
+
+.avatar-studio-empty {
+  padding: 0.85rem;
+  border-radius: 10px;
+  border: 1px dashed var(--border-strong);
+  color: #94a3b8;
+  font-size: 0.79rem;
+  text-align: center;
+}
+
+.avatar-crop-workspace {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1.15rem;
+}
+
+.avatar-crop-stage {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #06070a;
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft), 0 12px 26px rgba(0, 0, 0, 0.5);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.avatar-crop-stage.dragging {
+  cursor: grabbing;
+}
+
+.avatar-crop-stage img {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+}
+
+.avatar-crop-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24);
+  pointer-events: none;
+}
+
+.avatar-crop-controls {
+  flex: 1 1 210px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.avatar-zoom-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+.avatar-zoom-row input[type="range"] {
+  flex: 1;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.avatar-crop-hint {
+  font-size: 0.75rem;
+  color: #94a3b8;
+  line-height: 1.4;
+}
+
+.avatar-crop-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
 }

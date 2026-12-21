@@ -106,7 +106,9 @@ function renderAuthModalBody() {
     `</div>`,
     `<div class="auth-error" id="auth-modal-err"></div>`,
     `<form onsubmit="submitEmailAuth(event)" style="display:flex;flex-direction:column;gap:.65rem;">`,
-    authModalTab === "signup" ? `<input type="text" id="auth-name-input" maxlength="28" placeholder="Display Name (shown on Leaderboard)" required/>` : "",
+    authModalTab === "signup"
+      ? `<div style="display:flex;flex-direction:column;gap:.3rem;"><input type="text" id="auth-name-input" maxlength="28" placeholder="Display Name (shown on Leaderboard)" oninput="scheduleUsernameCheck(this.value)" required/><div id="auth-name-status" class="auth-name-status"></div></div>`
+      : "",
     `<input type="email" id="auth-email-input" placeholder="Email address" required autocomplete="email"/>`,
     `<input type="password" id="auth-pass-input" placeholder="Password (min 6 characters)" minlength="6" required/>`,
     `<button type="submit" id="auth-submit-btn">${authModalTab === "signin" ? "Sign In with Email" : "Create Account"}</button>`,
@@ -115,6 +117,71 @@ function renderAuthModalBody() {
     `<button type="button" class="btn-google" onclick="signInWithGoogle()">Continue with Google</button>`,
     `<button type="button" class="secondary" onclick="closeAuthModal()">Cancel</button>`
   ].join("");
+}
+
+let _usernameCheckTimer = null;
+let _usernameCheckSeq = 0;
+
+async function checkDisplayNameAvailable(rawName) {
+  const clean = String(rawName || "").trim().slice(0, 28);
+  if (!clean) return { available: false, reason: "Display name cannot be empty." };
+  if (!supabaseClient) return { available: true, reason: "" };
+
+  // Own current name (case-insensitive) is always allowed on rename
+  if (supabaseProfile?.display_name && supabaseProfile.display_name.trim().toLowerCase() === clean.toLowerCase()) {
+    return { available: true, reason: "" };
+  }
+
+  try {
+    const { data, error } = await supabaseClient.rpc("is_display_name_available", { p_name: clean });
+    if (!error && typeof data === "boolean") {
+      return data ? { available: true, reason: "" } : { available: false, reason: "Name already used" };
+    }
+  } catch {}
+
+  // Fallback query if RPC hasn't been installed yet
+  try {
+    const escaped = clean.replace(/[\\%_]/g, "\\$&");
+    const { data, error } = await supabaseClient
+      .from("profiles")
+      .select("id,display_name")
+      .ilike("display_name", escaped)
+      .limit(10);
+    if (!error && Array.isArray(data)) {
+      const taken = data.some(
+        (r) => String(r.display_name || "").trim().toLowerCase() === clean.toLowerCase() && r.id !== supabaseUser?.id
+      );
+      return taken ? { available: false, reason: "Name already used" } : { available: true, reason: "" };
+    }
+  } catch {}
+  return { available: true, reason: "" };
+}
+
+function scheduleUsernameCheck(val) {
+  const statusEl = $("auth-name-status");
+  const clean = String(val || "").trim();
+  clearTimeout(_usernameCheckTimer);
+  if (!statusEl) return;
+  if (!clean) {
+    statusEl.textContent = "";
+    statusEl.className = "auth-name-status";
+    return;
+  }
+  statusEl.textContent = "Checking username...";
+  statusEl.className = "auth-name-status checking";
+  const seq = ++_usernameCheckSeq;
+  _usernameCheckTimer = setTimeout(async () => {
+    const res = await checkDisplayNameAvailable(clean);
+    if (seq !== _usernameCheckSeq) return;
+    if (res.available) {
+      statusEl.textContent = "✓ Name is available";
+      statusEl.className = "auth-name-status ok";
+      showAuthModalError("");
+    } else {
+      statusEl.textContent = "✕ " + (res.reason || "Name already used");
+      statusEl.className = "auth-name-status taken";
+    }
+  }, 320);
 }
 
 async function submitEmailAuth(e) {
@@ -127,10 +194,21 @@ async function submitEmailAuth(e) {
   showAuthModalError("");
   try {
     if (authModalTab === "signup") {
+      const displayName = ($("auth-name-input")?.value || "").trim().slice(0, 28);
+      const nameCheck = await checkDisplayNameAvailable(displayName);
+      if (!nameCheck.available) {
+        const statusEl = $("auth-name-status");
+        if (statusEl) {
+          statusEl.textContent = "✕ " + (nameCheck.reason || "Name already used");
+          statusEl.className = "auth-name-status taken";
+        }
+        showAuthModalError(nameCheck.reason || "Name already used");
+        return;
+      }
       const { data, error } = await supabaseClient.auth.signUp({
         email,
         password,
-        options: { data: { display_name: $("auth-name-input").value.trim().slice(0, 28) } }
+        options: { data: { display_name: displayName } }
       });
       if (error) throw error;
       if (data.session) {
@@ -152,7 +230,12 @@ async function submitEmailAuth(e) {
       pushToast(`👋 Welcome back, <strong>${escapeHtml(supabaseProfile?.display_name || "Viewer")}</strong>!`);
     }
   } catch (err) {
-    showAuthModalError(err.message || "Authentication failed.");
+    const msg = String(err?.message || "");
+    if (/23505|duplicate key|profiles_display_name_unique_ci/i.test(msg)) {
+      showAuthModalError("Name already used");
+    } else {
+      showAuthModalError(msg || "Authentication failed.");
+    }
   } finally {
     btn.disabled = false;
   }
@@ -197,8 +280,303 @@ async function openProfileModal() {
   renderProfileModal();
   $("profile-modal").style.display = "flex";
 }
+const CUSTOM_BANNER_UNLOCK_LEVEL = 50;
+const AVATAR_STAGE_SIZE = 220;
+const _avatarCrop = {
+  open: false,
+  objUrl: "",
+  img: null,
+  naturalW: 0,
+  naturalH: 0,
+  zoom: 1,
+  offsetX: 0,
+  offsetY: 0,
+  dragging: false,
+  startX: 0,
+  startY: 0,
+  startOffX: 0,
+  startOffY: 0,
+  uploading: false
+};
+
+function resetAvatarCropState() {
+  if (_avatarCrop.objUrl) {
+    try { URL.revokeObjectURL(_avatarCrop.objUrl); } catch {}
+  }
+  Object.assign(_avatarCrop, {
+    open: false,
+    objUrl: "",
+    img: null,
+    naturalW: 0,
+    naturalH: 0,
+    zoom: 1,
+    offsetX: 0,
+    offsetY: 0,
+    dragging: false,
+    uploading: false
+  });
+}
+
+function toggleAvatarStudio(force) {
+  const next = typeof force === "boolean" ? force : !_avatarCrop.open;
+  if (!next) resetAvatarCropState();
+  else _avatarCrop.open = true;
+  renderProfileModal();
+}
+
+function clampAvatarOffsets() {
+  if (!_avatarCrop.naturalW || !_avatarCrop.naturalH) return;
+  const baseScale = Math.max(AVATAR_STAGE_SIZE / _avatarCrop.naturalW, AVATAR_STAGE_SIZE / _avatarCrop.naturalH);
+  const drawW = _avatarCrop.naturalW * baseScale * _avatarCrop.zoom;
+  const drawH = _avatarCrop.naturalH * baseScale * _avatarCrop.zoom;
+  const maxX = Math.max(0, (drawW - AVATAR_STAGE_SIZE) / 2);
+  const maxY = Math.max(0, (drawH - AVATAR_STAGE_SIZE) / 2);
+  _avatarCrop.offsetX = Math.min(maxX, Math.max(-maxX, _avatarCrop.offsetX));
+  _avatarCrop.offsetY = Math.min(maxY, Math.max(-maxY, _avatarCrop.offsetY));
+}
+
+function updateAvatarCropPreview() {
+  const imgEl = $("avatar-crop-img");
+  const zoomLabel = $("avatar-zoom-val");
+  if (zoomLabel) zoomLabel.textContent = `${Math.round(_avatarCrop.zoom * 100)}%`;
+  if (!imgEl || !_avatarCrop.naturalW || !_avatarCrop.naturalH) return;
+  clampAvatarOffsets();
+  const baseScale = Math.max(AVATAR_STAGE_SIZE / _avatarCrop.naturalW, AVATAR_STAGE_SIZE / _avatarCrop.naturalH);
+  const drawW = _avatarCrop.naturalW * baseScale * _avatarCrop.zoom;
+  const drawH = _avatarCrop.naturalH * baseScale * _avatarCrop.zoom;
+  const left = (AVATAR_STAGE_SIZE - drawW) / 2 + _avatarCrop.offsetX;
+  const top = (AVATAR_STAGE_SIZE - drawH) / 2 + _avatarCrop.offsetY;
+  imgEl.style.width = `${drawW}px`;
+  imgEl.style.height = `${drawH}px`;
+  imgEl.style.left = `${left}px`;
+  imgEl.style.top = `${top}px`;
+}
+
+function bindAvatarCropStageEvents() {
+  const stage = $("avatar-crop-stage");
+  if (!stage || stage.dataset.bound) return;
+  stage.dataset.bound = "1";
+  stage.addEventListener("pointerdown", (e) => {
+    if (!_avatarCrop.img) return;
+    _avatarCrop.dragging = true;
+    _avatarCrop.startX = e.clientX;
+    _avatarCrop.startY = e.clientY;
+    _avatarCrop.startOffX = _avatarCrop.offsetX;
+    _avatarCrop.startOffY = _avatarCrop.offsetY;
+    try { stage.setPointerCapture(e.pointerId); } catch {}
+    stage.classList.add("dragging");
+  });
+  stage.addEventListener("pointermove", (e) => {
+    if (!_avatarCrop.dragging) return;
+    _avatarCrop.offsetX = _avatarCrop.startOffX + (e.clientX - _avatarCrop.startX);
+    _avatarCrop.offsetY = _avatarCrop.startOffY + (e.clientY - _avatarCrop.startY);
+    updateAvatarCropPreview();
+  });
+  const stopDrag = () => {
+    _avatarCrop.dragging = false;
+    stage.classList.remove("dragging");
+  };
+  stage.addEventListener("pointerup", stopDrag);
+  stage.addEventListener("pointercancel", stopDrag);
+}
+
+function handleAvatarFileSelect(input) {
+  const file = input?.files?.[0];
+  if (!file) return;
+  if (!/^image\/(png|jpeg|webp|gif)$/i.test(file.type)) {
+    return pushToast("⚠️ Please choose a JPG, PNG, WebP, or GIF image.", "levelup");
+  }
+  if (file.size > 6 * 1024 * 1024) {
+    return pushToast("⚠️ Image is too large (max 6 MB before cropping).", "levelup");
+  }
+  if (_avatarCrop.objUrl) {
+    try { URL.revokeObjectURL(_avatarCrop.objUrl); } catch {}
+  }
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    _avatarCrop.open = true;
+    _avatarCrop.objUrl = url;
+    _avatarCrop.img = img;
+    _avatarCrop.naturalW = img.naturalWidth || 1;
+    _avatarCrop.naturalH = img.naturalHeight || 1;
+    _avatarCrop.zoom = 1;
+    _avatarCrop.offsetX = 0;
+    _avatarCrop.offsetY = 0;
+    renderProfileModal();
+  };
+  img.onerror = () => {
+    try { URL.revokeObjectURL(url); } catch {}
+    pushToast("⚠️ Could not read that image file.", "levelup");
+  };
+  img.src = url;
+}
+
+function setAvatarCropZoom(val) {
+  _avatarCrop.zoom = Math.min(3, Math.max(1, parseFloat(val) || 1));
+  updateAvatarCropPreview();
+}
+
+function resetAvatarCropTransform() {
+  _avatarCrop.zoom = 1;
+  _avatarCrop.offsetX = 0;
+  _avatarCrop.offsetY = 0;
+  const slider = $("avatar-zoom-slider");
+  if (slider) slider.value = "1";
+  updateAvatarCropPreview();
+}
+
+async function applyCroppedAvatar() {
+  if (!_avatarCrop.img || !supabaseClient || !supabaseUser || _avatarCrop.uploading) return;
+  _avatarCrop.uploading = true;
+  const applyBtn = $("avatar-apply-btn");
+  if (applyBtn) {
+    applyBtn.disabled = true;
+    applyBtn.textContent = "Uploading...";
+  }
+  try {
+    clampAvatarOffsets();
+    const outSize = 512;
+    const canvas = document.createElement("canvas");
+    canvas.width = outSize;
+    canvas.height = outSize;
+    const ctx = canvas.getContext("2d");
+    const baseScale = Math.max(AVATAR_STAGE_SIZE / _avatarCrop.naturalW, AVATAR_STAGE_SIZE / _avatarCrop.naturalH);
+    const drawW = _avatarCrop.naturalW * baseScale * _avatarCrop.zoom;
+    const drawH = _avatarCrop.naturalH * baseScale * _avatarCrop.zoom;
+    const ratio = outSize / AVATAR_STAGE_SIZE;
+    const dx = ((AVATAR_STAGE_SIZE - drawW) / 2 + _avatarCrop.offsetX) * ratio;
+    const dy = ((AVATAR_STAGE_SIZE - drawH) / 2 + _avatarCrop.offsetY) * ratio;
+    ctx.drawImage(_avatarCrop.img, dx, dy, drawW * ratio, drawH * ratio);
+
+    let mime = "image/webp";
+    let ext = "webp";
+    let blob = await new Promise((r) => canvas.toBlob(r, "image/webp", 0.9));
+    if (!blob) {
+      mime = "image/jpeg";
+      ext = "jpg";
+      blob = await new Promise((r) => canvas.toBlob(r, "image/jpeg", 0.9));
+    }
+    if (!blob) throw new Error("Failed to encode cropped avatar.");
+
+    const uid = supabaseUser.id;
+    const newPath = `${uid}/avatar-${Date.now()}.${ext}`;
+    const { data: oldFiles } = await supabaseClient.storage.from("avatars").list(uid, { limit: 50 });
+
+    const { error: upErr } = await supabaseClient.storage
+      .from("avatars")
+      .upload(newPath, blob, { contentType: mime, cacheControl: "3600", upsert: true });
+    if (upErr) throw upErr;
+
+    const { data: pub } = supabaseClient.storage.from("avatars").getPublicUrl(newPath);
+    const publicUrl = `${pub.publicUrl}?t=${Date.now()}`;
+
+    const { data: updated, error: dbErr } = await supabaseClient
+      .from("profiles")
+      .update({ avatar_url: publicUrl })
+      .eq("id", uid)
+      .select("*")
+      .single();
+    if (dbErr) throw dbErr;
+
+    // Clean up previous avatar file(s) so duplicate photos never pile up
+    const stalePaths = (oldFiles || [])
+      .map((f) => `${uid}/${f.name}`)
+      .filter((p) => p !== newPath);
+    if (stalePaths.length) {
+      supabaseClient.storage.from("avatars").remove(stalePaths).catch(() => {});
+    }
+
+    supabaseProfile = updated;
+    resetAvatarCropState();
+    updateAuthUI();
+    renderProfileModal();
+    if (currentTab === "LEADERBOARD") loadLeaderboard();
+    pushToast("✅ <strong>Profile picture updated!</strong>");
+  } catch (err) {
+    pushToast("⚠️ Avatar upload failed: " + escapeHtml(err?.message || "Unknown error"), "levelup");
+  } finally {
+    _avatarCrop.uploading = false;
+    const b = $("avatar-apply-btn");
+    if (b) {
+      b.disabled = false;
+      b.textContent = "✓ Apply Photo";
+    }
+  }
+}
+
+async function removeProfileAvatar() {
+  if (!supabaseClient || !supabaseUser) return;
+  try {
+    const uid = supabaseUser.id;
+    const { data: existing } = await supabaseClient.storage.from("avatars").list(uid, { limit: 50 });
+    const { data: updated, error } = await supabaseClient
+      .from("profiles")
+      .update({ avatar_url: null })
+      .eq("id", uid)
+      .select("*")
+      .single();
+    if (error) throw error;
+    const paths = (existing || []).map((f) => `${uid}/${f.name}`);
+    if (paths.length) supabaseClient.storage.from("avatars").remove(paths).catch(() => {});
+    supabaseProfile = updated;
+    resetAvatarCropState();
+    updateAuthUI();
+    renderProfileModal();
+    if (currentTab === "LEADERBOARD") loadLeaderboard();
+    pushToast("🗑️ Profile picture removed.");
+  } catch (err) {
+    pushToast("⚠️ Could not remove photo: " + escapeHtml(err?.message || "Error"), "levelup");
+  }
+}
+
+function renderAvatarStudioHtml(p) {
+  if (!_avatarCrop.open) return "";
+  const hasImg = Boolean(_avatarCrop.img && _avatarCrop.objUrl);
+  return [
+    `<div class="avatar-studio-box">`,
+    `<div class="avatar-studio-head">`,
+    `<div><strong>📷 Profile Picture Studio</strong><div class="setting-sub">Upload a photo, drag to adjust &amp; zoom, then press Apply.</div></div>`,
+    `<button type="button" class="secondary" style="font-size:.74rem;padding:.28rem .58rem;" onclick="toggleAvatarStudio(false)">✕ Close</button>`,
+    `</div>`,
+    `<div class="avatar-studio-actions">`,
+    `<label class="avatar-file-btn">📁 Choose Photo<input type="file" id="avatar-file-input" accept="image/png,image/jpeg,image/webp,image/gif" onchange="handleAvatarFileSelect(this)" hidden/></label>`,
+    p.avatar_url ? `<button type="button" class="secondary" style="font-size:.78rem;" onclick="removeProfileAvatar()">🗑️ Remove Current</button>` : "",
+    `</div>`,
+    hasImg ? [
+      `<div class="avatar-crop-workspace">`,
+      `<div class="avatar-crop-stage" id="avatar-crop-stage" title="Drag to reposition">`,
+      `<img id="avatar-crop-img" src="${escapeHtml(_avatarCrop.objUrl)}" alt="Crop preview" draggable="false"/>`,
+      `<div class="avatar-crop-ring" aria-hidden="true"></div>`,
+      `</div>`,
+      `<div class="avatar-crop-controls">`,
+      `<div class="avatar-zoom-row"><span>Zoom</span><input type="range" id="avatar-zoom-slider" min="1" max="3" step="0.02" value="${_avatarCrop.zoom}" oninput="setAvatarCropZoom(this.value)"/><span id="avatar-zoom-val">${Math.round(_avatarCrop.zoom * 100)}%</span></div>`,
+      `<div class="avatar-crop-hint">Drag image inside the circle to position your face cleanly.</div>`,
+      `<div class="avatar-crop-btns">`,
+      `<button type="button" id="avatar-apply-btn" onclick="applyCroppedAvatar()">✓ Apply Photo</button>`,
+      `<button type="button" class="secondary" onclick="resetAvatarCropTransform()">Reset</button>`,
+      `<button type="button" class="secondary" onclick="toggleAvatarStudio(false)">Cancel</button>`,
+      `</div></div></div>`
+    ].join("") : `<div class="avatar-studio-empty">Select a JPG, PNG, WebP, or GIF image to crop and preview here before applying.</div>`,
+    `</div>`
+  ].join("");
+}
+
+function renderLockedBannerStudioLv50(lvl) {
+  return [
+    `<div class="custom-banner-studio locked-studio" style="margin-top:0.85rem;padding:1rem;border-radius:12px;border:1px dashed var(--border);background:rgba(255,255,255,0.02);">`,
+    `<div style="display:flex;align-items:center;justify-content:space-between;gap:0.65rem;flex-wrap:wrap;margin-bottom:0.4rem;">`,
+    `<strong>✨ Level ${CUSTOM_BANNER_UNLOCK_LEVEL}+ Custom &amp; Animated Banner Studio</strong>`,
+    `<span class="cos-item-tag" style="padding:0.2rem 0.55rem;border-radius:999px;background:rgba(255,255,255,0.08);font-size:0.74rem;font-weight:700;">🔒 Unlock at Level ${CUSTOM_BANNER_UNLOCK_LEVEL}</span>`,
+    `</div>`,
+    `<p style="margin:0;font-size:0.8rem;color:var(--muted);line-height:1.5;">Upload a custom image (JPG, PNG, WebP) with interactive crop/zoom or an animated GIF / looping MP4 / WebM banner (max 4 MB). Currently <strong>Level ${lvl} / ${CUSTOM_BANNER_UNLOCK_LEVEL}</strong>.</p>`,
+    `</div>`
+  ].join("");
+}
+
 const closeProfileModal = () => {
   resetBannerCropState();
+  resetAvatarCropState();
   $("profile-modal").style.display = "none";
 };
 const switchProfileCosmeticTab = (c) => {
@@ -243,8 +621,9 @@ function renderProfileModal() {
     banners: p.equipped_banner
   };
 
+  const canUseCustomBanner = lvl >= CUSTOM_BANNER_UNLOCK_LEVEL || p.is_dev === true;
   const customBannerUrl = getCustomBannerUrl(p);
-  const customBannerCardHtml = (profileCosmeticTab === "banners" && customBannerUrl) ? [
+  const customBannerCardHtml = (profileCosmeticTab === "banners" && customBannerUrl && canUseCustomBanner) ? [
     `<button type="button" class="cos-item ${p.equipped_banner === "custom" ? "equipped" : ""}" onclick="equipCustomBanner()">`,
     `<div class="cos-item-top"><span class="cos-item-label">✨ Custom Upload</span>`,
     `<span class="cos-item-tag">${p.equipped_banner === "custom" ? "Equipped" : "Equip"}</span></div>`,
@@ -265,7 +644,11 @@ function renderProfileModal() {
     ].join("");
   }).join("");
 
-  const customBannerStudioHtml = profileCosmeticTab === "banners" ? renderCustomBannerStudio(lvl, p) : "";
+  const customBannerStudioHtml = profileCosmeticTab === "banners"
+    ? (canUseCustomBanner
+        ? String(renderCustomBannerStudio(lvl, p) || "").replace(/Level 30/gi, `Level ${CUSTOM_BANNER_UNLOCK_LEVEL}`)
+        : renderLockedBannerStudioLv50(lvl))
+    : "";
 
   const avatarHtml = p.avatar_url ? `<img src="${escapeHtml(p.avatar_url)}" alt=""/>` : escapeHtml(name[0].toUpperCase());
   const anilistRowHtml = !anilistUser
@@ -276,22 +659,25 @@ function renderProfileModal() {
     `<div class="profile-card-preview">`,
     renderProfileBannerBg(p),
     `<div class="profile-card-main"><div class="profile-identity">`,
-    `<div class="profile-avatar-wrap ${cosmeticCss("avatarFrames", p.equipped_avatar_frame)}">${avatarHtml}</div>`,
+    `<div class="profile-avatar-wrap profile-avatar-editable ${cosmeticCss("avatarFrames", p.equipped_avatar_frame)}" onclick="toggleAvatarStudio()" title="Change Profile Picture">${avatarHtml}<span class="avatar-edit-badge" aria-hidden="true">📷</span></div>`,
     `<div class="profile-name-block"><div class="profile-name-row">`,
     `<div class="pc-name ${nv.css} ${ef}" style="${nv.style}">${escapeHtml(name)}</div>`,
     `${renderTitleBadge(p, "pc-title-pill")}</div>`,
     `<div class="pc-stats">Level ${lvl} • ${xp.toLocaleString()} XP • ${p.episodes_watched || 0} Episodes Watched</div></div></div>`,
     `<div style="display:flex;gap:.45rem;flex-wrap:wrap;">`,
+    `<button type="button" class="secondary" style="font-size:.78rem;padding:.42rem .72rem;" onclick="toggleAvatarStudio()">📷 Change Picture</button>`,
     `<button type="button" class="secondary" style="font-size:.78rem;padding:.42rem .72rem;" onclick="copyUserProfileLink('${escapeHtml(supabaseUser.id)}')">🔗 Share Profile</button>`,
     `<button type="button" class="secondary" style="font-size:.78rem;padding:.42rem .78rem;" onclick="closeProfileModal();switchTab('LEADERBOARD');">🏆 Ranks</button>`,
     `</div></div>`,
     `<div class="xp-bar-box"><div class="xp-bar-labels"><span>Level ${lvl}</span>`,
     `<span>${(xp - cur).toLocaleString()} / ${(nxt - cur).toLocaleString()} XP to Lv ${lvl + 1}</span></div>`,
     `<div class="xp-bar-track"><div class="xp-bar-fill" style="width:${pct}%"></div></div></div></div>`,
+    renderAvatarStudioHtml(p),
     `<div class="profile-edit-grid"><div class="profile-field">`,
     `<label for="profile-display-name">Display Name (1–28 characters)</label>`,
     `<input type="text" id="profile-display-name" maxlength="28" value="${escapeHtml(name)}"/></div>`,
     `<button type="button" onclick="saveProfileDisplayName()">Save Name</button></div>`,
+    `<div id="profile-name-err" class="auth-name-status taken" style="margin-top:-0.35rem;"></div>`,
     `<div class="setting-row"><div><div class="setting-label">🌐 Public Profile &amp; Leaderboard Visibility</div>`,
     `<div class="setting-sub">Allow other viewers to view your profile card and rank</div></div>`,
     `<button type="button" class="secondary" onclick="toggleProfilePublic()">${p.is_public !== false ? "Public: ON" : "Public: OFF"}</button></div>`,
@@ -308,13 +694,33 @@ function renderProfileModal() {
     p.is_dev ? `<button type="button" class="secondary" onclick="closeProfileModal();openDevModal();">🛠️ Open Dev Panel</button>` : `<span></span>`,
     `<button type="button" class="secondary" onclick="signOutSupabase()">Sign Out</button></div>`
   ].join("");
+
+  if (_avatarCrop.open && _avatarCrop.img) {
+    bindAvatarCropStageEvents();
+    updateAvatarCropPreview();
+  }
 }
 
 async function saveProfileDisplayName() {
   const clean = ($("profile-display-name")?.value || "").trim().slice(0, 28);
+  const errEl = $("profile-name-err");
+  if (errEl) errEl.textContent = "";
   if (!clean) return pushToast("Display name cannot be empty.");
+
+  const check = await checkDisplayNameAvailable(clean);
+  if (!check.available) {
+    const msg = check.reason || "Name already used";
+    if (errEl) errEl.textContent = "✕ " + msg;
+    return pushToast(`⚠️ <strong>${escapeHtml(msg)}</strong>`, "levelup");
+  }
+
   const { data, error } = await supabaseClient.from("profiles").update({ display_name: clean }).eq("id", supabaseUser.id).select("*").single();
-  if (error) return pushToast("Failed to update name: " + escapeHtml(error.message));
+  if (error) {
+    const isDup = /23505|duplicate key|profiles_display_name_unique_ci/i.test(String(error.message || ""));
+    const msg = isDup ? "Name already used" : error.message;
+    if (errEl) errEl.textContent = "✕ " + msg;
+    return pushToast("Failed to update name: " + escapeHtml(msg), "levelup");
+  }
   supabaseProfile = data;
   updateAuthUI();
   renderProfileModal();
@@ -556,6 +962,58 @@ async function saveDevProfile() {
     pushToast("<strong>🛠️ Owner Dev Panel updated!</strong>");
   } catch (e) {
     pushToast(`<strong>Dev update blocked:</strong> ${escapeHtml(e.message)}`);
+  }
+}
+
+async function cleanDuplicateStorageMedia() {
+  if (!supabaseClient || !supabaseProfile?.is_dev) return;
+  const btn = $("dev-cleanup-btn");
+  const statusEl = $("dev-cleanup-status");
+  if (btn) btn.disabled = true;
+  if (statusEl) statusEl.textContent = "Scanning avatars & banner buckets for orphan/duplicate files...";
+  try {
+    const { data: targets, error } = await supabaseClient.rpc("get_storage_cleanup_targets");
+    if (error) throw error;
+    const rows = Array.isArray(targets) ? targets : [];
+    if (!rows.length) {
+      if (statusEl) statusEl.textContent = "✨ Storage is clean — 0 duplicate or orphaned photos/videos found.";
+      return pushToast("✨ Storage is already clean!");
+    }
+    const totalKb = Math.round(rows.reduce((s, r) => s + (Number(r.size_bytes) || 0), 0) / 1024);
+    const ok = window.confirm(
+      `Found ${rows.length} duplicate/orphaned media file(s) (~${totalKb.toLocaleString()} KB).\n\nDelete them permanently from Supabase Storage?`
+    );
+    if (!ok) {
+      if (statusEl) statusEl.textContent = `Cancelled — ${rows.length} file(s) (~${totalKb.toLocaleString()} KB) left untouched.`;
+      return;
+    }
+
+    const byBucket = {};
+    for (const r of rows) {
+      if (!r.bucket_id || !r.object_name) continue;
+      (byBucket[r.bucket_id] ||= []).push(r.object_name);
+    }
+
+    let deleted = 0;
+    const errors = [];
+    for (const [bucket, paths] of Object.entries(byBucket)) {
+      const { data: rem, error: remErr } = await supabaseClient.storage.from(bucket).remove(paths);
+      if (remErr) errors.push(`${bucket}: ${remErr.message}`);
+      else deleted += Array.isArray(rem) ? rem.length : paths.length;
+    }
+
+    if (errors.length) {
+      if (statusEl) statusEl.textContent = `Removed ${deleted}/${rows.length}. Errors: ${errors.join("; ")}`;
+      pushToast(`⚠️ Removed ${deleted} file(s) with some policy errors.`, "levelup");
+    } else {
+      if (statusEl) statusEl.textContent = `✅ Cleaned ${deleted} duplicate/orphan file(s) (~${totalKb.toLocaleString()} KB freed).`;
+      pushToast(`🧹 <strong>Cleaned ${deleted} media file(s)</strong> (~${totalKb.toLocaleString()} KB freed)!`);
+    }
+  } catch (err) {
+    if (statusEl) statusEl.textContent = "Error: " + (err?.message || "Cleanup failed.");
+    pushToast("⚠️ Cleanup failed: " + escapeHtml(err?.message || "Run the v1.3.1 SQL first."), "levelup");
+  } finally {
+    if (btn) btn.disabled = false;
   }
 }
 // ===== [END] 14-account.js =====
@@ -1144,7 +1602,7 @@ async function loadAnimeNewsFeed() {
   const grid = $("news-grid");
   if (!grid) return;
 
-  const cached = readStoredJson(sessionStorage, "vexin_news_cache_v3", null, "array");
+  const cached = readStoredJson(sessionStorage, "vexin_news_cache_v4", null, "array");
   if (cached?.length) {
     _cachedNewsItems = cached;
     return renderNewsGrid();
@@ -1152,11 +1610,19 @@ async function loadAnimeNewsFeed() {
 
   const releaseAnnouncements = [
     {
+      id: "vexin-v131", category: "Announcement",
+      title: "VexinStream v1.3.1 — Profile Picture Crop Studio, Unique Usernames & Lv 50 Banners",
+      excerpt: "Upload and interactively crop/zoom your own profile picture before applying, live duplicate-username protection on sign-up, and Custom & Animated Banner Studio now unlocks at Level 50.",
+      date: new Date().toISOString(), author: "VenixRyzen • Release v1.3.1",
+      image: "https://s4.anilist.co/file/anilistcdn/media/anime/banner/16498-8jpFCOcDmneX.jpg",
+      tab: "leaderboard"
+    },
+    {
       id: "vexin-v130", category: "Announcement",
       title: "VexinStream v1.3.0 — Anivexa API v2.3, Credits Hub & Expanded Guides",
       excerpt: "Adopted Anivexa v2.3 filtered episode lookups, removed dead VidSrc.cc / AniWaves / AnimeHeaven & MMani-Dub, unified Settings & Themes, added 9 detailed Guides, and launched the new Credits hub.",
-      date: new Date().toISOString(), author: "VenixRyzen • Release v1.3.0",
-      image: "https://s4.anilist.co/file/anilistcdn/media/anime/banner/16498-8jpFCOcDmneX.jpg",
+      date: new Date(Date.now() - 43200000).toISOString(), author: "VenixRyzen • Release v1.3.0",
+      image: "https://s4.anilist.co/file/anilistcdn/media/anime/banner/101922-YfZhKBUDDS6L.jpg",
       tab: "credits"
     },
     {
@@ -1217,7 +1683,7 @@ async function loadAnimeNewsFeed() {
     });
     if (dynamicNews.length) {
       _cachedNewsItems = [...releaseAnnouncements, ...dynamicNews];
-      try { sessionStorage.setItem("vexin_news_cache_v3", JSON.stringify(_cachedNewsItems)); } catch {}
+      try { sessionStorage.setItem("vexin_news_cache_v4", JSON.stringify(_cachedNewsItems)); } catch {}
       renderNewsGrid();
     }
   } catch {}
