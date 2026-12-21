@@ -813,7 +813,7 @@ function renderPublicProfileCard(p, rank) {
     `<div class="xp-bar-track"><div class="xp-bar-fill" style="width:${pct}%"></div></div></div></div>`,
     `<div><div class="label-sm" style="margin-bottom:.55rem;">✨ Equipped Loadout</div>`,
     `<div class="pub-loadout-grid">`,
-    `<div class="pub-loadout-card"><span class="pub-loadout-k">Title</span><span class="pub-loadout-v">${escapeHtml(p.custom_title?.trim() || (tObj ? `${tObj.icon || ""} ${tObj.label}` : "Newcomer"))}</span></div>`,
+    `<div class="pub-loadout-card"><span class="pub-loadout-k">Title</span><span class="pub-loadout-v">${p.custom_title?.trim() ? renderTitleBadge(p, "pc-title-pill") : escapeHtml(tObj ? `${tObj.icon || ""} ${tObj.label}` : "Newcomer")}</span></div>`,
     `<div class="pub-loadout-card"><span class="pub-loadout-k">Name Color</span><span class="pub-loadout-v ${nv.css}" style="${nv.style}">${escapeHtml(p.custom_name_color?.trim() ? "Custom Owner Palette" : (cObj?.label || "Default"))}</span></div>`,
     `<div class="pub-loadout-card"><span class="pub-loadout-k">Name Effect</span><span class="pub-loadout-v">${escapeHtml(eObj?.label || "None")}</span></div>`,
     `<div class="pub-loadout-card"><span class="pub-loadout-k">Avatar Frame</span><span class="pub-loadout-v">${escapeHtml(fObj?.label || "None")}</span></div>`,
@@ -895,6 +895,259 @@ async function loadLeaderboard(filter = "") {
   }
 }
 
+const DEV_TITLE_PRESETS = [
+  { label: "Void",      c1: "#4c1d95", c2: "#9333ea" },
+  { label: "Monarch",   c1: "#f59e0b", c2: "#dc2626" },
+  { label: "Phantom",   c1: "#06b6d4", c2: "#6366f1" },
+  { label: "Ascendant", c1: "#10b981", c2: "#38bdf8" },
+  { label: "Eclipse",   c1: "#312e81", c2: "#ec4899" },
+  { label: "Sovereign", c1: "#eab308", c2: "#f97316" },
+  { label: "Owner",     c1: "#fbbf24", c2: "#ec4899" }
+];
+
+function sanitizeDevCssColor(raw) {
+  const s = String(raw || "").trim();
+  if (/^#[0-9a-f]{6}$/i.test(s)) return s;
+  if (/^linear-gradient\(\s*90deg\s*,\s*#[0-9a-f]{6}\s*,\s*#[0-9a-f]{6}\s*\)$/i.test(s)) return s;
+  return "";
+}
+
+function getTitleContrastText(colorStr) {
+  const hexes = String(colorStr || "").match(/#[0-9a-f]{6}/gi) || [];
+  if (!hexes.length) return { fg: "#ffffff", shadow: "0 1px 2px rgba(0,0,0,0.65)" };
+  const avgLum = hexes.reduce((sum, h) => {
+    const r = parseInt(h.slice(1, 3), 16) / 255;
+    const g = parseInt(h.slice(3, 5), 16) / 255;
+    const b = parseInt(h.slice(5, 7), 16) / 255;
+    return sum + (0.299 * r + 0.587 * g + 0.114 * b);
+  }, 0) / hexes.length;
+  return avgLum > 0.68
+    ? { fg: "#0b0f19", shadow: "none" }
+    : { fg: "#ffffff", shadow: "0 1px 2px rgba(0,0,0,0.7)" };
+}
+
+window.renderTitleBadge = function (p, cls = "pc-title-pill") {
+  if (!p) return "";
+  const custom = String(p.custom_title || "").trim();
+  if (custom) {
+    const safeColor = sanitizeDevCssColor(p.custom_title_color);
+    if (safeColor) {
+      const hex = (safeColor.match(/#[0-9a-f]{6}/i) || ["#a855f7"])[0];
+      const { fg, shadow } = getTitleContrastText(safeColor);
+      return `<span class="${cls} dev-custom-title" style="background:${safeColor};color:${fg};border:1px solid rgba(255,255,255,0.25);text-shadow:${shadow};box-shadow:0 0 10px ${hex}55;font-weight:800;">${escapeHtml(custom)}</span>`;
+    }
+    return `<span class="${cls} dev-custom-title" style="background:linear-gradient(90deg,rgba(251,191,36,0.22),rgba(236,72,153,0.22));border:1px solid rgba(251,191,36,0.45);color:#fde68a;font-weight:700;">${escapeHtml(custom)}</span>`;
+  }
+  const tObj = typeof cosmeticLabel === "function" ? cosmeticLabel("titles", p.equipped_title) : null;
+  if (!tObj) return "";
+  return `<span class="${cls}">${tObj.icon ? `${escapeHtml(tObj.icon)} ` : ""}${escapeHtml(tObj.label)}</span>`;
+};
+
+let _devUsersCache = [];
+let _devTargetUser = null;
+let _devSearchTimer = null;
+
+function ensureDevModalMarkup() {
+  const modal = $("dev-modal");
+  if (!modal || modal.dataset.v133Ready) return;
+  modal.dataset.v133Ready = "1";
+  const box = modal.querySelector(".modal") || modal;
+  box.style.maxWidth = "640px";
+  box.style.width = "100%";
+  box.style.maxHeight = "90vh";
+  box.style.overflowY = "auto";
+  box.innerHTML = [
+    `<div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.8rem;">`,
+    `<h3 style="margin:0;font-size:1.1rem;">🛠️ Owner Dev Panel</h3>`,
+    `<button type="button" class="secondary" onclick="closeDevModal()">✕</button></div>`,
+
+    `<div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px;padding:.75rem;margin-bottom:.8rem;">`,
+    `<div style="font-size:.76rem;font-weight:700;color:var(--muted);margin-bottom:.45rem;">🎯 TARGET USER</div>`,
+    `<div style="display:flex;gap:.45rem;margin-bottom:.5rem;">`,
+    `<input type="text" id="dev-user-search" placeholder="Search any user by name..." oninput="scheduleDevUserSearch(this.value)" style="flex:1;"/>`,
+    `<button type="button" class="secondary" onclick="selectDevTargetUser(supabaseUser?.id)">Myself</button></div>`,
+    `<select id="dev-user-select" onchange="selectDevTargetUser(this.value)" style="width:100%;margin-bottom:.55rem;"></select>`,
+    `<div id="dev-target-preview" style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;padding:.45rem .65rem;border-radius:8px;background:rgba(0,0,0,0.28);border:1px solid var(--border);font-size:.86rem;"></div>`,
+    `</div>`,
+
+    `<div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px;padding:.75rem;margin-bottom:.8rem;">`,
+    `<div style="font-size:.76rem;font-weight:700;color:var(--muted);margin-bottom:.45rem;">🏷️ CUSTOM TITLE BAR &amp; PRESETS</div>`,
+    `<div style="display:flex;gap:.45rem;margin-bottom:.5rem;">`,
+    `<input type="text" id="dev-title-input" maxlength="32" placeholder="Any custom title (e.g. Void, Monarch, Owner)..." oninput="updateDevLivePreview()" style="flex:1;"/>`,
+    `<button type="button" class="secondary" onclick="clearDevCustomTitle()">Clear</button></div>`,
+    `<div style="display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.6rem;">`,
+    DEV_TITLE_PRESETS.map((pr, idx) => {
+      const bg = pr.c2 ? `linear-gradient(90deg, ${pr.c1}, ${pr.c2})` : pr.c1;
+      const { fg, shadow } = getTitleContrastText(bg);
+      return `<button type="button" onclick="applyDevTitlePreset(${idx})" style="padding:.25rem .6rem;border-radius:999px;font-size:.75rem;font-weight:800;border:1px solid rgba(255,255,255,0.22);background:${bg};color:${fg};text-shadow:${shadow};">${escapeHtml(pr.label)}</button>`;
+    }).join(""),
+    `</div>`,
+    `<div style="display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;font-size:.82rem;">`,
+    `<label style="display:flex;align-items:center;gap:.3rem;"><input type="checkbox" id="dev-use-title-color" onchange="updateDevLivePreview()"/> Title Color</label>`,
+    `<input type="color" id="dev-title-color-1" value="#4c1d95" oninput="enableDevTitleColor();updateDevLivePreview()"/>`,
+    `<label style="display:flex;align-items:center;gap:.3rem;"><input type="checkbox" id="dev-title-use-gradient" onchange="enableDevTitleColor();updateDevLivePreview()"/> Gradient</label>`,
+    `<input type="color" id="dev-title-color-2" value="#9333ea" oninput="enableDevTitleColor(true);updateDevLivePreview()"/>`,
+    `</div></div>`,
+
+    `<div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px;padding:.75rem;margin-bottom:.8rem;">`,
+    `<div style="font-size:.76rem;font-weight:700;color:var(--muted);margin-bottom:.45rem;">🎁 GIFT XP TO SELECTED USER</div>`,
+    `<div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.5rem;">`,
+    `<input type="number" id="dev-gift-xp-input" value="500" step="50" style="width:120px;"/>`,
+    `<button type="button" onclick="grantDevXpToTarget()">🎁 Gift XP</button>`,
+    [100, 500, 1000, 5000, 25000].map((amt) =>
+      `<button type="button" class="secondary" style="font-size:.75rem;padding:.3rem .55rem;" onclick="grantDevXpToTarget(${amt})">+${amt.toLocaleString()}</button>`
+    ).join(""),
+    `</div>`,
+    `<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin-top:.55rem;">`,
+    `<div><label style="font-size:.72rem;color:var(--muted);">Exact XP</label><input type="number" id="dev-xp-input" min="0" oninput="syncDevLevelFromXp();updateDevLivePreview()" style="width:100%;"/></div>`,
+    `<div><label style="font-size:.72rem;color:var(--muted);">Level</label><input type="number" id="dev-level-input" min="1" oninput="syncDevXpFromLevel();updateDevLivePreview()" style="width:100%;"/></div>`,
+    `<div><label style="font-size:.72rem;color:var(--muted);">Episodes</label><input type="number" id="dev-eps-input" min="0" style="width:100%;"/></div>`,
+    `</div></div>`,
+
+    `<div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px;padding:.75rem;margin-bottom:.85rem;">`,
+    `<div style="font-size:.76rem;font-weight:700;color:var(--muted);margin-bottom:.45rem;">🎨 CUSTOM NAME COLOR</div>`,
+    `<div style="display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;font-size:.82rem;">`,
+    `<label style="display:flex;align-items:center;gap:.3rem;"><input type="checkbox" id="dev-use-custom-color" onchange="updateDevLivePreview()"/> Name Color</label>`,
+    `<input type="color" id="dev-color-1" value="#fbbf24" oninput="updateDevLivePreview()"/>`,
+    `<label style="display:flex;align-items:center;gap:.3rem;"><input type="checkbox" id="dev-use-gradient" onchange="updateDevLivePreview()"/> Gradient</label>`,
+    `<input type="color" id="dev-color-2" value="#ec4899" oninput="updateDevLivePreview()"/>`,
+    `<button type="button" class="secondary" style="font-size:.74rem;padding:.24rem .5rem;" onclick="setDevColorPreset('#fbbf24','#ec4899')">Gold/Pink</button>`,
+    `<button type="button" class="secondary" style="font-size:.74rem;padding:.24rem .5rem;" onclick="setDevColorPreset('#38bdf8','#a855f7')">Cyber</button>`,
+    `</div></div>`,
+
+    `<div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap;">`,
+    `<button type="button" id="dev-cleanup-btn" class="secondary" style="font-size:.78rem;" onclick="cleanDuplicateStorageMedia()">🧹 Clean Orphan Media</button>`,
+    `<div style="display:flex;gap:.5rem;"><button type="button" class="secondary" onclick="closeDevModal()">Cancel</button>`,
+    `<button type="button" id="dev-save-btn" onclick="saveDevProfile()">💾 Save Changes</button></div></div>`,
+    `<div id="dev-cleanup-status" style="font-size:.75rem;color:var(--muted);margin-top:.45rem;"></div>`
+  ].join("");
+}
+
+function populateDevFormForUser(p) {
+  if (!p) return;
+  _devTargetUser = p;
+  const xp = Number(p.xp) || 0;
+  const nameHex = (p.custom_name_color || "").match(/#[0-9a-f]{6}/gi) || [];
+  const titleHex = (p.custom_title_color || "").match(/#[0-9a-f]{6}/gi) || [];
+  $("dev-xp-input").value = xp;
+  $("dev-level-input").value = levelFromXp(xp);
+  $("dev-eps-input").value = Number(p.episodes_watched) || 0;
+  $("dev-title-input").value = p.custom_title || "";
+  $("dev-use-title-color").checked = titleHex.length > 0;
+  $("dev-title-color-1").value = titleHex[0] || "#4c1d95";
+  $("dev-title-use-gradient").checked = titleHex.length > 1;
+  $("dev-title-color-2").value = titleHex[1] || "#9333ea";
+  $("dev-use-custom-color").checked = nameHex.length > 0;
+  $("dev-color-1").value = nameHex[0] || "#fbbf24";
+  $("dev-use-gradient").checked = nameHex.length > 1;
+  $("dev-color-2").value = nameHex[1] || "#ec4899";
+  if ($("dev-user-select")) $("dev-user-select").value = p.id;
+  updateDevLivePreview();
+}
+
+function renderDevUserOptions() {
+  const sel = $("dev-user-select");
+  if (!sel) return;
+  const list = _devUsersCache.length ? _devUsersCache : (supabaseProfile ? [supabaseProfile] : []);
+  sel.innerHTML = list.map((u) => {
+    const isMe = u.id === supabaseUser?.id;
+    const lvl = levelFromXp(Number(u.xp) || 0);
+    const titleTag = u.custom_title ? ` • [${u.custom_title}]` : "";
+    return `<option value="${escapeHtml(u.id)}">${escapeHtml(u.display_name || "Viewer")}${isMe ? " (You)" : ""} — Lv ${lvl} (${(Number(u.xp) || 0).toLocaleString()} XP)${escapeHtml(titleTag)}</option>`;
+  }).join("");
+  if (_devTargetUser && list.some((u) => u.id === _devTargetUser.id)) sel.value = _devTargetUser.id;
+}
+
+async function loadDevUsersList(query = "") {
+  if (!supabaseClient || !supabaseProfile?.is_dev) return;
+  try {
+    let rows = [];
+    const { data, error } = await supabaseClient.rpc("dev_search_profiles", { p_query: query });
+    if (!error && Array.isArray(data)) {
+      rows = data;
+    } else {
+      const f = query ? `display_name=ilike.*${encodeURIComponent(query)}*&` : "";
+      rows = await fetchProfilesRest(`${f}order=xp.desc&limit=40`);
+    }
+    if (!query && supabaseProfile && !rows.some((r) => r.id === supabaseProfile.id)) {
+      rows = [supabaseProfile, ...rows];
+    }
+    _devUsersCache = rows;
+    renderDevUserOptions();
+    if (!_devTargetUser || (query && rows.length && !rows.some((r) => r.id === _devTargetUser.id))) {
+      populateDevFormForUser(rows[0] || supabaseProfile);
+    }
+  } catch {}
+}
+
+function scheduleDevUserSearch(q) {
+  clearTimeout(_devSearchTimer);
+  _devSearchTimer = setTimeout(() => loadDevUsersList((q || "").trim()), 260);
+}
+
+function selectDevTargetUser(uid) {
+  if (!uid) return;
+  const found = _devUsersCache.find((u) => u.id === uid) || (uid === supabaseUser?.id ? supabaseProfile : null);
+  if (found) populateDevFormForUser(found);
+}
+
+function getDevFormTitleColor() {
+  if (!$("dev-use-title-color")?.checked) return null;
+  return $("dev-title-use-gradient")?.checked
+    ? `linear-gradient(90deg, ${$("dev-title-color-1").value}, ${$("dev-title-color-2").value})`
+    : $("dev-title-color-1").value;
+}
+
+function getDevFormNameColor() {
+  if (!$("dev-use-custom-color")?.checked) return null;
+  return $("dev-use-gradient")?.checked
+    ? `linear-gradient(90deg, ${$("dev-color-1").value}, ${$("dev-color-2").value})`
+    : $("dev-color-1").value;
+}
+
+function updateDevLivePreview() {
+  const el = $("dev-target-preview");
+  const base = _devTargetUser || supabaseProfile;
+  if (!el || !base) return;
+  const draft = {
+    ...base,
+    xp: Math.max(0, parseInt($("dev-xp-input")?.value, 10) || 0),
+    custom_title: ($("dev-title-input")?.value || "").trim() || null,
+    custom_title_color: getDevFormTitleColor(),
+    custom_name_color: getDevFormNameColor()
+  };
+  const nv = getCustomNameVisuals(draft);
+  const ef = cosmeticCss("nameEffects", draft.equipped_name_effect);
+  el.innerHTML = [
+    `<span style="font-size:.72rem;color:var(--muted);">Preview:</span>`,
+    `<span class="up-level">Lv ${levelFromXp(draft.xp)}</span>`,
+    `<span class="up-name ${nv.css} ${ef}" style="${nv.style}">${escapeHtml(draft.display_name || "Viewer")}</span>`,
+    renderTitleBadge(draft, "pc-title-pill")
+  ].join("");
+}
+
+function enableDevTitleColor(gradient = false) {
+  if ($("dev-use-title-color")) $("dev-use-title-color").checked = true;
+  if (gradient && $("dev-title-use-gradient")) $("dev-title-use-gradient").checked = true;
+}
+
+function applyDevTitlePreset(idx) {
+  const pr = DEV_TITLE_PRESETS[idx];
+  if (!pr) return;
+  $("dev-title-input").value = pr.label;
+  $("dev-use-title-color").checked = true;
+  $("dev-title-color-1").value = pr.c1;
+  $("dev-title-use-gradient").checked = Boolean(pr.c2);
+  if (pr.c2) $("dev-title-color-2").value = pr.c2;
+  updateDevLivePreview();
+}
+
+function clearDevCustomTitle() {
+  $("dev-title-input").value = "";
+  $("dev-use-title-color").checked = false;
+  updateDevLivePreview();
+}
+
 function openDevModal() {
   if (!supabaseUser || !supabaseProfile) {
     pushToast("<strong>Sign in first</strong> to open the Dev Panel.");
@@ -907,18 +1160,12 @@ function openDevModal() {
     pushToast("<strong>Unauthorized:</strong> the Dev Panel is limited to verified developer accounts.");
     return;
   }
-  const p = supabaseProfile;
-  const xp = Number(p.xp) || 0;
-  const hex = (p.custom_name_color || "").match(/#[0-9a-f]{6}/gi) || [];
-  $("dev-xp-input").value = xp;
-  $("dev-level-input").value = levelFromXp(xp);
-  $("dev-eps-input").value = Number(p.episodes_watched) || 0;
-  $("dev-title-input").value = p.custom_title || "";
-  $("dev-use-custom-color").checked = hex.length > 0;
-  $("dev-color-1").value = hex[0] || "#fbbf24";
-  $("dev-use-gradient").checked = hex.length > 1;
-  $("dev-color-2").value = hex[1] || "#ec4899";
+  ensureDevModalMarkup();
+  if ($("dev-user-search")) $("dev-user-search").value = "";
+  _devTargetUser = supabaseProfile;
+  populateDevFormForUser(supabaseProfile);
   $("dev-modal").style.display = "flex";
+  loadDevUsersList("");
 }
 
 const closeDevModal = () => { $("dev-modal").style.display = "none"; };
@@ -927,39 +1174,75 @@ const syncDevXpFromLevel = () => { $("dev-xp-input").value = Math.pow(Math.max(1
 const addDevXp = (d) => {
   $("dev-xp-input").value = Math.max(0, parseInt($("dev-xp-input").value, 10) || 0) + d;
   syncDevLevelFromXp();
+  updateDevLivePreview();
 };
 const setDevLevel = (l) => {
   $("dev-level-input").value = l;
   syncDevXpFromLevel();
+  updateDevLivePreview();
 };
 const setDevColorPreset = (c1, c2) => {
   $("dev-use-custom-color").checked = true;
   $("dev-color-1").value = c1;
   $("dev-use-gradient").checked = Boolean(c2);
   if (c2) $("dev-color-2").value = c2;
+  updateDevLivePreview();
 };
+
+function syncUpdatedDevProfileLocal(updated) {
+  if (!updated?.id) return;
+  if (updated.id === supabaseUser?.id) supabaseProfile = updated;
+  const idx = _devUsersCache.findIndex((u) => u.id === updated.id);
+  if (idx !== -1) _devUsersCache[idx] = updated;
+  const lbIdx = leaderboardCache.findIndex((u) => u.id === updated.id);
+  if (lbIdx !== -1) leaderboardCache[lbIdx] = updated;
+  _devTargetUser = updated;
+  renderDevUserOptions();
+  populateDevFormForUser(updated);
+  updateAuthUI();
+  if (currentTab === "LEADERBOARD") loadLeaderboard();
+}
+
+async function grantDevXpToTarget(quickAmount = null) {
+  if (!supabaseClient || !supabaseProfile?.is_dev) return;
+  const target = _devTargetUser || supabaseProfile;
+  const delta = quickAmount !== null ? quickAmount : parseInt($("dev-gift-xp-input")?.value, 10);
+  if (!Number.isFinite(delta) || delta === 0) return pushToast("Enter a non-zero XP amount to gift.");
+  try {
+    const { data, error } = await supabaseClient.rpc("dev_grant_xp", {
+      p_target_user_id: target.id,
+      p_xp_delta: delta
+    });
+    if (error) throw error;
+    if (data) syncUpdatedDevProfileLocal(data);
+    const sign = delta > 0 ? "+" : "";
+    pushToast(`🎁 <strong>${sign}${delta.toLocaleString()} XP</strong> sent to <strong>${escapeHtml(target.display_name || "User")}</strong> (Lv ${levelFromXp(data?.xp || 0)})!`);
+  } catch (e) {
+    pushToast(`<strong>XP gift blocked:</strong> ${escapeHtml(e.message)}`);
+  }
+}
 
 async function saveDevProfile() {
   if (!supabaseClient || !supabaseUser) return;
+  const target = _devTargetUser || supabaseProfile;
   const xp = Math.max(0, parseInt($("dev-xp-input").value, 10) || 0);
   const eps = Math.max(0, parseInt($("dev-eps-input").value, 10) || 0);
   const title = $("dev-title-input").value.trim() || null;
-  const color = $("dev-use-custom-color").checked
-    ? ($("dev-use-gradient").checked ? `linear-gradient(90deg, ${$("dev-color-1").value}, ${$("dev-color-2").value})` : $("dev-color-1").value)
-    : null;
+  const titleColor = getDevFormTitleColor();
+  const nameColor = getDevFormNameColor();
   try {
     const { data, error } = await supabaseClient.rpc("dev_update_profile", {
+      p_target_user_id: target.id,
       p_xp: xp,
       p_episodes_watched: eps,
       p_custom_title: title,
-      p_custom_name_color: color
+      p_custom_title_color: titleColor,
+      p_custom_name_color: nameColor
     });
     if (error) throw error;
-    if (data) supabaseProfile = data;
-    updateAuthUI();
-    if (currentTab === "LEADERBOARD") loadLeaderboard();
+    if (data) syncUpdatedDevProfileLocal(data);
     closeDevModal();
-    pushToast("<strong>🛠️ Owner Dev Panel updated!</strong>");
+    pushToast(`<strong>🛠️ Updated ${escapeHtml(target.display_name || "profile")}!</strong>`);
   } catch (e) {
     pushToast(`<strong>Dev update blocked:</strong> ${escapeHtml(e.message)}`);
   }
@@ -1602,13 +1885,21 @@ async function loadAnimeNewsFeed() {
   const grid = $("news-grid");
   if (!grid) return;
 
-  const cached = readStoredJson(sessionStorage, "vexin_news_cache_v5", null, "array");
+  const cached = readStoredJson(sessionStorage, "vexin_news_cache_v6", null, "array");
   if (cached?.length) {
     _cachedNewsItems = cached;
     return renderNewsGrid();
   }
 
   const releaseAnnouncements = [
+    {
+      id: "vexin-v133", category: "Announcement",
+      title: "VexinStream v1.3.3 — Multi-User Owner Dev Panel, Colored Titles & Sidebar Icon Fix",
+      excerpt: "Owners can now pick any user to assign custom colored or gradient titles (including Void, Monarch, Phantom & Ascendant presets), gift XP directly to other viewers, and the sidebar Install button now renders a clean icon.",
+      date: new Date().toISOString(), author: "VenixRyzen • Release v1.3.3",
+      image: "https://s4.anilist.co/file/anilistcdn/media/anime/banner/16498-8jpFCOcDmneX.jpg",
+      tab: "leaderboard"
+    },
     {
       id: "vexin-v132", category: "Announcement",
       title: "VexinStream v1.3.2 — Decluttered Header, Protected Level Badges & Smooth Rail Drawer",
@@ -1691,7 +1982,7 @@ async function loadAnimeNewsFeed() {
     });
     if (dynamicNews.length) {
       _cachedNewsItems = [...releaseAnnouncements, ...dynamicNews];
-      try { sessionStorage.setItem("vexin_news_cache_v5", JSON.stringify(_cachedNewsItems)); } catch {}
+      try { sessionStorage.setItem("vexin_news_cache_v6", JSON.stringify(_cachedNewsItems)); } catch {}
       renderNewsGrid();
     }
   } catch {}

@@ -355,12 +355,28 @@
   // --------------------------------------------------------------------------
   // 3. PWA / SMART-TV INSTALL MODAL
   // --------------------------------------------------------------------------
+  const INSTALL_ICON_SVG = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`;
+
+  function syncInstallButtonIcon(installReady = false) {
+    const btn = document.getElementById("tv-install-btn");
+    if (!btn) return;
+    const isRail = btn.classList.contains("rail-btn") || Boolean(btn.closest(".side-rail, .rail-nav, aside"));
+    if (isRail) {
+      const lblClass = document.querySelector(".rail-btn span")?.className || "";
+      const lblText = installReady ? "Install" : "App";
+      btn.innerHTML = `${INSTALL_ICON_SVG}<span${lblClass ? ` class="${lblClass}"` : ""}>${lblText}</span>`;
+      btn.title = installReady ? "Install VexinStream App" : "Install on TV & Mobile";
+      btn.setAttribute("aria-label", btn.title);
+    } else if (installReady) {
+      btn.textContent = "📲 Install App";
+    }
+  }
+
   let savedInstallPrompt = null;
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
     savedInstallPrompt = e;
-    const btn = document.getElementById("tv-install-btn");
-    if (btn) btn.textContent = "📲 Install App";
+    syncInstallButtonIcon(true);
   });
 
   window.openTvInstallModal = async function () {
@@ -424,6 +440,7 @@
     const savedPref = localStorage.getItem("vexin_tv_mode");
     const autoDetected = TV_UA_RE.test(navigator.userAgent || "");
     applyTvModeState(savedPref !== null ? savedPref === "1" : autoDetected, false);
+    syncInstallButtonIcon(Boolean(savedInstallPrompt));
     initDpadNavigation();
   });
 })();
