@@ -1602,7 +1602,7 @@ async function loadAnimeNewsFeed() {
   const grid = $("news-grid");
   if (!grid) return;
 
-  const cached = readStoredJson(sessionStorage, "vexin_news_cache_v4", null, "array");
+  const cached = readStoredJson(sessionStorage, "vexin_news_cache_v5", null, "array");
   if (cached?.length) {
     _cachedNewsItems = cached;
     return renderNewsGrid();
@@ -1610,11 +1610,19 @@ async function loadAnimeNewsFeed() {
 
   const releaseAnnouncements = [
     {
+      id: "vexin-v132", category: "Announcement",
+      title: "VexinStream v1.3.2 — Decluttered Header, Protected Level Badges & Smooth Rail Drawer",
+      excerpt: "Consolidated duplicate Install buttons into a single compact button, fixed Level badge clipping on smaller laptop screens, and added a smooth bottom-sliding More drawer animation with an upward-pointing close chevron.",
+      date: new Date().toISOString(), author: "VenixRyzen • Release v1.3.2",
+      image: "https://s4.anilist.co/file/anilistcdn/media/anime/banner/16498-8jpFCOcDmneX.jpg",
+      tab: "home"
+    },
+    {
       id: "vexin-v131", category: "Announcement",
       title: "VexinStream v1.3.1 — Profile Picture Crop Studio, Unique Usernames & Lv 50 Banners",
       excerpt: "Upload and interactively crop/zoom your own profile picture before applying, live duplicate-username protection on sign-up, and Custom & Animated Banner Studio now unlocks at Level 50.",
-      date: new Date().toISOString(), author: "VenixRyzen • Release v1.3.1",
-      image: "https://s4.anilist.co/file/anilistcdn/media/anime/banner/16498-8jpFCOcDmneX.jpg",
+      date: new Date(Date.now() - 43200000).toISOString(), author: "VenixRyzen • Release v1.3.1",
+      image: "https://s4.anilist.co/file/anilistcdn/media/anime/banner/101922-YfZhKBUDDS6L.jpg",
       tab: "leaderboard"
     },
     {
@@ -1683,7 +1691,7 @@ async function loadAnimeNewsFeed() {
     });
     if (dynamicNews.length) {
       _cachedNewsItems = [...releaseAnnouncements, ...dynamicNews];
-      try { sessionStorage.setItem("vexin_news_cache_v4", JSON.stringify(_cachedNewsItems)); } catch {}
+      try { sessionStorage.setItem("vexin_news_cache_v5", JSON.stringify(_cachedNewsItems)); } catch {}
       renderNewsGrid();
     }
   } catch {}

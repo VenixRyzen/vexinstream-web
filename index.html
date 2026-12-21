@@ -77,20 +77,27 @@
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       </button>
 
-      <button class="rail-item" id="rail-more-btn" onclick="toggleRailMoreDrawer()" title="More" aria-expanded="false">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
-      </button>
+      <div class="rail-more-group">
+        <div id="rail-more-drawer" class="rail-more-drawer" hidden>
+          <div class="rail-more-drawer-inner">
+            <button class="rail-item" data-tab="watchlist" onclick="switchTab('watchlist')" title="My List">
+              <span class="rail-indicator"></span>
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+            </button>
+            <button class="rail-item" onclick="toggleTvMode && toggleTvMode()" title="TV Mode">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="13" rx="2"/><path d="M17 2l-5 5-5-5"/></svg>
+            </button>
+            <button class="rail-item" id="tv-install-btn" onclick="openTvInstallModal()" title="Install on TV / Mobile">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </button>
+            <button class="rail-item" id="rail-dev-btn" style="display:none;" onclick="openDevModal && openDevModal()" title="Dev Panel">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>
+            </button>
+          </div>
+        </div>
 
-      <div id="rail-more-drawer" class="rail-more-drawer" hidden>
-        <button class="rail-item" data-tab="watchlist" onclick="switchTab('watchlist')" title="My List">
-          <span class="rail-indicator"></span>
-          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-        </button>
-        <button class="rail-item" onclick="toggleTvMode && toggleTvMode()" title="TV Mode">
-          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="13" rx="2"/><path d="M17 2l-5 5-5-5"/></svg>
-        </button>
-        <button class="rail-item" id="rail-dev-btn" style="display:none;" onclick="openDevModal && openDevModal()" title="Dev Panel">
-          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>
+        <button class="rail-item" id="rail-more-btn" onclick="toggleRailMoreDrawer()" title="More / Less" aria-expanded="false" aria-controls="rail-more-drawer">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
         </button>
       </div>
     </div>
@@ -122,11 +129,10 @@
               <button type="button" class="lang-opt active" id="lang-en-btn" onclick="updateTitleLang('ENGLISH')">EN</button>
               <button type="button" class="lang-opt" id="lang-jp-btn" onclick="updateTitleLang('ROMAJI')">JP</button>
             </div>
-            <button class="install-btn" id="header-install-btn" onclick="triggerInstallPWA()">📲 Install</button>
+            <button class="install-btn" id="header-install-btn" onclick="triggerInstallPWA()" title="Install VexinStream App">📲<span class="install-btn-label"> Install</span></button>
             <button class="secondary hide-xs" id="maturity-pill-btn" onclick="switchTab('settings')" title="Content Maturity Filter">🛡️ SFW</button>
-            <button class="secondary icon-btn" onclick="switchTab('settings')" title="Settings &amp; Themes">⚙️</button>
-            <button type="button" class="secondary hide-xs" id="tv-mode-btn" onclick="toggleTvMode()" title="Toggle TV D-Pad Remote Mode">📺 TV Mode</button>
-            <button type="button" class="secondary hide-xs" id="tv-install-btn" onclick="openTvInstallModal()" title="Install VexinStream on TV or Mobile">📲 TV / App</button>
+            <button class="secondary icon-btn header-settings-btn" onclick="switchTab('settings')" title="Settings &amp; Themes">⚙️</button>
+            <button type="button" class="secondary hide-md" id="tv-mode-btn" onclick="toggleTvMode()" title="Toggle TV D-Pad Remote Mode">📺 TV</button>
             <button class="signin-cta" id="auth-btn" onclick="handleAuthButtonClick()">SIGN IN</button>
           </div>
         </div>
@@ -376,8 +382,8 @@
         <div class="announce-left">
           <span class="announce-bolt">⚡</span>
           <div>
-            <div class="announce-kicker">VEXINSTREAM v1.3.1 • AVATAR CROP STUDIO &amp; USERNAME PROTECTION</div>
-            <div class="announce-text">Upload &amp; crop your custom <strong>Profile Picture</strong> with pan/zoom inside Profile &amp; Cosmetics, live <strong>Username Availability</strong> check on sign-up, and <strong>Custom Banner Studio</strong> now unlocks at <strong>Level 50</strong>!</div>
+            <div class="announce-kicker">VEXINSTREAM v1.3.2 • CLEANER HEADER &amp; SMOOTH SIDEBAR</div>
+            <div class="announce-text">Decluttered top header with a single compact <strong>Install</strong> button, protected <strong>Level Badges</strong> on laptops &amp; smaller monitors, and a smooth animated sidebar <strong>More</strong> drawer.</div>
           </div>
         </div>
         <div style="display:flex;gap:0.4rem;align-items:center;">

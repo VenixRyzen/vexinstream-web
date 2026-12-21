@@ -1,7 +1,8 @@
 /* ==========================================================================
    VexinStream — Obsidian Surface System, Liquid Navigation,
    Alternating Schedule Timeline, Ranked Trending, News Search,
-   Guides, Unified Settings, Credits Hub, Avatar Crop Studio & 3D Dice
+   Guides, Unified Settings, Credits Hub, Avatar Crop Studio,
+   Responsive Header & Smooth Rail More Drawer
    Extends styles.css. Append-only: never redefine theme tokens owned there.
    ========================================================================== */
 
@@ -1478,4 +1479,236 @@ body.lite-fx .card .card-play-circle {
   display: flex;
   flex-wrap: wrap;
   gap: 0.45rem;
+}
+
+/* --------------------------------------------------------------------------
+   14. HEADER DECLUTTER, LEVEL-BADGE PROTECTION & SMOOTH RAIL MORE DRAWER
+   -------------------------------------------------------------------------- */
+.header-inner {
+  min-width: 0;
+  max-width: 100%;
+  gap: 0.6rem !important;
+}
+
+.header-top-row {
+  min-width: 0;
+  max-width: 100%;
+  gap: 0.55rem !important;
+}
+
+.brand-group {
+  min-width: 0;
+  flex-shrink: 1;
+}
+
+.search-box {
+  min-width: 140px;
+  flex: 1 1 190px;
+  max-width: 340px;
+}
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 0.38rem !important;
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.nav-right > button,
+.nav-right .install-btn {
+  padding: 0.34rem 0.6rem !important;
+  font-size: 0.77rem !important;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+#header-install-btn {
+  padding: 0.32rem 0.58rem !important;
+  font-size: 0.75rem !important;
+}
+
+/* Keep avatar and Level badge 100% visible on smaller monitors/laptops; truncate only username */
+#auth-btn {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 0.38rem;
+  flex-shrink: 0 !important;
+  max-width: clamp(136px, 24vw, 248px);
+  padding: 0.28rem 0.62rem 0.28rem 0.36rem !important;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+#auth-btn > * {
+  flex-shrink: 0;
+}
+
+#auth-btn .auth-name,
+#auth-btn .nav-user-name,
+#auth-btn .user-name,
+#auth-btn > span:nth-child(2):not(:last-child) {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+#auth-btn img,
+#auth-btn .auth-avatar,
+#auth-btn .nav-avatar,
+#auth-btn .lvl-badge,
+#auth-btn .auth-lvl,
+#auth-btn .nav-lvl,
+#auth-btn > :last-child {
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+}
+
+@media (max-width: 1320px) {
+  .hide-md {
+    display: none !important;
+  }
+}
+
+@media (max-width: 1200px) {
+  #header-install-btn .install-btn-label {
+    display: none;
+  }
+  #header-install-btn {
+    padding: 0.34rem 0.48rem !important;
+  }
+}
+
+@media (max-width: 1120px) {
+  .brand-group .creator-pill {
+    display: none !important;
+  }
+  .header-settings-btn {
+    display: none !important;
+  }
+}
+
+@media (max-width: 960px) {
+  #maturity-pill-btn {
+    display: none !important;
+  }
+  #auth-btn {
+    max-width: clamp(124px, 34vw, 210px);
+  }
+}
+
+/* Smooth GPU-optimized Rail More Drawer + Bottom-Sliding Rotating Chevron */
+.rail-top {
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+}
+
+.rail-top::-webkit-scrollbar {
+  display: none;
+}
+
+.rail-more-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.rail-more-drawer,
+.rail-more-drawer[hidden] {
+  display: grid !important;
+  grid-template-rows: 0fr;
+  width: 100%;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    grid-template-rows 0.28s var(--ease-liquid),
+    opacity 0.2s ease,
+    visibility 0s linear 0.28s;
+}
+
+.rail-more-drawer:not([hidden]),
+.rail-more-drawer.open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    grid-template-rows 0.3s var(--ease-liquid),
+    opacity 0.22s ease 0.04s,
+    visibility 0s linear 0s;
+}
+
+.rail-more-drawer-inner {
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  padding-bottom: 0;
+  transition: padding-bottom 0.28s var(--ease-liquid);
+}
+
+.rail-more-drawer:not([hidden]) .rail-more-drawer-inner,
+.rail-more-drawer.open .rail-more-drawer-inner {
+  padding-bottom: 0.35rem;
+}
+
+.rail-more-drawer .rail-item {
+  opacity: 0;
+  transform: translateY(-6px);
+  transition:
+    transform 0.26s var(--ease-liquid),
+    opacity 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease !important;
+}
+
+.rail-more-drawer:not([hidden]) .rail-item,
+.rail-more-drawer.open .rail-item {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+#rail-more-btn svg {
+  transition: transform 0.28s var(--ease-liquid);
+  will-change: transform;
+}
+
+#rail-more-btn[aria-expanded="true"] svg,
+.rail-more-drawer:not([hidden]) + #rail-more-btn svg,
+.rail-more-drawer.open + #rail-more-btn svg {
+  transform: rotate(180deg);
+}
+
+@media (max-height: 780px) {
+  .side-rail .rail-top {
+    gap: 0.2rem;
+  }
+  .side-rail .rail-item {
+    width: 38px;
+    height: 38px;
+  }
+}
+
+body.lite-fx .rail-more-drawer,
+body.lite-fx .rail-more-drawer-inner,
+body.lite-fx .rail-more-drawer .rail-item,
+body.lite-fx #rail-more-btn svg {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rail-more-drawer,
+  .rail-more-drawer-inner,
+  .rail-more-drawer .rail-item,
+  #rail-more-btn svg {
+    transition: none !important;
+  }
 }
