@@ -248,18 +248,83 @@
   backdrop-filter: blur(6px);
 }
 
-.vshop-card-owned-tag {
+.vshop-card-owned-tag,
+.vshop-card-wave-tag {
   position: absolute;
   top: 0.65rem;
   right: 0.7rem;
   z-index: 6;
-  font-size: 0.64rem;
+  font-size: 0.62rem;
   font-weight: 900;
   padding: 0.18rem 0.52rem;
   border-radius: 6px;
-  background: rgba(16, 185, 129, 0.2);
-  border: 1px solid rgba(16, 185, 129, 0.45);
+  backdrop-filter: blur(6px);
+}
+
+.vshop-card-owned-tag {
+  background: rgba(16, 185, 129, 0.22);
+  border: 1px solid rgba(16, 185, 129, 0.48);
   color: #6ee7b7;
+}
+
+.vshop-card-wave-tag.is-new {
+  background: rgba(168, 85, 247, 0.28);
+  border: 1px solid rgba(192, 132, 252, 0.6);
+  color: #f3e8ff;
+}
+
+.vshop-card-wave-tag.is-leaving {
+  background: rgba(245, 158, 11, 0.24);
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  color: #fde68a;
+}
+
+.vshop-card-wave-tag.is-special {
+  background: linear-gradient(90deg, rgba(251, 191, 36, 0.28), rgba(236, 72, 153, 0.28));
+  border: 1px solid rgba(251, 191, 36, 0.65);
+  color: #fef08a;
+}
+
+.vshop-card.is-equipped-card {
+  border-color: rgba(16, 185, 129, 0.65);
+  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.3), 0 14px 30px rgba(0, 0, 0, 0.4);
+}
+
+.vshop-card.is-locked-card {
+  opacity: 0.74;
+}
+
+.vshop-card.is-locked-card:hover {
+  opacity: 0.95;
+}
+
+.vlocker-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.55rem;
+  margin: 0.8rem 0;
+}
+
+.vlocker-slot-pill {
+  padding: 0.55rem 0.7rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.vlocker-slot-pill small {
+  display: block;
+  font-size: 0.66rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+  margin-bottom: 0.2rem;
+}
+
+.vlocker-slot-pill strong {
+  font-size: 0.82rem;
+  color: #f8fafc;
 }
 
 .vshop-card-body {
@@ -707,31 +772,42 @@
 /* ==========================================================================
    4. MONTHLY SHOP BANNERS, NAME COLORS & NAME EFFECTS
    ========================================================================== */
-.pbn-glacier-rift       { background: radial-gradient(circle at 80% 20%, #38bdf8, transparent 50%), linear-gradient(135deg, #082f49, #1e3a8a, #0f172a); }
-.pbn-velvet-eclipse     { background: radial-gradient(circle at 85% 30%, #e11d48, transparent 48%), linear-gradient(135deg, #2a0714, #500724, #0c0a09); }
-.pbn-sakura-shrine      { background: radial-gradient(circle at 75% 20%, #f472b6, transparent 52%), linear-gradient(135deg, #3b0764, #831843, #1e1b4b); }
-.pbn-cyber-grid         { background: repeating-linear-gradient(90deg, rgba(6,182,212,0.14) 0 1px, transparent 1px 28px), linear-gradient(135deg, #042f2e, #0f172a, #4c0519); }
-.pbn-spirit-grove       { background: radial-gradient(circle at 25% 20%, #10b981, transparent 55%), linear-gradient(135deg, #022c22, #064e3b, #0f172a); }
-.pbn-golden-horizon     { background: radial-gradient(circle at 80% 20%, #f59e0b, transparent 55%), linear-gradient(135deg, #451a03, #7c2d12, #1c1917); }
-.pbn-biolum-depths      { background: radial-gradient(circle at 70% 75%, #22d3ee, transparent 52%), linear-gradient(135deg, #020617, #0c4a6e, #1e1b4b); }
-.pbn-thunder-peak       { background: radial-gradient(circle at 78% 18%, #818cf8, transparent 52%), linear-gradient(135deg, #0f172a, #312e81, #1e1b4b); }
-.pbn-astral-observatory { background: radial-gradient(circle at 30% 25%, #c084fc, transparent 50%), linear-gradient(135deg, #090d24, #2e1065, #172554); }
-.pbn-void-cathedral     { background: radial-gradient(circle at 75% 40%, #9333ea, transparent 50%), linear-gradient(135deg, #05020a, #2e1065, #090514); }
-.pbn-obsidian-forge     { background: radial-gradient(circle at 80% 85%, #f97316, transparent 52%), linear-gradient(135deg, #0c0a09, #431407, #1c1917); }
-.pbn-solstice-aurora    { background: linear-gradient(125deg, #0c4a6e, #4c1d95 45%, #831843 75%, #115e59); }
+.pbn-glacier-rift       { background: radial-gradient(circle at 80% 20%, #38bdf8, transparent 50%), linear-gradient(135deg, #082f49, #1e3a8a, #0f172a) !important; }
+.pbn-velvet-eclipse     { background: radial-gradient(circle at 85% 30%, #e11d48, transparent 48%), linear-gradient(135deg, #2a0714, #500724, #0c0a09) !important; }
+.pbn-sakura-shrine      { background: radial-gradient(circle at 75% 20%, #f472b6, transparent 52%), linear-gradient(135deg, #3b0764, #831843, #1e1b4b) !important; }
+.pbn-cyber-grid         { background: repeating-linear-gradient(90deg, rgba(6,182,212,0.14) 0 1px, transparent 1px 28px), linear-gradient(135deg, #042f2e, #0f172a, #4c0519) !important; }
+.pbn-spirit-grove       { background: radial-gradient(circle at 25% 20%, #10b981, transparent 55%), linear-gradient(135deg, #022c22, #064e3b, #0f172a) !important; }
+.pbn-golden-horizon     { background: radial-gradient(circle at 80% 20%, #f59e0b, transparent 55%), linear-gradient(135deg, #451a03, #7c2d12, #1c1917) !important; }
+.pbn-biolum-depths      { background: radial-gradient(circle at 70% 75%, #22d3ee, transparent 52%), linear-gradient(135deg, #020617, #0c4a6e, #1e1b4b) !important; }
+.pbn-thunder-peak       { background: radial-gradient(circle at 78% 18%, #818cf8, transparent 52%), linear-gradient(135deg, #0f172a, #312e81, #1e1b4b) !important; }
+.pbn-astral-observatory { background: radial-gradient(circle at 30% 25%, #c084fc, transparent 50%), linear-gradient(135deg, #090d24, #2e1065, #172554) !important; }
+.pbn-void-cathedral     { background: radial-gradient(circle at 75% 40%, #9333ea, transparent 50%), linear-gradient(135deg, #05020a, #2e1065, #090514) !important; }
+.pbn-obsidian-forge     { background: radial-gradient(circle at 80% 85%, #f97316, transparent 52%), linear-gradient(135deg, #0c0a09, #431407, #1c1917) !important; }
+.pbn-solstice-aurora    { background: linear-gradient(125deg, #0c4a6e, #4c1d95 45%, #831843 75%, #115e59) !important; }
 
-.nc-glacial-ice      { background: linear-gradient(90deg, #e0f2fe, #38bdf8, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-.nc-crimson-velvet   { background: linear-gradient(90deg, #fda4af, #e11d48, #fb7185); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-.nc-cherry-blossom   { background: linear-gradient(90deg, #fce7f3, #f472b6, #fde68a); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-.nc-hyper-cyan       { background: linear-gradient(90deg, #22d3ee, #38bdf8, #f43f5e); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-.nc-jade-aurora      { background: linear-gradient(90deg, #6ee7b7, #10b981, #2dd4bf); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-.nc-solar-gold       { background: linear-gradient(90deg, #fef08a, #f59e0b, #fb923c); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-.nc-ocean-neon       { background: linear-gradient(90deg, #67e8f9, #0284c7, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-.nc-volt-violet      { background: linear-gradient(90deg, #e0e7ff, #818cf8, #c084fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-.nc-cosmic-indigo    { background: linear-gradient(90deg, #c7d2fe, #818cf8, #f0abfc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-.nc-abyssal-violet   { background: linear-gradient(90deg, #d8b4fe, #9333ea, #ec4899); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-.nc-molten-ember     { background: linear-gradient(90deg, #fde047, #f97316, #ef4444); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-.nc-solstice-prism   { background: linear-gradient(90deg, #38bdf8, #c084fc, #f472b6, #fde047); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+[class*="nc-glacial-ice"], [class*="nc-crimson-velvet"], [class*="nc-cherry-blossom"],
+[class*="nc-hyper-cyan"], [class*="nc-jade-aurora"], [class*="nc-solar-gold"],
+[class*="nc-ocean-neon"], [class*="nc-volt-violet"], [class*="nc-cosmic-indigo"],
+[class*="nc-abyssal-violet"], [class*="nc-molten-ember"], [class*="nc-solstice-prism"] {
+  display: inline-block;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+.nc-glacial-ice      { background-image: linear-gradient(90deg, #e0f2fe, #38bdf8, #818cf8) !important; }
+.nc-crimson-velvet   { background-image: linear-gradient(90deg, #fda4af, #e11d48, #fb7185) !important; }
+.nc-cherry-blossom   { background-image: linear-gradient(90deg, #fce7f3, #f472b6, #fde68a) !important; }
+.nc-hyper-cyan       { background-image: linear-gradient(90deg, #22d3ee, #38bdf8, #f43f5e) !important; }
+.nc-jade-aurora      { background-image: linear-gradient(90deg, #6ee7b7, #10b981, #2dd4bf) !important; }
+.nc-solar-gold       { background-image: linear-gradient(90deg, #fef08a, #f59e0b, #fb923c) !important; }
+.nc-ocean-neon       { background-image: linear-gradient(90deg, #67e8f9, #0284c7, #818cf8) !important; }
+.nc-volt-violet      { background-image: linear-gradient(90deg, #e0e7ff, #818cf8, #c084fc) !important; }
+.nc-cosmic-indigo    { background-image: linear-gradient(90deg, #c7d2fe, #818cf8, #f0abfc) !important; }
+.nc-abyssal-violet   { background-image: linear-gradient(90deg, #d8b4fe, #9333ea, #ec4899) !important; }
+.nc-molten-ember     { background-image: linear-gradient(90deg, #fde047, #f97316, #ef4444) !important; }
+.nc-solstice-prism   { background-image: linear-gradient(90deg, #38bdf8, #c084fc, #f472b6, #fde047) !important; }
 
 @keyframes neGlowPulse { 0%, 100% { filter: drop-shadow(0 0 5px var(--ne-c, #a855f7)); } 50% { filter: drop-shadow(0 0 14px var(--ne-c, #a855f7)); } }
 @keyframes neHoloShift { 0% { filter: hue-rotate(0deg) drop-shadow(0 0 8px rgba(168,85,247,0.7)); } 100% { filter: hue-rotate(360deg) drop-shadow(0 0 8px rgba(56,189,248,0.7)); } }
