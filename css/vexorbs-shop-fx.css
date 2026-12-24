@@ -1,0 +1,793 @@
+/* ==========================================================================
+   VexinStream v1.4.0 — VexOrbs Monthly Shop, Discord-Inspired Avatar Frames,
+   Layered Profile Effects, Leaderboard Hover Showcase & Lite FX Throttling
+   ========================================================================== */
+
+/* --- VexOrbs Pill --- */
+.vexorb-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.34rem 0.78rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(124, 92, 255, 0.22), rgba(6, 182, 212, 0.18));
+  border: 1px solid rgba(167, 139, 250, 0.45);
+  color: #f5f3ff;
+  font-weight: 800;
+  font-size: 0.82rem;
+  box-shadow: 0 0 18px rgba(124, 92, 255, 0.24);
+  white-space: nowrap;
+}
+
+.vexorb-gem {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, #38bdf8, #a855f7 55%, #ec4899);
+  box-shadow: 0 0 10px #a855f7;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   1. MONTHLY SHOP VIEW (#view-shop)
+   ========================================================================== */
+.vshop-wrap {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 1.25rem 0.75rem 3.5rem;
+}
+
+.vshop-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  padding: 1.75rem 1.85rem;
+  margin-bottom: 1.35rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background:
+    radial-gradient(circle at 85% 15%, var(--shop-accent-soft, rgba(124, 92, 255, 0.32)), transparent 55%),
+    radial-gradient(circle at 12% 90%, rgba(236, 72, 153, 0.16), transparent 50%),
+    #0c0f16;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.vshop-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #e2e8f0;
+  margin-bottom: 0.6rem;
+}
+
+.vshop-hero h1 {
+  margin: 0 0 0.4rem;
+  font-size: clamp(1.6rem, 3.6vw, 2.35rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  background: linear-gradient(90deg, #fff, var(--shop-accent, #a78bfa));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.vshop-hero p {
+  margin: 0;
+  max-width: 560px;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: #cbd5e1;
+}
+
+.vshop-hero-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.75rem;
+  position: relative;
+  z-index: 2;
+}
+
+.vshop-countdown {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.vshop-cd-label {
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #94a3b8;
+  margin-right: 0.25rem;
+}
+
+.vshop-cd-unit {
+  min-width: 40px;
+  text-align: center;
+  padding: 0.28rem 0.35rem;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.vshop-cd-unit b {
+  display: block;
+  font-size: 0.96rem;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+  line-height: 1.1;
+}
+
+.vshop-cd-unit span {
+  display: block;
+  font-size: 0.58rem;
+  font-weight: 800;
+  color: #94a3b8;
+  text-transform: uppercase;
+}
+
+/* Try-On Live Stage */
+.vshop-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.35rem;
+  padding: 1rem;
+  border-radius: 16px;
+  background: var(--surface-1, #0d0f13);
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+}
+
+@media (max-width: 860px) {
+  .vshop-stage { grid-template-columns: 1fr; }
+  .vshop-hero-right { align-items: flex-start; }
+}
+
+.vshop-stage-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #94a3b8;
+  margin-bottom: 0.65rem;
+}
+
+/* Filter Bar */
+.vshop-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin-bottom: 1.15rem;
+}
+
+.vshop-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+/* Shop Cards */
+.vshop-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 1rem;
+}
+
+.vshop-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  background: var(--surface-1, #0d0f13);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  overflow: hidden;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.vshop-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(167, 139, 250, 0.55);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45);
+}
+
+.vshop-card.is-previewing {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft), 0 14px 32px rgba(0, 0, 0, 0.5);
+}
+
+.vshop-card-preview {
+  position: relative;
+  height: 142px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.05), #090b10 80%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.vshop-card-cat {
+  position: absolute;
+  top: 0.65rem;
+  left: 0.7rem;
+  z-index: 6;
+  font-size: 0.64rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.18rem 0.52rem;
+  border-radius: 6px;
+  background: rgba(8, 10, 16, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #cbd5e1;
+  backdrop-filter: blur(6px);
+}
+
+.vshop-card-owned-tag {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.7rem;
+  z-index: 6;
+  font-size: 0.64rem;
+  font-weight: 900;
+  padding: 0.18rem 0.52rem;
+  border-radius: 6px;
+  background: rgba(16, 185, 129, 0.2);
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  color: #6ee7b7;
+}
+
+.vshop-card-body {
+  padding: 0.95rem 1rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  flex: 1;
+}
+
+.vshop-card-name {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.vshop-card-desc {
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: #94a3b8;
+  flex: 1;
+}
+
+.vshop-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.45rem;
+}
+
+.vshop-price {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.88rem;
+  font-weight: 900;
+  color: #e9d5ff;
+}
+
+.vshop-card-btns {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.vshop-card-btns button {
+  padding: 0.36rem 0.7rem;
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+/* ==========================================================================
+   2. DISCORD-INSPIRED ANIMATED AVATAR FRAMES (12 MONTHLY EXCLUSIVES)
+   Allow outer rings/halos to breathe cleanly around circular avatars.
+   ========================================================================== */
+.profile-avatar-wrap[class*="af-"],
+.lb-avatar[class*="af-"],
+.vshop-demo-avatar {
+  position: relative;
+  overflow: visible !important;
+  isolation: isolate;
+}
+
+.profile-avatar-wrap[class*="af-"] > img,
+.lb-avatar[class*="af-"] > img,
+.vshop-demo-avatar > img {
+  border-radius: 50%;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  position: relative;
+  z-index: 1;
+}
+
+.vshop-demo-avatar {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #161b26;
+  color: #fff;
+  font-weight: 900;
+  font-size: 1.35rem;
+}
+
+@keyframes afSpin { to { transform: rotate(360deg); } }
+@keyframes afSpinRev { to { transform: rotate(-360deg); } }
+@keyframes afBreathe {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.09); opacity: 1; }
+}
+@keyframes afGlitchRing {
+  0%, 88%, 100% { transform: translate(0, 0) scale(1); }
+  90% { transform: translate(2px, -1px) scale(1.03); }
+  94% { transform: translate(-2px, 1px) scale(0.98); }
+}
+
+.af-frost-shards::before, .af-crimson-thorns::before, .af-sakura-bloom::before,
+.af-cyber-hud::before, .af-jade-dragon::before, .af-solar-corona::before,
+.af-abyssal-ring::before, .af-plasma-arc::before, .af-astral-halo::before,
+.af-void-vortex::before, .af-molten-crown::before, .af-solstice-prism::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  padding: 3px;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.af-frost-shards::after, .af-crimson-thorns::after, .af-sakura-bloom::after,
+.af-cyber-hud::after, .af-jade-dragon::after, .af-solar-corona::after,
+.af-abyssal-ring::after, .af-plasma-arc::after, .af-astral-halo::after,
+.af-void-vortex::after, .af-molten-crown::after, .af-solstice-prism::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.af-frost-shards::before {
+  background: conic-gradient(from 0deg, #e0f2fe, #38bdf8, #818cf8, #e0f2fe, #0ea5e9, #e0f2fe);
+  animation: afSpin 6s linear infinite;
+}
+.af-frost-shards::after {
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.7), inset 0 0 12px rgba(224, 242, 254, 0.5);
+  animation: afBreathe 3.2s ease-in-out infinite;
+}
+
+.af-crimson-thorns::before {
+  background: conic-gradient(from 0deg, #7f1d1d, #ef4444, #fb7185, #450a0a, #e11d48, #7f1d1d);
+  animation: afSpin 5s linear infinite;
+}
+.af-crimson-thorns::after {
+  box-shadow: 0 0 18px rgba(225, 29, 72, 0.75);
+  animation: afBreathe 2.8s ease-in-out infinite;
+}
+
+.af-sakura-bloom::before {
+  background: conic-gradient(from 40deg, #fbcfe8, #f472b6, #fde68a, #ec4899, #fbcfe8);
+  animation: afSpin 7.5s linear infinite;
+}
+.af-sakura-bloom::after {
+  border: 2px dashed rgba(244, 114, 182, 0.65);
+  box-shadow: 0 0 16px rgba(244, 114, 182, 0.6);
+  animation: afSpinRev 11s linear infinite;
+}
+
+.af-cyber-hud::before {
+  background: repeating-conic-gradient(from 0deg, #06b6d4 0 28deg, transparent 28deg 45deg, #f43f5e 45deg 72deg, transparent 72deg 90deg);
+  animation: afSpin 4.5s linear infinite;
+}
+.af-cyber-hud::after {
+  border: 1.5px solid rgba(6, 182, 212, 0.55);
+  box-shadow: 0 0 16px rgba(6, 182, 212, 0.65);
+  animation: afGlitchRing 2.6s steps(2) infinite;
+}
+
+.af-jade-dragon::before {
+  background: conic-gradient(from 0deg, #064e3b, #10b981, #34d399, #2dd4bf, #064e3b);
+  animation: afSpin 5.5s linear infinite;
+}
+.af-jade-dragon::after {
+  box-shadow: 0 0 18px rgba(16, 185, 129, 0.72);
+  animation: afBreathe 3s ease-in-out infinite;
+}
+
+.af-solar-corona::before {
+  background: conic-gradient(from 0deg, #fef08a, #f59e0b, #ea580c, #fde047, #f59e0b, #fef08a);
+  animation: afSpin 4.2s linear infinite;
+}
+.af-solar-corona::after {
+  box-shadow: 0 0 22px rgba(245, 158, 11, 0.8), 0 0 8px rgba(254, 240, 138, 0.9);
+  animation: afBreathe 2.4s ease-in-out infinite;
+}
+
+.af-abyssal-ring::before {
+  background: conic-gradient(from 0deg, #0f172a, #0284c7, #22d3ee, #6366f1, #0f172a);
+  animation: afSpin 6.5s linear infinite;
+}
+.af-abyssal-ring::after {
+  border: 1.5px dotted rgba(34, 211, 238, 0.65);
+  box-shadow: 0 0 16px rgba(14, 165, 233, 0.65);
+  animation: afSpinRev 9s linear infinite;
+}
+
+.af-plasma-arc::before {
+  background: conic-gradient(from 0deg, #3b82f6, #e0e7ff, #a855f7, #38bdf8, #c084fc, #3b82f6);
+  animation: afSpin 2.6s linear infinite;
+}
+.af-plasma-arc::after {
+  box-shadow: 0 0 20px rgba(139, 92, 246, 0.85), 0 0 8px rgba(56, 189, 248, 0.85);
+  animation: afGlitchRing 1.9s linear infinite;
+}
+
+.af-astral-halo::before {
+  background: conic-gradient(from 0deg, #312e81, #818cf8, #f5d0fe, #6366f1, #e0e7ff, #312e81);
+  animation: afSpin 7s linear infinite;
+}
+.af-astral-halo::after {
+  border: 1.5px dashed rgba(199, 210, 254, 0.65);
+  box-shadow: 0 0 18px rgba(129, 140, 248, 0.72);
+  animation: afSpinRev 14s linear infinite;
+}
+
+.af-void-vortex::before {
+  background: conic-gradient(from 0deg, #090614, #581c87, #c084fc, #1e1b4b, #9333ea, #090614);
+  animation: afSpin 3.6s linear infinite;
+}
+.af-void-vortex::after {
+  box-shadow: 0 0 22px rgba(147, 51, 234, 0.88), inset 0 0 12px rgba(88, 28, 135, 0.9);
+  animation: afBreathe 2.5s ease-in-out infinite;
+}
+
+.af-molten-crown::before {
+  background: conic-gradient(from 0deg, #7c2d12, #f97316, #fde047, #dc2626, #fb923c, #7c2d12);
+  animation: afSpin 3.8s linear infinite;
+}
+.af-molten-crown::after {
+  box-shadow: 0 0 20px rgba(249, 115, 22, 0.82);
+  animation: afBreathe 2.3s ease-in-out infinite;
+}
+
+.af-solstice-prism::before {
+  background: conic-gradient(from 0deg, #38bdf8, #a855f7, #ec4899, #fbbf24, #34d399, #38bdf8);
+  animation: afSpin 4s linear infinite;
+}
+.af-solstice-prism::after {
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 0 22px rgba(168, 85, 247, 0.72), 0 0 10px rgba(56, 189, 248, 0.65);
+  animation: afBreathe 2.6s ease-in-out infinite;
+}
+
+/* ==========================================================================
+   3. DISCORD-INSPIRED LAYERED PROFILE EFFECTS (pfx-*) + LEADERBOARD HOVER
+   ========================================================================== */
+.profile-card-preview,
+.lb-row {
+  position: relative;
+}
+
+.pfx-layer {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.pfx-layer > * {
+  position: absolute;
+  pointer-events: none;
+}
+
+.pfx-aura {
+  inset: 0;
+  opacity: 0.75;
+}
+
+.pfx-border {
+  inset: 0;
+  border-radius: inherit;
+  border: 1.5px solid var(--pfx-c1, rgba(167, 139, 250, 0.6));
+  box-shadow: inset 0 0 26px var(--pfx-glow, rgba(167, 139, 250, 0.32));
+}
+
+.pfx-sweep {
+  inset: -40%;
+  background: linear-gradient(115deg, transparent 36%, var(--pfx-sweep, rgba(255, 255, 255, 0.16)) 50%, transparent 64%);
+  animation: pfxSweep 3.8s ease-in-out infinite;
+}
+
+/* Floating/falling particles inside Profile Effects */
+.pfx-p {
+  width: var(--sz, 8px);
+  height: var(--sz, 8px);
+  left: var(--x, 50%);
+  top: var(--y, 50%);
+  opacity: 0;
+  border-radius: 50%;
+  background: var(--pfx-c1, #fff);
+  box-shadow: 0 0 10px var(--pfx-c1, #fff);
+  animation: pfxFloatUp var(--dur, 3.2s) ease-in-out var(--del, 0s) infinite;
+}
+
+@keyframes pfxSweep {
+  0% { transform: translateX(-55%) rotate(8deg); opacity: 0.15; }
+  50% { opacity: 0.85; }
+  100% { transform: translateX(55%) rotate(8deg); opacity: 0.15; }
+}
+
+@keyframes pfxFloatUp {
+  0% { transform: translate(0, 26px) scale(0.5); opacity: 0; }
+  25% { opacity: 0.95; }
+  85% { opacity: 0.75; }
+  100% { transform: translate(var(--dx, 14px), -48px) scale(1.1); opacity: 0; }
+}
+
+@keyframes pfxFallDrift {
+  0% { transform: translate(0, -28px) rotate(0deg) scale(0.75); opacity: 0; }
+  18% { opacity: 0.95; }
+  85% { opacity: 0.8; }
+  100% { transform: translate(var(--dx, 28px), 68px) rotate(220deg) scale(1); opacity: 0; }
+}
+
+@keyframes pfxTwinkle {
+  0%, 100% { transform: scale(0.35); opacity: 0.15; }
+  50% { transform: scale(1.25); opacity: 1; }
+}
+
+@keyframes pfxCrack {
+  0%, 72%, 100% { opacity: 0; transform: scaleX(0.92); }
+  75% { opacity: 1; transform: scaleX(1.02); }
+  79% { opacity: 0.25; }
+  82% { opacity: 0.95; }
+}
+
+/* Individual Profile Effect Themes */
+.pfx-soft-aurora { --pfx-c1: #34d399; --pfx-glow: rgba(52, 211, 153, 0.3); --pfx-sweep: rgba(56, 189, 248, 0.18); }
+.pfx-soft-aurora .pfx-aura { background: radial-gradient(circle at 20% 0%, rgba(16, 185, 129, 0.28), transparent 55%), radial-gradient(circle at 85% 100%, rgba(56, 189, 248, 0.24), transparent 55%); }
+
+.pfx-cyber-pulse { --pfx-c1: #06b6d4; --pfx-glow: rgba(6, 182, 212, 0.36); --pfx-sweep: rgba(236, 72, 153, 0.2); }
+.pfx-cyber-pulse .pfx-aura { background: repeating-linear-gradient(0deg, rgba(6, 182, 212, 0.08) 0 1px, transparent 1px 6px), radial-gradient(circle at 90% 20%, rgba(236, 72, 153, 0.26), transparent 50%); }
+
+.pfx-frostfall { --pfx-c1: #bae6fd; --pfx-glow: rgba(56, 189, 248, 0.38); --pfx-sweep: rgba(224, 242, 254, 0.25); }
+.pfx-frostfall .pfx-aura { background: radial-gradient(ellipse at 50% 0%, rgba(125, 211, 252, 0.32), transparent 65%); }
+.pfx-frostfall .pfx-p { animation-name: pfxFallDrift; background: #e0f2fe; box-shadow: 0 0 12px #38bdf8; }
+
+.pfx-blood-moon { --pfx-c1: #fb7185; --pfx-glow: rgba(225, 29, 72, 0.45); --pfx-sweep: rgba(244, 63, 94, 0.22); }
+.pfx-blood-moon .pfx-aura { background: radial-gradient(circle at 88% 30%, rgba(225, 29, 72, 0.42), transparent 46%), linear-gradient(90deg, rgba(127, 29, 29, 0.2), transparent); }
+.pfx-blood-moon .pfx-p { background: #fda4af; box-shadow: 0 0 12px #e11d48; }
+
+.pfx-sakura-storm { --pfx-c1: #f9a8d4; --pfx-glow: rgba(244, 114, 182, 0.42); --pfx-sweep: rgba(251, 207, 232, 0.24); }
+.pfx-sakura-storm .pfx-aura { background: radial-gradient(circle at 82% 20%, rgba(244, 114, 182, 0.34), transparent 55%), radial-gradient(circle at 12% 85%, rgba(251, 191, 36, 0.16), transparent 50%); }
+.pfx-sakura-storm .pfx-p { border-radius: 75% 15% 75% 15%; background: linear-gradient(135deg, #fbcfe8, #f472b6); box-shadow: 0 0 10px rgba(244, 114, 182, 0.8); animation-name: pfxFallDrift; }
+
+.pfx-cyber-overdrive { --pfx-c1: #22d3ee; --pfx-glow: rgba(34, 211, 238, 0.44); --pfx-sweep: rgba(244, 63, 94, 0.25); }
+.pfx-cyber-overdrive .pfx-aura { background: repeating-linear-gradient(0deg, rgba(34, 211, 238, 0.1) 0 1px, transparent 1px 5px), linear-gradient(90deg, rgba(6, 182, 212, 0.2), transparent 45%, rgba(244, 63, 94, 0.26)); }
+.pfx-cyber-overdrive .pfx-p { border-radius: 2px; width: 16px; height: 2px; background: #22d3ee; animation-name: pfxCrack; }
+
+.pfx-celestial-aurora { --pfx-c1: #34d399; --pfx-glow: rgba(45, 212, 191, 0.4); --pfx-sweep: rgba(167, 139, 250, 0.25); }
+.pfx-celestial-aurora .pfx-aura { background: linear-gradient(125deg, rgba(16, 185, 129, 0.28), rgba(56, 189, 248, 0.2), rgba(168, 85, 247, 0.28)); }
+.pfx-celestial-aurora .pfx-p { background: #6ee7b7; animation-name: pfxTwinkle; }
+
+.pfx-solar-flare { --pfx-c1: #fde047; --pfx-glow: rgba(245, 158, 11, 0.48); --pfx-sweep: rgba(254, 240, 138, 0.3); }
+.pfx-solar-flare .pfx-aura { background: radial-gradient(circle at 90% 15%, rgba(251, 191, 36, 0.44), rgba(234, 88, 12, 0.16) 45%, transparent 72%); }
+.pfx-solar-flare .pfx-p { background: #fef08a; box-shadow: 0 0 14px #f59e0b; }
+
+.pfx-phantom-mist { --pfx-c1: #38bdf8; --pfx-glow: rgba(14, 165, 233, 0.4); --pfx-sweep: rgba(99, 102, 241, 0.22); }
+.pfx-phantom-mist .pfx-aura { background: radial-gradient(ellipse at 18% 90%, rgba(14, 165, 233, 0.34), transparent 58%), radial-gradient(ellipse at 85% 20%, rgba(99, 102, 241, 0.3), transparent 55%); }
+
+.pfx-thunderclap { --pfx-c1: #a78bfa; --pfx-glow: rgba(139, 92, 246, 0.5); --pfx-sweep: rgba(196, 181, 253, 0.35); }
+.pfx-thunderclap .pfx-aura { background: radial-gradient(circle at 75% 25%, rgba(99, 102, 241, 0.38), transparent 55%), radial-gradient(circle at 20% 80%, rgba(56, 189, 248, 0.25), transparent 55%); }
+.pfx-thunderclap .pfx-p { width: 22px; height: 2px; border-radius: 2px; background: #e0e7ff; box-shadow: 0 0 14px #818cf8; animation-name: pfxCrack; }
+
+.pfx-starlight-nebula { --pfx-c1: #e9d5ff; --pfx-glow: rgba(129, 140, 248, 0.44); --pfx-sweep: rgba(244, 114, 182, 0.22); }
+.pfx-starlight-nebula .pfx-aura { background: radial-gradient(circle at 25% 25%, rgba(99, 102, 241, 0.35), transparent 55%), radial-gradient(circle at 80% 75%, rgba(217, 70, 239, 0.28), transparent 55%); }
+.pfx-starlight-nebula .pfx-p { background: #fff; box-shadow: 0 0 12px #c4b5fd; animation-name: pfxTwinkle; }
+
+.pfx-void-rift { --pfx-c1: #c084fc; --pfx-glow: rgba(147, 51, 234, 0.54); --pfx-sweep: rgba(168, 85, 247, 0.3); }
+.pfx-void-rift .pfx-aura { background: radial-gradient(circle at 82% 50%, rgba(88, 28, 135, 0.52), rgba(15, 6, 30, 0.35) 50%, transparent 78%), linear-gradient(90deg, rgba(147, 51, 234, 0.22), transparent); }
+.pfx-void-rift .pfx-p { background: #d8b4fe; box-shadow: 0 0 14px #9333ea; }
+
+.pfx-monarch-embers { --pfx-c1: #fbbf24; --pfx-glow: rgba(234, 88, 12, 0.5); --pfx-sweep: rgba(251, 191, 36, 0.28); }
+.pfx-monarch-embers .pfx-aura { background: linear-gradient(0deg, rgba(220, 38, 38, 0.34), rgba(245, 158, 11, 0.14) 45%, transparent 80%); }
+.pfx-monarch-embers .pfx-p { background: #fde047; box-shadow: 0 0 12px #ea580c; }
+
+.pfx-prismatic-holo { --pfx-c1: #f472b6; --pfx-glow: rgba(168, 85, 247, 0.48); --pfx-sweep: rgba(255, 255, 255, 0.32); }
+.pfx-prismatic-holo .pfx-aura { background: linear-gradient(120deg, rgba(56, 189, 248, 0.26), rgba(168, 85, 247, 0.28), rgba(236, 72, 153, 0.28), rgba(251, 191, 36, 0.22)); }
+.pfx-prismatic-holo .pfx-p { background: #fff; box-shadow: 0 0 12px #38bdf8, 0 0 20px #ec4899; animation-name: pfxTwinkle; }
+
+/* --- Leaderboard Row Hover Showcase (Zero idle animation cost!) --- */
+.lb-row.has-pfx {
+  overflow: hidden;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.lb-row.has-pfx > *:not(.pfx-layer) {
+  position: relative;
+  z-index: 4;
+}
+
+.lb-row .pfx-layer {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.28s ease, visibility 0s linear 0.28s;
+}
+
+.lb-row .pfx-layer * {
+  animation-play-state: paused !important;
+}
+
+/* Pause avatar frame spin on leaderboard rows until hovered */
+.lb-row .lb-avatar::before,
+.lb-row .lb-avatar::after {
+  animation-play-state: paused !important;
+}
+
+.lb-row.has-pfx:hover,
+.lb-row.has-pfx:focus-visible,
+.lb-row.pfx-force-play {
+  transform: translateY(-2px) scale(1.008);
+  border-color: rgba(167, 139, 250, 0.55);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
+}
+
+.lb-row.has-pfx:hover .pfx-layer,
+.lb-row.has-pfx:focus-visible .pfx-layer,
+.lb-row.pfx-force-play .pfx-layer {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.26s ease, visibility 0s linear 0s;
+}
+
+.lb-row.has-pfx:hover .pfx-layer *,
+.lb-row.has-pfx:focus-visible .pfx-layer *,
+.lb-row.pfx-force-play .pfx-layer *,
+.lb-row:hover .lb-avatar::before,
+.lb-row:hover .lb-avatar::after,
+.lb-row.pfx-force-play .lb-avatar::before,
+.lb-row.pfx-force-play .lb-avatar::after {
+  animation-play-state: running !important;
+}
+
+.lb-pfx-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 0.1rem 0.42rem;
+  border-radius: 999px;
+  background: rgba(168, 85, 247, 0.16);
+  border: 1px solid rgba(168, 85, 247, 0.35);
+  color: #d8b4fe;
+}
+
+/* ==========================================================================
+   4. MONTHLY SHOP BANNERS, NAME COLORS & NAME EFFECTS
+   ========================================================================== */
+.pbn-glacier-rift       { background: radial-gradient(circle at 80% 20%, #38bdf8, transparent 50%), linear-gradient(135deg, #082f49, #1e3a8a, #0f172a); }
+.pbn-velvet-eclipse     { background: radial-gradient(circle at 85% 30%, #e11d48, transparent 48%), linear-gradient(135deg, #2a0714, #500724, #0c0a09); }
+.pbn-sakura-shrine      { background: radial-gradient(circle at 75% 20%, #f472b6, transparent 52%), linear-gradient(135deg, #3b0764, #831843, #1e1b4b); }
+.pbn-cyber-grid         { background: repeating-linear-gradient(90deg, rgba(6,182,212,0.14) 0 1px, transparent 1px 28px), linear-gradient(135deg, #042f2e, #0f172a, #4c0519); }
+.pbn-spirit-grove       { background: radial-gradient(circle at 25% 20%, #10b981, transparent 55%), linear-gradient(135deg, #022c22, #064e3b, #0f172a); }
+.pbn-golden-horizon     { background: radial-gradient(circle at 80% 20%, #f59e0b, transparent 55%), linear-gradient(135deg, #451a03, #7c2d12, #1c1917); }
+.pbn-biolum-depths      { background: radial-gradient(circle at 70% 75%, #22d3ee, transparent 52%), linear-gradient(135deg, #020617, #0c4a6e, #1e1b4b); }
+.pbn-thunder-peak       { background: radial-gradient(circle at 78% 18%, #818cf8, transparent 52%), linear-gradient(135deg, #0f172a, #312e81, #1e1b4b); }
+.pbn-astral-observatory { background: radial-gradient(circle at 30% 25%, #c084fc, transparent 50%), linear-gradient(135deg, #090d24, #2e1065, #172554); }
+.pbn-void-cathedral     { background: radial-gradient(circle at 75% 40%, #9333ea, transparent 50%), linear-gradient(135deg, #05020a, #2e1065, #090514); }
+.pbn-obsidian-forge     { background: radial-gradient(circle at 80% 85%, #f97316, transparent 52%), linear-gradient(135deg, #0c0a09, #431407, #1c1917); }
+.pbn-solstice-aurora    { background: linear-gradient(125deg, #0c4a6e, #4c1d95 45%, #831843 75%, #115e59); }
+
+.nc-glacial-ice      { background: linear-gradient(90deg, #e0f2fe, #38bdf8, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.nc-crimson-velvet   { background: linear-gradient(90deg, #fda4af, #e11d48, #fb7185); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.nc-cherry-blossom   { background: linear-gradient(90deg, #fce7f3, #f472b6, #fde68a); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.nc-hyper-cyan       { background: linear-gradient(90deg, #22d3ee, #38bdf8, #f43f5e); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.nc-jade-aurora      { background: linear-gradient(90deg, #6ee7b7, #10b981, #2dd4bf); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.nc-solar-gold       { background: linear-gradient(90deg, #fef08a, #f59e0b, #fb923c); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.nc-ocean-neon       { background: linear-gradient(90deg, #67e8f9, #0284c7, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.nc-volt-violet      { background: linear-gradient(90deg, #e0e7ff, #818cf8, #c084fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.nc-cosmic-indigo    { background: linear-gradient(90deg, #c7d2fe, #818cf8, #f0abfc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.nc-abyssal-violet   { background: linear-gradient(90deg, #d8b4fe, #9333ea, #ec4899); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.nc-molten-ember     { background: linear-gradient(90deg, #fde047, #f97316, #ef4444); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.nc-solstice-prism   { background: linear-gradient(90deg, #38bdf8, #c084fc, #f472b6, #fde047); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+@keyframes neGlowPulse { 0%, 100% { filter: drop-shadow(0 0 5px var(--ne-c, #a855f7)); } 50% { filter: drop-shadow(0 0 14px var(--ne-c, #a855f7)); } }
+@keyframes neHoloShift { 0% { filter: hue-rotate(0deg) drop-shadow(0 0 8px rgba(168,85,247,0.7)); } 100% { filter: hue-rotate(360deg) drop-shadow(0 0 8px rgba(56,189,248,0.7)); } }
+
+.ne-frost-glint       { --ne-c: #38bdf8; animation: neGlowPulse 2.6s ease-in-out infinite; }
+.ne-ruby-pulse        { --ne-c: #e11d48; animation: neGlowPulse 2.2s ease-in-out infinite; }
+.ne-sakura-glow       { --ne-c: #f472b6; animation: neGlowPulse 2.8s ease-in-out infinite; }
+.ne-glitch-flicker    { --ne-c: #22d3ee; animation: neGlowPulse 1.5s steps(3) infinite; }
+.ne-aurora-drift      { --ne-c: #34d399; animation: neGlowPulse 3s ease-in-out infinite; }
+.ne-sunburst-shine    { --ne-c: #fbbf24; animation: neGlowPulse 2.3s ease-in-out infinite; }
+.ne-tidal-shimmer     { --ne-c: #22d3ee; animation: neGlowPulse 2.7s ease-in-out infinite; }
+.ne-electric-crackle  { --ne-c: #818cf8; animation: neGlowPulse 1.3s steps(2) infinite; }
+.ne-starlight-twinkle { --ne-c: #e9d5ff; animation: neGlowPulse 2.4s ease-in-out infinite; }
+.ne-void-whisper      { --ne-c: #9333ea; animation: neGlowPulse 2.2s ease-in-out infinite; }
+.ne-ember-flicker     { --ne-c: #f97316; animation: neGlowPulse 1.8s ease-in-out infinite; }
+.ne-holo-prism        { animation: neHoloShift 4.5s linear infinite; }
+
+/* ==========================================================================
+   5. LITE FX MODE — DISABLE OTHER USERS' COSMETIC VFX TO LOWER CPU/GPU LOAD
+   ========================================================================== */
+body.lite-fx .lb-row .pfx-layer,
+body.lite-fx #public-profile-modal .pfx-layer {
+  display: none !important;
+}
+
+body.lite-fx .lb-row .lb-avatar::before,
+body.lite-fx .lb-row .lb-avatar::after,
+body.lite-fx #public-profile-modal .profile-avatar-wrap::before,
+body.lite-fx #public-profile-modal .profile-avatar-wrap::after {
+  animation: none !important;
+  box-shadow: none !important;
+}
+
+body.lite-fx .lb-row .lb-name,
+body.lite-fx #public-profile-modal .pc-name {
+  animation: none !important;
+  filter: none !important;
+  text-shadow: none !important;
+}
+
+body.lite-fx .lb-row.has-pfx:hover {
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+body.lite-fx .pfx-layer *,
+body.lite-fx [class*="af-"]::before,
+body.lite-fx [class*="af-"]::after {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pfx-layer *,
+  [class*="af-"]::before,
+  [class*="af-"]::after,
+  [class*="ne-"] {
+    animation: none !important;
+  }
+}

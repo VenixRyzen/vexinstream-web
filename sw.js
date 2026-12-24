@@ -1,14 +1,16 @@
-const CACHE_NAME = "vexin-v1.3.3";
+const CACHE_NAME = "vexin-v1.4.0";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
   "./css/vexin-reanime-theme.css",
+  "./css/vexorbs-shop-fx.css",
   "./js/app-core.js",
   "./js/app-player.js",
   "./js/app-account.js",
   "./js/hls-tv-addon.js",
   "./js/vexin-reanime-ui.js",
+  "./js/vexorbs-shop.js",
   "./catalog.json",
   "./manifest.json"
 ];

@@ -31,6 +31,7 @@
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%237c5cff'/%3E%3Cstop offset='100%25' stop-color='%23ec4899'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='%2308090e'/%3E%3Cpath d='M45 45 L90 135 L135 45 H110 L90 90 L70 45 Z' fill='url(%23g)'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./styles.css" />
   <link rel="stylesheet" href="./css/vexin-reanime-theme.css" />
+  <link rel="stylesheet" href="./css/vexorbs-shop-fx.css" />
 </head>
 <body>
   <!-- Desktop Left Side Rail -->
@@ -55,6 +56,10 @@
       <button class="rail-item" data-tab="leaderboard" onclick="switchTab('leaderboard')" title="Leaderboard">
         <span class="rail-indicator"></span>
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>
+      </button>
+      <button class="rail-item" data-tab="shop" onclick="switchTab('shop')" title="Monthly VexOrbs Shop">
+        <span class="rail-indicator"></span>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
       </button>
       <button class="rail-item" data-tab="news" onclick="switchTab('news')" title="Anime News">
         <span class="rail-indicator"></span>
@@ -378,17 +383,21 @@
         <div id="credits-container"></div>
       </section>
 
+      <section id="view-shop" class="view-panel" hidden>
+        <div id="shop-container"></div>
+      </section>
+
       <div class="announce-strip" id="announce-strip">
         <div class="announce-left">
-          <span class="announce-bolt">⚡</span>
+          <span class="announce-bolt">💎</span>
           <div>
-            <div class="announce-kicker">VEXINSTREAM v1.3.3 • COLORED TITLES, XP GIFTING &amp; CLEAN RAIL ICON</div>
-            <div class="announce-text">v1.3.3: <strong>Custom Colored Titles</strong>, <strong>User XP Gifting</strong> in the upgraded Owner Dev Panel, and a clean <strong>Rail Install Icon</strong>.</div>
+            <div class="announce-kicker">VEXINSTREAM v1.4.0 • VEXORBS MONTHLY SHOP &amp; PROFILE VFX</div>
+            <div class="announce-text">Earn <strong>+50 VexOrbs</strong> per episode to unlock rotating monthly <strong>Avatar Frames</strong>, <strong>Profile Effects</strong> (play on Leaderboard hover!), Banners &amp; Titles.</div>
           </div>
         </div>
         <div style="display:flex;gap:0.4rem;align-items:center;">
-          <button class="secondary" style="padding:0.32rem 0.65rem;font-size:0.74rem;" onclick="handleAuthButtonClick()">PROFILE ›</button>
-          <button class="secondary" style="padding:0.32rem 0.65rem;font-size:0.74rem;" onclick="switchTab('news')">NEWS ›</button>
+          <button class="secondary" style="padding:0.32rem 0.65rem;font-size:0.74rem;" onclick="switchTab('shop')">SHOP ›</button>
+          <button class="secondary" style="padding:0.32rem 0.65rem;font-size:0.74rem;" onclick="switchTab('leaderboard')">RANKS ›</button>
           <button class="secondary" style="padding:0.3rem 0.52rem;font-size:0.74rem;" onclick="document.getElementById('announce-strip').style.display='none'" aria-label="Dismiss">✕</button>
         </div>
       </div>
@@ -536,6 +545,7 @@
       <div class="mobile-more-grid">
         <button type="button" onclick="toggleMobileMoreSheet(false); switchTab('AIRING');">🔥 Top Airing</button>
         <button type="button" onclick="toggleMobileMoreSheet(false); switchTab('LEADERBOARD');">🏆 Ranks</button>
+        <button type="button" onclick="toggleMobileMoreSheet(false); switchTab('SHOP');">💎 Shop</button>
         <button type="button" onclick="toggleMobileMoreSheet(false); switchTab('NEWS');">📰 News</button>
         <button type="button" onclick="toggleMobileMoreSheet(false); switchTab('STATUS');">📡 Status</button>
         <button type="button" onclick="toggleMobileMoreSheet(false); switchTab('GUIDES');">📘 Guides</button>
@@ -592,7 +602,7 @@
         <div class="setting-row">
           <div>
             <div class="setting-label">🚀 Performance Mode (Lite FX)</div>
-            <div class="setting-sub">Disable heavy shadows &amp; transitions for low-end devices</div>
+            <div class="setting-sub">Disable heavy shadows, transitions &amp; other users' Profile/Frame VFX to lower load</div>
           </div>
           <button class="secondary" id="setting-litefx-btn" onclick="cycleLiteFxMode()">AUTO</button>
         </div>
@@ -730,6 +740,7 @@
   <script src="./js/app-account.js"></script>
   <script src="./js/hls-tv-addon.js" defer></script>
   <script src="./js/vexin-reanime-ui.js" defer></script>
+  <script src="./js/vexorbs-shop.js" defer></script>
 
 </body>
 </html>

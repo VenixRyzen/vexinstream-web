@@ -611,6 +611,7 @@ function renderProfileModal() {
     ["nameColors", "🎨 Name Colors"],
     ["nameEffects", "✨ Name Effects"],
     ["avatarFrames", "🖼️ Frames"],
+    ["profileEffects", "🎇 Profile FX"],
     ["banners", "🌌 Banners"]
   ];
   const eqMap = {
@@ -618,6 +619,7 @@ function renderProfileModal() {
     nameColors: p.equipped_name_color,
     nameEffects: p.equipped_name_effect,
     avatarFrames: p.equipped_avatar_frame,
+    profileEffects: p.equipped_profile_effect || "none",
     banners: p.equipped_banner
   };
 
@@ -630,13 +632,17 @@ function renderProfileModal() {
     `<div class="cos-banner-swatch" style="background:linear-gradient(90deg,var(--accent),#ec4899);"></div></button>`
   ].join("") : "";
 
-  const itemsHtml = customBannerCardHtml + (COSMETICS_CATALOG[profileCosmeticTab] || []).map((it) => {
-    const unl = lvl >= it.requiredLevel;
+  const tabItems = typeof window.getProfileCosmeticItems === "function"
+    ? window.getProfileCosmeticItems(profileCosmeticTab, p, lvl)
+    : (COSMETICS_CATALOG[profileCosmeticTab] || []);
+
+  const itemsHtml = customBannerCardHtml + tabItems.map((it) => {
+    const unl = Boolean(it.isShopOwned || (it.isMonthlyExclusive && p.is_dev) || lvl >= (it.requiredLevel || 1));
     const eq = it.id === eqMap[profileCosmeticTab];
-    const pCls = (profileCosmeticTab === "nameColors" || profileCosmeticTab === "nameEffects") ? it.css : "";
+    const pCls = (profileCosmeticTab === "nameColors" || profileCosmeticTab === "nameEffects") ? (it.css || "") : "";
     const clickAttr = unl ? `onclick="equipCosmeticItem('${profileCosmeticTab}','${it.id}')"` : "disabled";
-    const tagTxt = eq ? "Equipped" : (unl ? "Equip" : `🔒 Lv ${it.requiredLevel}`);
-    const bannerSwatch = profileCosmeticTab === "banners" ? `<div class="cos-banner-swatch ${it.css}"></div>` : "";
+    const tagTxt = eq ? "Equipped" : (it.isMonthlyExclusive ? "💎 Shop" : (unl ? "Equip" : `🔒 Lv ${it.requiredLevel}`));
+    const bannerSwatch = profileCosmeticTab === "banners" ? `<div class="cos-banner-swatch ${it.css || ""}"></div>` : "";
     return [
       `<button type="button" class="cos-item ${eq ? "equipped" : ""} ${unl ? "" : "locked"}" ${clickAttr}>`,
       `<div class="cos-item-top"><span class="cos-item-label ${pCls}">${it.icon ? it.icon + " " : ""}${escapeHtml(it.label)}</span>`,
@@ -658,15 +664,17 @@ function renderProfileModal() {
   body.innerHTML = [
     `<div class="profile-card-preview">`,
     renderProfileBannerBg(p),
-    `<div class="profile-card-main"><div class="profile-identity">`,
+    typeof window.renderProfileEffectLayer === "function" ? window.renderProfileEffectLayer(p, "card") : "",
+    `<div class="profile-card-main" style="position:relative;z-index:5;"><div class="profile-identity">`,
     `<div class="profile-avatar-wrap profile-avatar-editable ${cosmeticCss("avatarFrames", p.equipped_avatar_frame)}" onclick="toggleAvatarStudio()" title="Change Profile Picture">${avatarHtml}<span class="avatar-edit-badge" aria-hidden="true">📷</span></div>`,
     `<div class="profile-name-block"><div class="profile-name-row">`,
     `<div class="pc-name ${nv.css} ${ef}" style="${nv.style}">${escapeHtml(name)}</div>`,
     `${renderTitleBadge(p, "pc-title-pill")}</div>`,
-    `<div class="pc-stats">Level ${lvl} • ${xp.toLocaleString()} XP • ${p.episodes_watched || 0} Episodes Watched</div></div></div>`,
+    `<div class="pc-stats">Level ${lvl} • ${xp.toLocaleString()} XP • 💎 ${(Number(p.vex_orbs) || 0).toLocaleString()} VexOrbs • ${p.episodes_watched || 0} Eps</div></div></div>`,
     `<div style="display:flex;gap:.45rem;flex-wrap:wrap;">`,
     `<button type="button" class="secondary" style="font-size:.78rem;padding:.42rem .72rem;" onclick="toggleAvatarStudio()">📷 Change Picture</button>`,
-    `<button type="button" class="secondary" style="font-size:.78rem;padding:.42rem .72rem;" onclick="copyUserProfileLink('${escapeHtml(supabaseUser.id)}')">🔗 Share Profile</button>`,
+    `<button type="button" class="secondary" style="font-size:.78rem;padding:.42rem .72rem;" onclick="closeProfileModal();switchTab('shop');">💎 Shop</button>`,
+    `<button type="button" class="secondary" style="font-size:.78rem;padding:.42rem .72rem;" onclick="copyUserProfileLink('${escapeHtml(supabaseUser.id)}')">🔗 Share</button>`,
     `<button type="button" class="secondary" style="font-size:.78rem;padding:.42rem .78rem;" onclick="closeProfileModal();switchTab('LEADERBOARD');">🏆 Ranks</button>`,
     `</div></div>`,
     `<div class="xp-bar-box"><div class="xp-bar-labels"><span>Level ${lvl}</span>`,
@@ -737,7 +745,7 @@ async function toggleProfilePublic() {
 }
 
 async function equipCosmeticItem(cat, id) {
-  const map = { titles: "title", nameColors: "name_color", nameEffects: "name_effect", avatarFrames: "avatar_frame", banners: "banner" };
+  const map = { titles: "title", nameColors: "name_color", nameEffects: "name_effect", avatarFrames: "avatar_frame", profileEffects: "profile_effect", banners: "banner" };
   const { data, error } = await supabaseClient.rpc("equip_cosmetic", { p_category: map[cat] || cat, p_value: id });
   if (error) return pushToast("⚠️ " + escapeHtml(error.message));
   supabaseProfile = data || await loadOrCreateSupabaseProfile();
@@ -799,8 +807,8 @@ function renderPublicProfileCard(p, rank) {
   const hasCustomBanner = p.equipped_banner === "custom" && Boolean(getCustomBannerUrl(p));
 
   $("public-profile-body").innerHTML = [
-    `<div class="profile-card-preview">${renderProfileBannerBg(p)}`,
-    `<div class="profile-card-main"><div class="profile-identity">`,
+    `<div class="profile-card-preview">${renderProfileBannerBg(p)}${typeof window.renderProfileEffectLayer === "function" ? window.renderProfileEffectLayer(p, "card") : ""}`,
+    `<div class="profile-card-main" style="position:relative;z-index:5;"><div class="profile-identity">`,
     `<div class="profile-avatar-wrap ${cosmeticCss("avatarFrames", p.equipped_avatar_frame)}">${avatarHtml}</div>`,
     `<div class="profile-name-block"><div class="profile-name-row">`,
     `<div class="pc-name ${nv.css} ${ef}" style="${nv.style}">${escapeHtml(name)}</div>`,
@@ -817,6 +825,7 @@ function renderPublicProfileCard(p, rank) {
     `<div class="pub-loadout-card"><span class="pub-loadout-k">Name Color</span><span class="pub-loadout-v ${nv.css}" style="${nv.style}">${escapeHtml(p.custom_name_color?.trim() ? "Custom Owner Palette" : (cObj?.label || "Default"))}</span></div>`,
     `<div class="pub-loadout-card"><span class="pub-loadout-k">Name Effect</span><span class="pub-loadout-v">${escapeHtml(eObj?.label || "None")}</span></div>`,
     `<div class="pub-loadout-card"><span class="pub-loadout-k">Avatar Frame</span><span class="pub-loadout-v">${escapeHtml(fObj?.label || "None")}</span></div>`,
+    `<div class="pub-loadout-card"><span class="pub-loadout-k">Profile Effect</span><span class="pub-loadout-v">${escapeHtml(typeof window.getProfileEffectLabel === "function" ? window.getProfileEffectLabel(p.equipped_profile_effect) : "None")}</span></div>`,
     `<div class="pub-loadout-card" style="grid-column:1/-1;"><span class="pub-loadout-k">Profile Banner</span>`,
     `<div style="display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-top:.2rem;">`,
     `<span class="pub-loadout-v">${escapeHtml(hasCustomBanner ? "✨ Custom Banner" : (bObj?.label || "Sunset Drift"))}</span>`,
@@ -877,15 +886,18 @@ async function loadLeaderboard(filter = "") {
       const ef = cosmeticCss("nameEffects", p.equipped_name_effect);
       const rankBadge = rank === 1 ? "🥇 #1" : (rank === 2 ? "🥈 #2" : (rank === 3 ? "🥉 #3" : `#${rank}`));
       const avatarHtml = p.avatar_url ? `<img src="${escapeHtml(p.avatar_url)}" alt=""/>` : escapeHtml(name[0].toUpperCase());
+      const pfxHtml = typeof window.renderProfileEffectLayer === "function" ? window.renderProfileEffectLayer(p, "row") : "";
+      const hasPfx = Boolean(pfxHtml);
       return [
-        `<div class="lb-row clickable ${isMe ? "is-me" : ""}" onclick="viewPublicProfile('${escapeHtml(p.id)}',${rank})">`,
+        `<div class="lb-row clickable ${isMe ? "is-me" : ""} ${hasPfx ? "has-pfx" : ""}" tabindex="0" onclick="viewPublicProfile('${escapeHtml(p.id)}',${rank})">`,
+        pfxHtml,
         `<div class="lb-rank ${rank <= 3 ? `top-${rank}` : ""}">${rankBadge}</div>`,
         `<div class="lb-avatar ${cosmeticCss("avatarFrames", p.equipped_avatar_frame)}">${avatarHtml}</div>`,
         `<div class="lb-info"><div class="lb-name-line">`,
         `<span class="lb-name ${nv.css} ${ef}" style="${nv.style}">${escapeHtml(name)}</span>`,
         `${renderTitleBadge(p, "lb-title-pill")}`,
         isMe ? `<span class="lb-title-pill" style="color:var(--accent);border-color:var(--accent);">You</span>` : "",
-        `</div><div class="lb-sub">${p.episodes_watched || 0} episodes watched • <span class="lb-view-hint">View Profile →</span></div></div>`,
+        `</div><div class="lb-sub">${p.episodes_watched || 0} episodes watched${hasPfx ? ` • <span class="lb-pfx-hint">✨ Hover FX</span>` : ""} • <span class="lb-view-hint">View Profile →</span></div></div>`,
         `<div class="lb-xp-col"><div class="lb-lvl-badge">Lv ${levelFromXp(xp)}</div>`,
         `<div class="lb-xp-val">${xp.toLocaleString()} XP</div></div></div>`
       ].join("");
@@ -1002,6 +1014,16 @@ function ensureDevModalMarkup() {
     `<div><label style="font-size:.72rem;color:var(--muted);">Exact XP</label><input type="number" id="dev-xp-input" min="0" oninput="syncDevLevelFromXp();updateDevLivePreview()" style="width:100%;"/></div>`,
     `<div><label style="font-size:.72rem;color:var(--muted);">Level</label><input type="number" id="dev-level-input" min="1" oninput="syncDevXpFromLevel();updateDevLivePreview()" style="width:100%;"/></div>`,
     `<div><label style="font-size:.72rem;color:var(--muted);">Episodes</label><input type="number" id="dev-eps-input" min="0" style="width:100%;"/></div>`,
+    `</div></div>`,
+
+    `<div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px;padding:.75rem;margin-bottom:.8rem;">`,
+    `<div style="font-size:.76rem;font-weight:700;color:var(--muted);margin-bottom:.45rem;">💎 GIFT VEXORBS TO SELECTED USER</div>`,
+    `<div style="display:flex;gap:.4rem;flex-wrap:wrap;">`,
+    `<input type="number" id="dev-gift-orbs-input" value="1000" step="50" style="width:120px;"/>`,
+    `<button type="button" onclick="grantDevOrbsToTarget()">💎 Gift Orbs</button>`,
+    [250, 1000, 3000, 10000].map((amt) =>
+      `<button type="button" class="secondary" style="font-size:.75rem;padding:.3rem .55rem;" onclick="grantDevOrbsToTarget(${amt})">+${amt.toLocaleString()}</button>`
+    ).join(""),
     `</div></div>`,
 
     `<div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px;padding:.75rem;margin-bottom:.85rem;">`,
@@ -1885,13 +1907,21 @@ async function loadAnimeNewsFeed() {
   const grid = $("news-grid");
   if (!grid) return;
 
-  const cached = readStoredJson(sessionStorage, "vexin_news_cache_v6", null, "array");
+  const cached = readStoredJson(sessionStorage, "vexin_news_cache_v7", null, "array");
   if (cached?.length) {
     _cachedNewsItems = cached;
     return renderNewsGrid();
   }
 
   const releaseAnnouncements = [
+    {
+      id: "vexin-v140", category: "Announcement",
+      title: "VexinStream v1.4.0 — VexOrbs Currency, Monthly Shop & Discord-Inspired Profile VFX",
+      excerpt: "Earn +50 VexOrbs per episode watched and unlock rotating monthly Avatar Frames, layered Profile Effects (which play smoothly when hovering players on the Leaderboard!), Banners, Titles & Name FX. Lite FX disables other users' VFX to save GPU/CPU load.",
+      date: new Date().toISOString(), author: "VenixRyzen • Release v1.4.0",
+      image: "https://s4.anilist.co/file/anilistcdn/media/anime/banner/16498-8jpFCOcDmneX.jpg",
+      tab: "shop"
+    },
     {
       id: "vexin-v133", category: "Announcement",
       title: "VexinStream v1.3.3 — Multi-User Owner Dev Panel, Colored Titles & Sidebar Icon Fix",
@@ -1982,7 +2012,7 @@ async function loadAnimeNewsFeed() {
     });
     if (dynamicNews.length) {
       _cachedNewsItems = [...releaseAnnouncements, ...dynamicNews];
-      try { sessionStorage.setItem("vexin_news_cache_v6", JSON.stringify(_cachedNewsItems)); } catch {}
+      try { sessionStorage.setItem("vexin_news_cache_v7", JSON.stringify(_cachedNewsItems)); } catch {}
       renderNewsGrid();
     }
   } catch {}
