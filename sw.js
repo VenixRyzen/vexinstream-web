@@ -1,4 +1,4 @@
-const CACHE_NAME = "vexin-v1.4.2b";
+const CACHE_NAME = "vexin-v1.4.3";
 const STATIC_ASSETS = [
   "./",
   "./index.html",

@@ -674,7 +674,7 @@
 
 .vshop-card-preview .vbn-crow,
 .vbundle-preview .vbn-crow,
-.vann-modal-preview .vbn-crow {
+.vann-inline-preview .vbn-crow {
   animation-name: vbn-crow-fly-card;
 }
 @keyframes vbn-crow-fly-card {
@@ -793,113 +793,134 @@
 }
 
 /* ==========================================================================
-   v1.4.2 — INTERACTIVE ANNOUNCEMENT STRIP & PATCH NOTES MODAL
+   v1.4.3 — PROFILE CARD ALIGNMENT FIX, MONOCHROME LOCKER ICON &
+   INLINE EXPANDABLE ANNOUNCEMENT CARDS (NO POP-OUT MODAL)
    ========================================================================== */
-.vann-bar {
+.profile-card-preview {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.profile-card-preview > .profile-banner-bg.vbn-anim-host {
+  position: relative;
+  width: 100%;
+  min-height: 112px;
+  overflow: hidden;
+  display: block;
+}
+
+.profile-card-preview > .profile-card-main {
+  position: relative;
+  z-index: 5;
+}
+
+.vlocker-nav-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: currentColor;
+  stroke: currentColor;
+  fill: none;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+/* Inline Patch Note Cards inside existing Announcements Tab */
+.vann-inline-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.vann-inline-card {
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.vann-inline-card[open] {
+  border-color: rgba(168, 85, 247, 0.45);
+  background: rgba(15, 23, 42, 0.55);
+}
+
+.vann-inline-summary {
+  list-style: none;
+  cursor: pointer;
   display: flex;
   align-items: center;
-  gap: 0.55rem;
-  flex-wrap: wrap;
-  padding: 0.55rem 0.85rem;
-  border-radius: 14px;
-  background: linear-gradient(90deg, rgba(168, 85, 247, 0.14), rgba(56, 189, 248, 0.09), rgba(236, 72, 153, 0.12));
-  border: 1px solid rgba(168, 85, 247, 0.32);
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  user-select: none;
 }
 
-.vann-pill-btn {
-  display: inline-flex;
+.vann-inline-summary::-webkit-details-marker {
+  display: none;
+}
+
+.vann-inline-left {
+  display: flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.36rem 0.72rem;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(15, 23, 42, 0.68);
-  color: #f8fafc;
-  font-size: 0.78rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
-}
-
-.vann-pill-btn:hover {
-  transform: translateY(-1px);
-  border-color: rgba(232, 121, 249, 0.65);
-  background: rgba(88, 28, 135, 0.45);
+  gap: 0.6rem;
+  flex-wrap: wrap;
 }
 
 .vann-ver-tag {
-  font-size: 0.66rem;
+  font-size: 0.68rem;
   font-weight: 900;
-  padding: 0.12rem 0.45rem;
+  padding: 0.16rem 0.5rem;
   border-radius: 6px;
   background: linear-gradient(90deg, #a855f7, #ec4899);
   color: #fff;
 }
 
 .vann-ver-tag.is-prev {
-  background: rgba(56, 189, 248, 0.25);
-  color: #bae6fd;
-  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: rgba(148, 163, 184, 0.18);
+  color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.3);
 }
 
-.vann-modal-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 9990;
-  background: rgba(2, 6, 23, 0.78);
-  backdrop-filter: blur(8px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1rem;
+.vann-inline-chevron {
+  font-size: 0.75rem;
+  color: #94a3b8;
+  transition: transform 0.2s ease;
 }
 
-.vann-modal {
-  width: min(640px, 100%);
-  max-height: 88vh;
-  overflow-y: auto;
-  border-radius: 20px;
-  background: #0b1020;
-  border: 1px solid rgba(168, 85, 247, 0.42);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-  color: #f8fafc;
+.vann-inline-card[open] .vann-inline-chevron {
+  transform: rotate(180deg);
 }
 
-.vann-modal-head {
-  padding: 1.15rem 1.25rem 0.9rem;
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.75rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+.vann-inline-body {
+  padding: 0 1rem 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
 }
 
-.vann-modal-preview {
+.vann-inline-preview {
   position: relative;
-  height: 155px;
-  margin: 1rem 1.25rem 0.5rem;
-  border-radius: 14px;
+  height: 118px;
+  margin-top: 0.8rem;
+  border-radius: 12px;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   display: grid;
   grid-template-columns: 1fr 1fr;
 }
 
-.vann-modal-preview.is-single {
+.vann-inline-preview.is-single {
   grid-template-columns: 1fr;
 }
 
-.vann-modal-body {
-  padding: 0.75rem 1.25rem 1.25rem;
-}
-
 .vann-changelog {
-  margin: 0.6rem 0 1.1rem;
+  margin: 0.75rem 0 0.9rem;
   padding-left: 1.15rem;
   display: flex;
   flex-direction: column;
-  gap: 0.48rem;
-  font-size: 0.87rem;
+  gap: 0.4rem;
+  font-size: 0.84rem;
   line-height: 1.45;
   color: #cbd5e1;
 }
@@ -908,94 +929,10 @@
   color: #f8fafc;
 }
 
-.vann-modal-actions {
+.vann-inline-actions {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
+  gap: 0.5rem;
   flex-wrap: wrap;
-  padding-top: 0.85rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.vann-tabs {
-  display: flex;
-  gap: 0.45rem;
-  flex-wrap: wrap;
-  padding: 0.75rem 1.25rem 0;
-}
-
-.vann-header-btn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.38rem;
-  padding: 0.36rem 0.65rem;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.05);
-  color: #e2e8f0;
-  font-size: 0.78rem;
-  font-weight: 800;
-  cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
-}
-
-.vann-header-btn:hover {
-  background: rgba(168, 85, 247, 0.22);
-  border-color: rgba(192, 132, 252, 0.5);
-}
-
-.vann-unread-dot {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #ec4899;
-  box-shadow: 0 0 8px #ec4899;
-}
-
-.vann-close-strip {
-  margin-left: auto;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: #cbd5e1;
-  border-radius: 8px;
-  width: 26px;
-  height: 26px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  font-size: 0.8rem;
-}
-
-.vann-close-strip:hover {
-  background: rgba(239, 68, 68, 0.25);
-  color: #fff;
-}
-
-@media (max-width: 760px) {
-  .vann-header-btn {
-    padding: 0.34rem 0.5rem;
-  }
-  .vann-header-btn span:not(.vann-unread-dot) {
-    display: none;
-  }
-  .vann-modal-head,
-  .vann-modal-body {
-    padding-left: 0.85rem;
-    padding-right: 0.85rem;
-  }
-  .vann-tabs {
-    padding: 0.65rem 0.85rem 0;
-  }
-  .vann-modal-preview {
-    margin: 0.8rem 0.85rem 0.45rem;
-    height: 132px;
-  }
 }
 
 .vshop-card-body {

@@ -1356,10 +1356,18 @@
           if (typeof currentTab !== "undefined") currentTab = key.toUpperCase();
           if (key === "shop" && shopView) shopView.hidden = false;
           if (key === "locker" && lockerView) lockerView.hidden = false;
-          document.querySelectorAll(".rail-item[data-tab]").forEach((b) => {
-            b.classList.toggle("active", b.dataset.tab === key);
+
+          // Keep the sliding nav indicator attached (highlight More when opening Locker)
+          const railKey = key === "locker" ? "more" : key;
+          const allRail = document.querySelectorAll(".rail-item[data-tab], #rail-more-btn, .rail-more-btn");
+          allRail.forEach((b) => {
+            const dt = (b.dataset.tab || "").toLowerCase();
+            const isMoreBtn = b.id === "rail-more-btn" || b.classList.contains("rail-more-btn") || dt === "more";
+            b.classList.toggle("active", railKey === "more" ? isMoreBtn : dt === railKey);
           });
-          if (typeof window.syncLiquidNavPill === "function") window.syncLiquidNavPill();
+          if (typeof window.syncLiquidNavPill === "function") {
+            requestAnimationFrame(() => window.syncLiquidNavPill());
+          }
           if (key === "shop") renderShopView();
           else renderLockerView();
           window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1367,7 +1375,14 @@
         }
         if (shopView) shopView.hidden = true;
         if (lockerView) lockerView.hidden = true;
-        return origSwitch.apply(this, arguments);
+        const res = origSwitch.apply(this, arguments);
+        if (key.includes("announce") || key === "updates" || key === "news") {
+          setTimeout(mountInlineAnnouncementsInTab, 50);
+        }
+        if (typeof window.syncLiquidNavPill === "function") {
+          requestAnimationFrame(() => window.syncLiquidNavPill());
+        }
+        return res;
       };
       wrappedSwitch._vshopWrapped = true;
       window.switchTab = wrappedSwitch;
@@ -1388,25 +1403,40 @@
   }
 
   /* ========================================================================
-     v1.4.2 — INTERACTIVE PATCH NOTES ANNOUNCEMENTS (v1.4.2 & v1.4.1)
+     v1.4.3 — INLINE ANNOUNCEMENTS (INSIDE EXISTING ANNOUNCEMENTS TAB ONLY)
+     NO EXTRA HEADER ICON, NO POP-OUT MODAL
      ======================================================================== */
+  const LOCKER_SVG_ICON = `<svg class="vlocker-nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="9" x2="9" y2="21"/><line x1="14" y1="13" x2="17" y2="13"/></svg>`;
+
   const ANNOUNCEMENT_RELEASES = [
+    {
+      id: "v1.4.3",
+      version: "v1.4.3",
+      isNew: true,
+      title: "UI Polish: Inline Updates, Fixed Profile Card & Monochrome Locker",
+      previewType: "animated-banners",
+      changes: [
+        "<strong>Inline Announcements Only:</strong> Removed the extra header Updates icon and crowded pop-out modal—updates now expand cleanly right inside your existing Announcements tab.",
+        "<strong>Profile Card Layout Fix:</strong> Fixed animated banners collapsing banner height and pushing profile card info upward.",
+        "<strong>More Menu &amp; Slider Fix:</strong> Switched Locker to a monochrome SVG icon matching your nav bar and kept the More dropdown/slider synced when switching tabs."
+      ],
+      actions: [
+        { label: "View Shop Bundles →", run: () => { switchTab("shop"); setVexShopFilter("bundles"); } },
+        { label: "Open Locker →", secondary: true, run: () => { switchTab("locker"); } }
+      ]
+    },
     {
       id: "v1.4.2",
       version: "v1.4.2",
-      isNew: true,
-      title: "Shop Bundles + Animated Crow & Butterfly Banners!",
-      subtitle: "Live animated VFX banners, 3-in-1 / 4-in-1 Monarch bundles & cleaner More menu.",
+      isNew: false,
+      title: "Shop Bundles + Animated Crow & Butterfly Banners",
       previewType: "animated-banners",
       changes: [
-        "<strong>5 Ultra-Detailed Animated VFX Banners:</strong> Added <em>Raven Eclipse</em> (flying flapping black crows + crimson moon + dark feathers), <em>Ethereal Butterflies</em> (3D-flapping glowing butterflies + forest light rays), <em>Sakura Torii Storm</em>, <em>Singularity Horizon</em>, and <em>Neo-Tokyo Rain</em>.",
-        "<strong>3-in-1 &amp; 4-in-1 Shop Bundles (Up to 28% OFF):</strong> Added <em>Raven Monarch</em>, <em>Butterfly Spirit</em>, <em>Ember Monarch</em>, <em>Solstice Legend</em> &amp; more—with automatic prorated discounts for items you already own and 1-click <strong>Equip Full Set</strong>.",
-        "<strong>Locker Moved to More Menu:</strong> Keeps the main sidebar clean while keeping your full-page Locker 1 tap away.",
-        "<strong>Interactive Patch Notes:</strong> Clicking any announcement now shows full changes, a live preview, and direct buttons to jump right to the new features."
+        "<strong>5 Animated VFX Banners:</strong> Added <em>Raven Eclipse</em> (flying black crows + crimson moon), <em>Ethereal Butterflies</em>, <em>Sakura Torii Storm</em>, <em>Singularity Horizon</em>, and <em>Neo-Tokyo Rain</em>.",
+        "<strong>3-in-1 &amp; 4-in-1 Shop Bundles (Up to 28% OFF):</strong> Added <em>Raven Monarch</em>, <em>Butterfly Spirit</em>, <em>Ember Monarch</em>, and <em>Solstice Legend</em> bundles with automatic prorated pricing and 1-click Equip Full Set."
       ],
       actions: [
-        { label: "🎁 View Shop Bundles", run: () => { switchTab("shop"); setVexShopFilter("bundles"); } },
-        { label: "🌌 View Animated Banners", secondary: true, run: () => { switchTab("shop"); setVexShopFilter("banner"); } }
+        { label: "View Animated Banners →", run: () => { switchTab("shop"); setVexShopFilter("banner"); } }
       ]
     },
     {
@@ -1414,196 +1444,110 @@
       version: "v1.4.1",
       isNew: false,
       title: "Cosmetic Locker, 36 Monthly Exclusives & Dev Title Choice",
-      subtitle: "Full wardrobe page, fixed Shop titles like Solstice Legend & 6 items per category.",
       previewType: "locker-upgrade",
       changes: [
-        "<strong>Dedicated Full-Page Cosmetic Locker:</strong> Spacious wardrobe with live Profile Card &amp; Leaderboard Hover previews, category tabs, and Unlocked/All/Locked filters.",
-        "<strong>Devtool Gifted Titles &amp; Colors as Selectable Choices:</strong> Special gifted titles no longer lock out Shop or Level titles—switch freely between <em>👑 Special Gifted</em>, <em>Solstice Legend</em>, and Level unlocks anytime.",
-        "<strong>6 Items Per Shop Category (36 Exclusives Live):</strong> Expanded the Monthly Shop into a 6-month rotating window with <em>★ NEW DROP</em> and <em>⏳ Leaving Next Month</em> badges.",
-        "<strong>Shop Cosmetic Rendering Fix:</strong> Fixed Shop titles, gradient name colors, and banners so every cosmetic renders across Profile, Header, and Leaderboard."
+        "<strong>Dedicated Cosmetic Locker:</strong> Full wardrobe with live Profile Card &amp; Leaderboard Hover previews and Unlocked/All/Locked filters.",
+        "<strong>Devtool Titles &amp; Colors as Selectable Choices:</strong> Switch freely between <em>Special Gifted</em> titles, <em>Solstice Legend</em>, and Level unlocks anytime.",
+        "<strong>6 Items Per Category:</strong> Expanded the Monthly Shop to 36 live exclusives across a 6-month rotating window."
       ],
       actions: [
-        { label: "🎒 Open Cosmetic Locker", run: () => { switchTab("locker"); } },
-        { label: "💎 Open Monthly Shop", secondary: true, run: () => { switchTab("shop"); setVexShopFilter("all"); } }
+        { label: "Open Locker →", run: () => { switchTab("locker"); } }
       ]
     }
   ];
 
-  window.closeAnnouncementModal = function () {
-    const el = document.getElementById("vann-modal-backdrop");
-    if (el) el.remove();
-  };
-
   window.runAnnouncementAction = function (releaseId, actionIdx) {
     const rel = ANNOUNCEMENT_RELEASES.find((r) => r.id === releaseId);
     const act = rel?.actions?.[actionIdx];
-    window.closeAnnouncementModal();
     if (act && typeof act.run === "function") act.run();
   };
 
-  const LATEST_ANN_VER = "v1.4.2";
-  // Keep Home clean by default; Announcements live cleanly in the Header & More menu.
-  const SHOW_HOME_ANNOUNCE_STRIP = false;
-
-  window.dismissHomeAnnouncementStrip = function () {
-    try { localStorage.setItem("vexin_ann_dismissed", LATEST_ANN_VER); } catch {}
-    const strip = document.getElementById("announce-strip");
-    if (strip) strip.style.display = "none";
-  };
-
-  window.openAnnouncementModal = function (releaseId) {
-    const rel = ANNOUNCEMENT_RELEASES.find((r) => r.id === releaseId) || ANNOUNCEMENT_RELEASES[0];
-    try { localStorage.setItem("vexin_ann_seen", LATEST_ANN_VER); } catch {}
-    document.querySelectorAll(".vann-unread-dot").forEach((d) => d.remove());
-    window.closeAnnouncementModal();
-
-    const previewHtml = rel.previewType === "animated-banners"
-      ? `
-        <div class="vann-modal-preview">
-          <div style="position:relative;overflow:hidden;border-right:1px solid rgba(255,255,255,0.12);">
-            ${window.renderAnimatedBannerScene("crow-eclipse")}
-            <span class="vbn-badge-anim">Raven Eclipse</span>
-          </div>
-          <div style="position:relative;overflow:hidden;">
-            ${window.renderAnimatedBannerScene("monarch-butterflies")}
-            <span class="vbn-badge-anim">Ethereal Butterflies</span>
-          </div>
-        </div>`
-      : `
-        <div class="vann-modal-preview is-single" style="background:linear-gradient(135deg,#121420,#1f1630,#0c101b);display:flex;align-items:center;justify-content:center;gap:.85rem;padding:1rem;flex-wrap:wrap;">
-          <span class="pc-title-pill" style="background:linear-gradient(90deg,rgba(251,191,36,0.24),rgba(236,72,153,0.22));border:1px solid rgba(251,191,36,0.55);color:#fef08a;font-weight:800;">👑 Special Gifted</span>
-          <span style="color:#94a3b8;font-weight:900;">⇄</span>
-          <span class="pc-title-pill" style="background:rgba(168,85,247,0.2);border:1px solid rgba(192,132,252,0.5);color:#f3e8ff;font-weight:800;">❄️ Solstice Legend</span>
-          <span style="color:#94a3b8;font-weight:900;">•</span>
-          <span style="font-size:.82rem;font-weight:800;color:#6ee7b7;">36 Monthly Exclusives</span>
-        </div>`;
-
-    const wrap = document.createElement("div");
-    wrap.id = "vann-modal-backdrop";
-    wrap.className = "vann-modal-backdrop";
-    wrap.addEventListener("click", (e) => { if (e.target === wrap) window.closeAnnouncementModal(); });
-    wrap.innerHTML = `
-      <div class="vann-modal" role="dialog" aria-modal="true" aria-label="${esc(rel.title)}">
-        <div class="vann-modal-head">
-          <div>
-            <span class="vann-ver-tag ${rel.isNew ? "" : "is-prev"}">${esc(rel.version)} ${rel.isNew ? "• LATEST" : "• UPDATE"}</span>
-            <h2 style="margin:.45rem 0 .2rem;font-size:1.16rem;font-weight:900;">${esc(rel.title)}</h2>
-            <div style="font-size:.82rem;color:#94a3b8;">${esc(rel.subtitle)}</div>
-          </div>
-          <button type="button" class="secondary" style="padding:.35rem .65rem;" onclick="closeAnnouncementModal()" aria-label="Close">✕</button>
-        </div>
-        <div class="vann-tabs">
-          ${ANNOUNCEMENT_RELEASES.map((r) => `
-            <button type="button" class="pill-btn ${r.id === rel.id ? "active" : ""}" onclick="openAnnouncementModal('${r.id}')">
-              ${esc(r.version)} ${r.isNew ? "• New" : ""}
-            </button>`).join("")}
-        </div>
-        ${previewHtml}
-        <div class="vann-modal-body">
-          <div style="font-size:.74rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#c084fc;margin-top:.35rem;">What Changed</div>
-          <ul class="vann-changelog">
-            ${rel.changes.map((line) => `<li>${line}</li>`).join("")}
-          </ul>
-          <div class="vann-modal-actions">
-            <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
-              ${rel.actions.map((a, idx) =>
-                `<button type="button" class="${a.secondary ? "secondary" : ""}" onclick="runAnnouncementAction('${rel.id}', ${idx})">${esc(a.label)}</button>`
-              ).join("")}
-            </div>
-            <button type="button" class="secondary" onclick="closeAnnouncementModal()">Close</button>
-          </div>
-        </div>
-      </div>`;
-    document.body.appendChild(wrap);
-  };
-
-  function mountAnnouncementStrip() {
-    const strip = document.getElementById("announce-strip");
-    let dismissed = false;
-    let seen = false;
-    try {
-      dismissed = localStorage.getItem("vexin_ann_dismissed") === LATEST_ANN_VER;
-      seen = localStorage.getItem("vexin_ann_seen") === LATEST_ANN_VER;
-    } catch {}
-
-    // 1. Keep Home clean: hide #announce-strip unless explicitly enabled & not dismissed
-    if (strip) {
-      if (!SHOW_HOME_ANNOUNCE_STRIP || dismissed) {
-        strip.style.display = "none";
-      } else if (strip.dataset.vannMounted !== "1.4.2b") {
-        strip.dataset.vannMounted = "1.4.2b";
-        strip.innerHTML = `
-          <div class="vann-bar">
-            <span style="font-size:.74rem;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:#e879f9;">📢 Updates</span>
-            ${ANNOUNCEMENT_RELEASES.map((r) => `
-              <button type="button" class="vann-pill-btn" onclick="openAnnouncementModal('${r.id}')">
-                <span class="vann-ver-tag ${r.isNew ? "" : "is-prev"}">${esc(r.version)}</span>
-                <span>${esc(r.title)}</span>
-              </button>`).join("")}
-            <button type="button" class="vann-close-strip" onclick="dismissHomeAnnouncementStrip()" title="Dismiss announcements" aria-label="Dismiss">✕</button>
-          </div>`;
-      }
-    }
-
-    // 2. Mount compact Announcements trigger in top header & More menus
-    if (!document.getElementById("vann-header-trigger")) {
-      const headerTarget =
-        document.querySelector(".header-actions, .top-actions, .topbar-right, header .actions, header .nav-right, .nav-right")
-        || document.getElementById("auth-header-slot")?.parentElement;
-      if (headerTarget) {
-        const btn = document.createElement("button");
-        btn.id = "vann-header-trigger";
-        btn.type = "button";
-        btn.className = "vann-header-btn";
-        btn.title = "What's New & Patch Notes";
-        btn.innerHTML = `📢 <span>Updates</span>${seen ? "" : '<span class="vann-unread-dot"></span>'}`;
-        btn.addEventListener("click", () => window.openAnnouncementModal(LATEST_ANN_VER));
-        const authBtn = headerTarget.querySelector("#auth-btn");
-        if (authBtn) headerTarget.insertBefore(btn, authBtn);
-        else headerTarget.insertBefore(btn, headerTarget.firstChild);
-      }
-    }
-
-    const moreMenuTargets = [
-      "#more-menu", "#rail-more-menu", "#desktop-more-menu", "#more-popover",
-      ".more-menu", "#mobile-more-sheet .mobile-more-grid", "#rail-more-drawer .rail-more-drawer-inner"
-    ];
-    moreMenuTargets.forEach((sel) => {
-      document.querySelectorAll(sel).forEach((menu) => {
-        if (!menu || menu.querySelector('[data-vex-ann-item="1"]')) return;
-        const isRail = Boolean(menu.closest("#rail-more-drawer"));
-        const isMobileSheet = Boolean(menu.closest("#mobile-more-sheet"));
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.dataset.vexAnnItem = "1";
-        const sib = menu.querySelector("button");
-        if (isRail) {
-          btn.className = "rail-item";
-          btn.title = "Announcements & Patch Notes";
-          btn.setAttribute("aria-label", "Announcements & Patch Notes");
-          btn.innerHTML = "📢";
-        } else {
-          if (sib && sib.className) btn.className = sib.className;
-          btn.innerHTML = "📢 Announcements";
-        }
-        btn.addEventListener("click", () => {
-          if (isMobileSheet && typeof toggleMobileMoreSheet === "function") toggleMobileMoreSheet(false);
-          if (isRail) {
-            const drawer = document.getElementById("rail-more-drawer");
-            const moreBtn = document.getElementById("rail-more-btn");
-            if (drawer && !drawer.hidden) {
-              drawer.hidden = true;
-              if (moreBtn) moreBtn.setAttribute("aria-expanded", "false");
-            }
-          }
-          window.openAnnouncementModal(LATEST_ANN_VER);
-        });
-        menu.appendChild(btn);
-      });
-    });
+  function syncInlineAnnouncementsVisibility() {
+    const stack = document.getElementById("vann-inline-stack");
+    if (!stack) return;
+    const cat = (typeof _currentNewsCat !== "undefined" && _currentNewsCat) ? String(_currentNewsCat).toLowerCase() : "all";
+    const show = cat === "all" || cat === "announcement";
+    stack.hidden = !show;
+    stack.style.display = show ? "" : "none";
   }
 
-  // Auto-inject Locker into any Desktop or Mobile "More" menu/popover
+  function mountInlineAnnouncementsInTab() {
+    // Clean up any leftover v1.4.2 injected header/modal/more buttons if cached
+    const oldHdr = document.getElementById("vann-header-trigger");
+    if (oldHdr) oldHdr.remove();
+    const oldModal = document.getElementById("vann-modal-backdrop");
+    if (oldModal) oldModal.remove();
+    document.querySelectorAll('[data-vex-ann-item="1"]').forEach((el) => el.remove());
+
+    // Mount inside the existing News & Announcements view, right above the news grid
+    const view = document.getElementById("view-news");
+    if (!view) return;
+    if (!document.getElementById("vann-inline-stack")) {
+      const stack = document.createElement("div");
+      stack.id = "vann-inline-stack";
+      stack.className = "vann-inline-stack";
+      stack.innerHTML = ANNOUNCEMENT_RELEASES.map((rel, idx) => {
+        const previewHtml = rel.previewType === "animated-banners"
+          ? `
+            <div class="vann-inline-preview">
+              <div style="position:relative;overflow:hidden;border-right:1px solid rgba(255,255,255,0.1);">
+                ${window.renderAnimatedBannerScene("crow-eclipse")}
+                <span class="vbn-badge-anim">Raven Eclipse</span>
+              </div>
+              <div style="position:relative;overflow:hidden;">
+                ${window.renderAnimatedBannerScene("monarch-butterflies")}
+                <span class="vbn-badge-anim">Ethereal Butterflies</span>
+              </div>
+            </div>`
+          : `
+            <div class="vann-inline-preview is-single" style="background:linear-gradient(135deg,#121420,#1f1630,#0c101b);display:flex;align-items:center;justify-content:center;gap:.75rem;padding:.75rem;flex-wrap:wrap;">
+              <span class="pc-title-pill" style="background:linear-gradient(90deg,rgba(251,191,36,0.22),rgba(236,72,153,0.2));border:1px solid rgba(251,191,36,0.5);color:#fef08a;font-weight:800;">Special Gifted</span>
+              <span style="color:#94a3b8;font-weight:900;">⇄</span>
+              <span class="pc-title-pill" style="background:rgba(168,85,247,0.2);border:1px solid rgba(192,132,252,0.5);color:#f3e8ff;font-weight:800;">Solstice Legend</span>
+            </div>`;
+
+        return `
+          <details class="vann-inline-card" ${idx === 0 ? "open" : ""}>
+            <summary class="vann-inline-summary">
+              <span class="vann-inline-left">
+                <span class="vann-ver-tag ${rel.isNew ? "" : "is-prev"}">${esc(rel.version)}</span>
+                <strong style="font-size:.92rem;color:#f8fafc;">${esc(rel.title)}</strong>
+              </span>
+              <span class="vann-inline-chevron">▼</span>
+            </summary>
+            <div class="vann-inline-body">
+              ${previewHtml}
+              <ul class="vann-changelog">
+                ${rel.changes.map((c) => `<li>${c}</li>`).join("")}
+              </ul>
+              <div class="vann-inline-actions">
+                ${rel.actions.map((a, aIdx) =>
+                  `<button type="button" class="${a.secondary ? "secondary" : ""}" onclick="runAnnouncementAction('${rel.id}', ${aIdx})">${esc(a.label)}</button>`
+                ).join("")}
+              </div>
+            </div>
+          </details>`;
+      }).join("");
+
+      const grid = document.getElementById("news-grid");
+      if (grid && grid.parentElement === view) view.insertBefore(stack, grid);
+      else view.appendChild(stack);
+    }
+    syncInlineAnnouncementsVisibility();
+
+    if (typeof window.setNewsCategory === "function" && !window.setNewsCategory._vannInlineWrapped) {
+      const origSetNewsCategory = window.setNewsCategory;
+      const wrappedSet = function (cat) {
+        const res = origSetNewsCategory.apply(this, arguments);
+        syncInlineAnnouncementsVisibility();
+        return res;
+      };
+      wrappedSet._vannInlineWrapped = true;
+      window.setNewsCategory = wrappedSet;
+    }
+  }
+
+  // Inject monochrome SVG Locker item into More menus without tampering with menu state
   function injectLockerIntoMoreMenus() {
     const selectors = [
       "#rail-more-drawer .rail-more-drawer-inner",
@@ -1619,15 +1563,18 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.dataset.vexLockerItem = "1";
+        const siblingBtn = menu.querySelector("button");
         if (isRail) {
           btn.className = "rail-item";
           btn.title = "Cosmetic Locker";
           btn.setAttribute("aria-label", "Cosmetic Locker");
-          btn.innerHTML = "🎒";
+          btn.innerHTML = LOCKER_SVG_ICON;
         } else {
-          const siblingBtn = menu.querySelector("button");
           if (siblingBtn && siblingBtn.className) btn.className = siblingBtn.className;
-          btn.innerHTML = "🎒 Locker";
+          btn.style.display = "inline-flex";
+          btn.style.alignItems = "center";
+          btn.style.gap = "0.5rem";
+          btn.innerHTML = `${LOCKER_SVG_ICON}<span>Locker</span>`;
         }
         btn.addEventListener("click", () => {
           if (isMobileSheet && typeof toggleMobileMoreSheet === "function") toggleMobileMoreSheet(false);
@@ -1638,7 +1585,9 @@
               drawer.hidden = true;
               if (moreBtn) moreBtn.setAttribute("aria-expanded", "false");
             }
-          } else if (menu.id && menu.id !== "mobile-more-sheet") {
+          } else if (typeof closeMoreMenu === "function") closeMoreMenu();
+          else if (typeof toggleMoreMenu === "function") toggleMoreMenu(false);
+          else if (menu.id && menu.id !== "mobile-more-sheet") {
             menu.classList.remove("open", "show", "active");
             if (menu.hasAttribute("hidden") === false && menu.dataset.autoHide === "true") menu.hidden = true;
           }
@@ -1649,7 +1598,7 @@
     });
   }
 
-  // Wrap renderProfileBannerBg so Animated VFX Banners render on Profile Cards & Public Profiles
+  // Wrap renderProfileBannerBg WITHOUT pulling .profile-banner-bg out of flow (fixes upward UI glitch)
   function hookBannerAndMenus() {
     hookCoreIntegrations();
     if (typeof window.renderProfileBannerBg === "function" && !window.renderProfileBannerBg._vshopAnimWrapped) {
@@ -1658,14 +1607,17 @@
         const bId = String(p?.equipped_banner || "").trim();
         const animHtml = window.renderAnimatedBannerScene(bId);
         if (animHtml) {
-          return `<div class="profile-banner-bg" style="position:absolute;inset:0;overflow:hidden;pointer-events:none;">${animHtml}</div>`;
+          return `<div class="profile-banner-bg vbn-anim-host">${animHtml}</div>`;
         }
         return origBanner.apply(this, arguments);
       };
       wrapped._vshopAnimWrapped = true;
       window.renderProfileBannerBg = wrapped;
     }
-    mountAnnouncementStrip();
+    // Keep the old Home announcement strip hidden; updates live in News & Announcements now.
+    const homeAnnouncementStrip = document.getElementById("announce-strip");
+    if (homeAnnouncementStrip) homeAnnouncementStrip.style.display = "none";
+    mountInlineAnnouncementsInTab();
     injectLockerIntoMoreMenus();
   }
 
@@ -1673,8 +1625,5 @@
   document.addEventListener("DOMContentLoaded", () => {
     hookBannerAndMenus();
     setTimeout(hookBannerAndMenus, 450);
-  });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") window.closeAnnouncementModal();
   });
 })();
