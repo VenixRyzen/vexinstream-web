@@ -482,7 +482,7 @@
         <div class="vbn-scene vbn-crow-eclipse" aria-hidden="true">
           <div class="vbn-eclipse-moon"></div>
           <div class="vbn-crow-cloud"></div>
-          <svg class="vbn-bg-svg" viewBox="0 0 600 200" preserveAspectRatio="none">
+          <svg class="vbn-bg-svg" viewBox="0 0 600 200" preserveAspectRatio="xMidYMid slice">
             <path d="M0 158 Q90 132 180 148 T370 138 T600 152 L600 200 L0 200 Z" fill="rgba(16,11,15,0.72)"/>
             <path d="M0 176 L34 148 L52 164 L82 138 L108 166 L152 146 L194 170 L256 154 L318 174 L392 150 L458 172 L526 144 L564 166 L600 150 L600 200 L0 200 Z" fill="#09070b"/>
             <path d="M0 120 Q42 96 86 88 M44 102 Q64 78 96 72 M56 96 Q74 106 108 102" stroke="#08060a" stroke-width="3.2" fill="none" stroke-linecap="round"/>
@@ -522,7 +522,7 @@
       return `
         <div class="vbn-scene vbn-monarch-butterflies" aria-hidden="true">
           <div class="vbn-godrays"></div>
-          <svg class="vbn-bg-svg" viewBox="0 0 600 200" preserveAspectRatio="none">
+          <svg class="vbn-bg-svg" viewBox="0 0 600 200" preserveAspectRatio="xMidYMid slice">
             <path d="M0 174 Q160 154 320 168 T600 158 L600 200 L0 200 Z" fill="rgba(7,12,24,0.88)"/>
             <g stroke="rgba(16,24,42,0.9)" stroke-width="1.4" fill="none">
               <path d="M40 200 Q46 168 58 144"/><path d="M72 200 Q66 172 60 152"/>
@@ -544,7 +544,7 @@
       }).join("");
       return `
         <div class="vbn-scene vbn-crimson-torii" aria-hidden="true">
-          <svg class="vbn-bg-svg" viewBox="0 0 600 200" preserveAspectRatio="none">
+          <svg class="vbn-bg-svg" viewBox="0 0 600 200" preserveAspectRatio="xMidYMid slice">
             <circle cx="436" cy="56" r="22" fill="#f5dce4" opacity="0.72"/>
             <path d="M0 144 Q180 130 350 142 T600 136 L600 156 L0 156 Z" fill="#18121f"/>
             <rect x="0" y="154" width="600" height="46" fill="#0f0c16"/>
@@ -577,7 +577,7 @@
       ].map((m) => `<span class="vbn-meteor" style="--mx:${m.mx};--my:${m.my};--mdur:${m.mdur};--mdel:${m.mdel};"></span>`).join("");
       return `
         <div class="vbn-scene vbn-astral-blackhole" aria-hidden="true">
-          <svg class="vbn-bg-svg" viewBox="0 0 600 200" preserveAspectRatio="none">${stars}</svg>
+          <svg class="vbn-bg-svg" viewBox="0 0 600 200" preserveAspectRatio="xMidYMid slice">${stars}</svg>
           <div class="vbn-bh-halo"></div>
           <div class="vbn-bh-disk"></div>
           <div class="vbn-bh-core"></div>
@@ -591,7 +591,7 @@
       ).join("");
       return `
         <div class="vbn-scene vbn-neon-rain" aria-hidden="true">
-          <svg class="vbn-bg-svg" viewBox="0 0 600 200" preserveAspectRatio="none">
+          <svg class="vbn-bg-svg" viewBox="0 0 600 200" preserveAspectRatio="xMidYMid slice">
             <path d="M0 200 L0 132 L38 132 L38 104 L76 104 L76 140 L118 140 L118 78 L164 78 L164 126 L210 126 L210 92 L262 92 L262 146 L320 146 L320 68 L374 68 L374 118 L428 118 L428 86 L486 86 L486 134 L544 134 L544 102 L600 102 L600 200 Z" fill="#090d16"/>
             <g fill="#e5c896" opacity="0.55">
               <rect x="130" y="92" width="5" height="2"/><rect x="142" y="92" width="5" height="2"/>
@@ -1357,13 +1357,10 @@
           if (key === "shop" && shopView) shopView.hidden = false;
           if (key === "locker" && lockerView) lockerView.hidden = false;
 
-          // Keep the sliding nav indicator attached (highlight More when opening Locker)
-          const railKey = key === "locker" ? "more" : key;
-          const allRail = document.querySelectorAll(".rail-item[data-tab], #rail-more-btn, .rail-more-btn");
-          allRail.forEach((b) => {
+          // Highlight the exact rail item (Shop or Locker directly on the rail)
+          document.querySelectorAll(".rail-item[data-tab], #rail-more-btn, .rail-more-btn").forEach((b) => {
             const dt = (b.dataset.tab || "").toLowerCase();
-            const isMoreBtn = b.id === "rail-more-btn" || b.classList.contains("rail-more-btn") || dt === "more";
-            b.classList.toggle("active", railKey === "more" ? isMoreBtn : dt === railKey);
+            b.classList.toggle("active", dt === key);
           });
           if (typeof window.syncLiquidNavPill === "function") {
             requestAnimationFrame(() => window.syncLiquidNavPill());
@@ -1378,6 +1375,12 @@
         const res = origSwitch.apply(this, arguments);
         if (key.includes("announce") || key === "updates" || key === "news") {
           setTimeout(mountInlineAnnouncementsInTab, 50);
+        }
+        if (key.includes("guide") || key === "help" || key === "faq") {
+          setTimeout(mountShopAndMonthlyGuides, 50);
+        }
+        if (key === "home" || key === "trending" || key === "discover") {
+          setTimeout(enhanceTopTrendingPodium, 120);
         }
         if (typeof window.syncLiquidNavPill === "function") {
           requestAnimationFrame(() => window.syncLiquidNavPill());
@@ -1410,9 +1413,27 @@
 
   const ANNOUNCEMENT_RELEASES = [
     {
+      id: "v1.4.4",
+      version: "v1.4.4",
+      isNew: true,
+      title: "Top Trending Podium, Banner Aspect Fix, Sticky Rail & Shop Guides",
+      previewType: "animated-banners",
+      changes: [
+        "<strong>No More Stretched Banners:</strong> Fixed aspect-ratio cropping across animated and standard profile banners so artwork never stretches or squishes.",
+        "<strong>Top Trending #1, #2, #3 Podium:</strong> Upgraded top 3 trending anime on Home with metallic Gold Crown, Platinum Star &amp; Bronze Flame badges, shimmer sweep &amp; subtle glow borders.",
+        "<strong>Sticky Sidebar &amp; Zero Gap:</strong> Left sidebar now follows smoothly while scrolling down long pages with no dead gap beside main content.",
+        "<strong>Locker Back on Main Rail &amp; Pill Titles:</strong> Moved monochrome Locker back outside More, converted Install into a clean icon, and reshaped boxy titles into rounded pills.",
+        "<strong>New Shop &amp; Monthly Guides:</strong> Added guides covering VexOrbs, the 6-month rotating Shop, prorated Bundles &amp; Cosmetic Locker."
+      ],
+      actions: [
+        { label: "View Shop Bundles →", run: () => { switchTab("shop"); setVexShopFilter("bundles"); } },
+        { label: "Open Locker →", secondary: true, run: () => { switchTab("locker"); } }
+      ]
+    },
+    {
       id: "v1.4.3",
       version: "v1.4.3",
-      isNew: true,
+      isNew: false,
       title: "UI Polish: Inline Updates, Fixed Profile Card & Monochrome Locker",
       previewType: "animated-banners",
       changes: [
@@ -1547,58 +1568,136 @@
     }
   }
 
-  // Inject monochrome SVG Locker item into More menus without tampering with menu state
-  function injectLockerIntoMoreMenus() {
-    const selectors = [
-      "#rail-more-drawer .rail-more-drawer-inner",
-      "#more-menu", "#rail-more-menu", "#desktop-more-menu", "#more-popover",
-      "#more-dropdown", "#nav-more-menu", ".more-popover", ".more-dropdown",
-      ".rail-more-menu", ".more-menu", "#mobile-more-sheet .mobile-more-grid"
-    ];
-    selectors.forEach((sel) => {
-      document.querySelectorAll(sel).forEach((menu) => {
-        if (menu.querySelector('[data-vex-locker-item="1"]') || menu.innerHTML.toLowerCase().includes("switchtab('locker')")) return;
-        const isRail = Boolean(menu.closest("#rail-more-drawer"));
-        const isMobileSheet = Boolean(menu.closest("#mobile-more-sheet"));
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.dataset.vexLockerItem = "1";
-        const siblingBtn = menu.querySelector("button");
-        if (isRail) {
-          btn.className = "rail-item";
-          btn.title = "Cosmetic Locker";
-          btn.setAttribute("aria-label", "Cosmetic Locker");
-          btn.innerHTML = LOCKER_SVG_ICON;
-        } else {
-          if (siblingBtn && siblingBtn.className) btn.className = siblingBtn.className;
-          btn.style.display = "inline-flex";
-          btn.style.alignItems = "center";
-          btn.style.gap = "0.5rem";
-          btn.innerHTML = `${LOCKER_SVG_ICON}<span>Locker</span>`;
-        }
-        btn.addEventListener("click", () => {
-          if (isMobileSheet && typeof toggleMobileMoreSheet === "function") toggleMobileMoreSheet(false);
-          if (isRail) {
-            const drawer = document.getElementById("rail-more-drawer");
-            const moreBtn = document.getElementById("rail-more-btn");
-            if (drawer && !drawer.hidden) {
-              drawer.hidden = true;
-              if (moreBtn) moreBtn.setAttribute("aria-expanded", "false");
-            }
-          } else if (typeof closeMoreMenu === "function") closeMoreMenu();
-          else if (typeof toggleMoreMenu === "function") toggleMoreMenu(false);
-          else if (menu.id && menu.id !== "mobile-more-sheet") {
-            menu.classList.remove("open", "show", "active");
-            if (menu.hasAttribute("hidden") === false && menu.dataset.autoHide === "true") menu.hidden = true;
-          }
-          if (typeof switchTab === "function") switchTab("locker");
-        });
-        menu.appendChild(btn);
-      });
+  /* ========================================================================
+     v1.4.4 — REMOVE LOCKER FROM MORE, INSTALL ICON, PODIUM #1-#3 & SHOP GUIDES
+     ======================================================================== */
+  const INSTALL_SVG_ICON = `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`;
+
+  function cleanupLockerFromMoreMenus() {
+    document.querySelectorAll('[data-vex-locker-item="1"]').forEach((el) => el.remove());
+  }
+
+  function upgradeInstallButtonToIcon() {
+    const candidates = Array.from(document.querySelectorAll(
+      "#header-install-btn, #install-btn, #pwa-install-btn, #btn-install, .install-btn, [data-action='install'], button"
+    ));
+    candidates.forEach((btn) => {
+      if (btn.dataset.vInstallIconized === "1") return;
+      if (btn.closest(".side-rail, #settings-install-row, #mobile-more-sheet")) return;
+      const txt = (btn.textContent || "").trim().toLowerCase();
+      const isInstallId = /install/i.test(btn.id || "") || btn.classList.contains("install-btn") || btn.dataset.action === "install";
+      if (!isInstallId && txt !== "install" && txt !== "install app") return;
+      btn.dataset.vInstallIconized = "1";
+      btn.classList.add("v-install-icon-btn");
+      btn.setAttribute("title", "Install App");
+      btn.setAttribute("aria-label", "Install App");
+      btn.innerHTML = INSTALL_SVG_ICON;
     });
   }
 
-  // Wrap renderProfileBannerBg WITHOUT pulling .profile-banner-bg out of flow (fixes upward UI glitch)
+  function enhanceTopTrendingPodium() {
+    // Only decorate the Home Trending catalog; leave filtered/library tabs alone.
+    const current = (typeof currentTab !== "undefined" && currentTab) ? String(currentTab).toUpperCase() : "TRENDING";
+    if (current !== "TRENDING") return;
+
+    const container = document.getElementById("anime-grid");
+    if (!container) return;
+
+    const cards = Array.from(container.querySelectorAll(":scope > .card")).slice(0, 3);
+    if (!cards.length) return;
+
+    const podiumMeta = [
+      {
+        rank: 1,
+        label: "#1",
+        icon: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 18h18v2H3v-2zm0-2L5 7l4.5 4L12 5l2.5 6L19 7l2 9H3z"/></svg>`
+      },
+      {
+        rank: 2,
+        label: "#2",
+        icon: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 7.1-1.01L12 2z"/></svg>`
+      },
+      {
+        rank: 3,
+        label: "#3",
+        icon: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c2.5 3.6 6 6.2 6 10.5A6 6 0 1 1 6 12.5C6 10 7.4 7.7 9 6c0 2 1.2 3.2 2.4 3.5C11 7 11.4 4.5 12 2z"/></svg>`
+      }
+    ];
+
+    cards.forEach((card, i) => {
+      const meta = podiumMeta[i];
+      if (!meta || card.dataset.vtrendRank === String(meta.rank)) return;
+      card.dataset.vtrendRank = String(meta.rank);
+      card.classList.add("vtrend-card-podium");
+
+      // Hide old plain #1 / #2 / #3 rank label if present inside the card
+      card.querySelectorAll(".rank-badge, .trending-rank, .card-rank, .rank-num, [class*='rank']").forEach((el) => {
+        if (!el.classList.contains("vtrend-podium-badge") && /^#?[123]$/.test((el.textContent || "").trim())) {
+          el.classList.add("vtrend-orig-rank-hidden");
+        }
+      });
+
+      const host = card.querySelector(".card-poster-wrap, .poster-wrap, .card-poster, .thumb, .anime-thumb") || card;
+      if (getComputedStyle(host).position === "static") host.style.position = "relative";
+
+      const badge = document.createElement("span");
+      badge.className = `vtrend-podium-badge is-rank-${meta.rank}`;
+      badge.innerHTML = `${meta.icon}<span>${meta.label}</span>`;
+      host.appendChild(badge);
+    });
+  }
+
+  function mountShopAndMonthlyGuides() {
+    const host =
+      document.getElementById("guides-container")
+      || document.getElementById("guides-list")
+      || document.querySelector("#view-guides .guides-grid, #view-guides .view-content, #view-guides, #view-help");
+    if (!host || host.querySelector("#vguides-extra-section")) return;
+
+    const section = document.createElement("div");
+    section.id = "vguides-extra-section";
+    section.className = "vguides-extra-section";
+    section.innerHTML = `
+      <article class="vguide-card">
+        <span class="vguide-card-tag">Monthly Shop</span>
+        <div class="vguide-card-head">💎 VexOrbs &amp; 6-Month Rotation</div>
+        <ul class="vguide-list">
+          <li><strong>Earning VexOrbs:</strong> Watch episodes, level up your profile, and hit watch streaks to stack VexOrbs automatically.</li>
+          <li><strong>6-Month Live Window:</strong> The Shop keeps <strong>36 monthly exclusives</strong> live at once (6 per category).</li>
+          <li><strong>Drop &amp; Vault Tags:</strong> Look for <strong>★ NEW DROP</strong> for this month's fresh arrivals and <strong>⏳ Leaving Next Month</strong> before an item cycles out until next year.</li>
+        </ul>
+      </article>
+      <article class="vguide-card">
+        <span class="vguide-card-tag">Save Up to 28%</span>
+        <div class="vguide-card-head">🎁 Bundles &amp; Prorated Pricing</div>
+        <ul class="vguide-list">
+          <li><strong>3-in-1 &amp; 4-in-1 Sets:</strong> Monarch, Raven, Butterfly, Sakura, and seasonal bundles pair matching Banners, Profile FX, Frames &amp; Titles at <strong>25%–28% OFF</strong>.</li>
+          <li><strong>Smart Auto-Discount:</strong> Already own 1 or 2 items in a bundle? Their price is automatically deducted—you only pay for what's left.</li>
+          <li><strong>One-Click Equip:</strong> Use <strong>👁 Try Set</strong> to preview the full look on your card, or <strong>⚡ Equip Full Set</strong> once unlocked.</li>
+        </ul>
+      </article>
+      <article class="vguide-card">
+        <span class="vguide-card-tag">Cosmetics</span>
+        <div class="vguide-card-head">🌌 Animated Banners &amp; Locker</div>
+        <ul class="vguide-list">
+          <li><strong>Animated VFX Banners:</strong> Featured banners like <em>Raven Eclipse</em> and <em>Ethereal Butterflies</em> stay available year-round with live SVG/CSS animation.</li>
+          <li><strong>Cosmetic Locker:</strong> Open Locker from the main sidebar rail to filter <strong>Unlocked / All / Locked</strong> items and preview both Profile Card &amp; Leaderboard Hover cards.</li>
+          <li><strong>Lite FX Mode:</strong> Toggle <em>Lite FX</em> in Settings anytime to hide heavy VFX on other players' profiles for smoother performance.</li>
+        </ul>
+      </article>
+      <article class="vguide-card">
+        <span class="vguide-card-tag">Profiles</span>
+        <div class="vguide-card-head">👑 Special Gifted &amp; Custom Titles</div>
+        <ul class="vguide-list">
+          <li><strong>Free Switching:</strong> Gifted titles and colors appear right beside your Shop and Level unlocks—switching never removes your gifted rewards.</li>
+          <li><strong>Live Everywhere:</strong> Equipped titles, name gradients, frames, and animated banners sync across your Profile, Header, and Leaderboard hover cards.</li>
+        </ul>
+      </article>
+    `;
+    host.appendChild(section);
+  }
+
+  // Wrap renderProfileBannerBg WITHOUT pulling .profile-banner-bg out of flow
   function hookBannerAndMenus() {
     hookCoreIntegrations();
     if (typeof window.renderProfileBannerBg === "function" && !window.renderProfileBannerBg._vshopAnimWrapped) {
@@ -1617,13 +1716,30 @@
     // Keep the old Home announcement strip hidden; updates live in News & Announcements now.
     const homeAnnouncementStrip = document.getElementById("announce-strip");
     if (homeAnnouncementStrip) homeAnnouncementStrip.style.display = "none";
+    cleanupLockerFromMoreMenus();
+    upgradeInstallButtonToIcon();
     mountInlineAnnouncementsInTab();
-    injectLockerIntoMoreMenus();
+    mountShopAndMonthlyGuides();
+    enhanceTopTrendingPodium();
   }
 
   hookBannerAndMenus();
   document.addEventListener("DOMContentLoaded", () => {
     hookBannerAndMenus();
     setTimeout(hookBannerAndMenus, 450);
+    setTimeout(enhanceTopTrendingPodium, 1400);
+
+    // Re-apply podium #1/#2/#3 once async trending anime cards render,
+    // and re-mount the Shop guides after a Guides search re-render.
+    let trendTimer = null;
+    const obs = new MutationObserver(() => {
+      clearTimeout(trendTimer);
+      trendTimer = setTimeout(() => {
+        enhanceTopTrendingPodium();
+        upgradeInstallButtonToIcon();
+        mountShopAndMonthlyGuides();
+      }, 150);
+    });
+    if (document.body) obs.observe(document.body, { childList: true, subtree: true });
   });
 })();
