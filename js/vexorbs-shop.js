@@ -108,14 +108,164 @@
     { month: 12, category: "banner",        tab: "banners",        id: "solstice-aurora", label: "Solstice Aurora",  css: "pbn-solstice-aurora", price: 2800, desc: "Winter solstice aurora blending sapphire, violet, rose & emerald." },
     { month: 12, category: "title",         tab: "titles",         id: "solstice-legend", label: "Solstice Legend",  icon: "❄️",                  price: 800,  desc: "Exclusive December Solstice prestige title." },
     { month: 12, category: "name_color",    tab: "nameColors",     id: "solstice-prism",  label: "Solstice Prism",   css: "nc-solstice-prism",   price: 1200, desc: "Iridescent cyan-violet-rose-gold prismatic text." },
-    { month: 12, category: "name_effect",   tab: "nameEffects",    id: "holo-prism",      label: "Holo Prism",       css: "ne-holo-prism",       price: 1800, desc: "Smoothly shifting rainbow holographic aura." }
+    { month: 12, category: "name_effect",   tab: "nameEffects",    id: "holo-prism",      label: "Holo Prism",       css: "ne-holo-prism",       price: 1800, desc: "Smoothly shifting rainbow holographic aura." },
+
+    // v1.4.2 Featured Ultra-Detailed Animated VFX Banners (Always Live!)
+    { month: 0, category: "banner", tab: "banners", id: "crow-eclipse",        label: "Raven Eclipse",        css: "vbn-crow-eclipse",        price: 3400, animated: true, desc: "Flapping black crows flying across a crimson eclipse moon with drifting dark feathers & gothic mist." },
+    { month: 0, category: "banner", tab: "banners", id: "monarch-butterflies", label: "Ethereal Butterflies", css: "vbn-monarch-butterflies", price: 3400, animated: true, desc: "Glowing 3D-flapping butterflies gliding through moonlit forest rays & twinkling golden pollen." },
+    { month: 0, category: "banner", tab: "banners", id: "crimson-torii",       label: "Sakura Torii Storm",   css: "vbn-crimson-torii",       price: 3200, animated: true, desc: "Twilight Japanese Torii shrine over reflective water with glowing lanterns & swirling sakura petals." },
+    { month: 0, category: "banner", tab: "banners", id: "astral-blackhole",    label: "Singularity Horizon",  css: "vbn-astral-blackhole",    price: 3300, animated: true, desc: "Spinning prismatic black hole accretion disk, twinkling deep-space stars & shooting meteors." },
+    { month: 0, category: "banner", tab: "banners", id: "neon-rain",           label: "Neo-Tokyo Rain",       css: "vbn-neon-rain",           price: 3200, animated: true, desc: "Cyberpunk neon skyline with high-speed diagonal cyan & magenta rain streaks." }
+  ];
+
+  const SHOP_BUNDLES = [
+    // Featured Animated Bundles (Always Active)
+    {
+      id: "raven-monarch", month: 0, discount: 28,
+      name: "Raven Monarch Bundle", tag: "🔥 4-in-1 Animated",
+      desc: "Rule the night with flying black crows, abyssal void energy, spinning vortex frame & Void Monarch title.",
+      items: [
+        { category: "banner", id: "crow-eclipse" },
+        { category: "profile_effect", id: "void-rift" },
+        { category: "avatar_frame", id: "void-vortex" },
+        { category: "title", id: "void-monarch" }
+      ]
+    },
+    {
+      id: "butterfly-spirit", month: 0, discount: 28,
+      name: "Butterfly Spirit Bundle", tag: "🦋 4-in-1 Animated",
+      desc: "Ethereal glowing butterflies paired with northern aurora VFX, celestial halo & prismatic name gradient.",
+      items: [
+        { category: "banner", id: "monarch-butterflies" },
+        { category: "profile_effect", id: "celestial-aurora" },
+        { category: "avatar_frame", id: "astral-halo" },
+        { category: "name_color", id: "solstice-prism" }
+      ]
+    },
+    {
+      id: "torii-shrine", month: 0, discount: 25,
+      name: "Sakura Shrine Bundle", tag: "🌸 4-in-1 Animated",
+      desc: "Full Japanese twilight aesthetic with animated Torii petals, Sakura Storm VFX, Bloom frame & Petal Blade title.",
+      items: [
+        { category: "banner", id: "crimson-torii" },
+        { category: "profile_effect", id: "sakura-storm" },
+        { category: "avatar_frame", id: "sakura-bloom" },
+        { category: "title", id: "petal-blade" }
+      ]
+    },
+    {
+      id: "cyber-rain", month: 0, discount: 25,
+      name: "Neo-Tokyo Overdrive Bundle", tag: "⚡ 4-in-1 Animated",
+      desc: "Complete cyberpunk loadout: animated Neon Rain skyline, Cyber Overdrive VFX, HUD frame & Netrunner title.",
+      items: [
+        { category: "banner", id: "neon-rain" },
+        { category: "profile_effect", id: "cyber-overdrive" },
+        { category: "avatar_frame", id: "cyber-hud" },
+        { category: "title", id: "netrunner" }
+      ]
+    },
+    // Rotating Monthly Bundles (Active in 6-Month Window)
+    {
+      id: "ember-monarch", month: 11, discount: 28,
+      name: "Ember Monarch Bundle", tag: "🔥 4-in-1 Monarch",
+      desc: "Blazing Monarch Embers VFX, Molten Crown frame, Obsidian Forge banner & Ash Sovereign title.",
+      items: [
+        { category: "profile_effect", id: "monarch-embers" },
+        { category: "avatar_frame", id: "molten-crown" },
+        { category: "banner", id: "obsidian-forge" },
+        { category: "title", id: "ash-sovereign" }
+      ]
+    },
+    {
+      id: "solstice-legend", month: 12, discount: 28,
+      name: "Solstice Legend Bundle", tag: "❄️ 4-in-1 Signature",
+      desc: "Holographic Prismatic Solstice VFX, Solstice Prism frame, Aurora sky & Solstice Legend title.",
+      items: [
+        { category: "profile_effect", id: "prismatic-holo" },
+        { category: "avatar_frame", id: "solstice-prism" },
+        { category: "banner", id: "solstice-aurora" },
+        { category: "title", id: "solstice-legend" }
+      ]
+    },
+    {
+      id: "singularity-void", month: 10, discount: 28,
+      name: "Singularity Void Bundle", tag: "🕳️ 4-in-1 Animated",
+      desc: "Animated Black Hole banner paired with Void Rift VFX, Abyssal Violet name & Void Whisper aura.",
+      items: [
+        { category: "banner", id: "astral-blackhole" },
+        { category: "profile_effect", id: "void-rift" },
+        { category: "name_color", id: "abyssal-violet" },
+        { category: "name_effect", id: "void-whisper" }
+      ]
+    },
+    {
+      id: "stormbreaker-pack", month: 8, discount: 25,
+      name: "Stormbreaker Bundle", tag: "⚡ 3-in-1 Pack",
+      desc: "High-voltage Thunderclap VFX, Plasma Arc frame & Storm Herald title.",
+      items: [
+        { category: "profile_effect", id: "thunderclap" },
+        { category: "avatar_frame", id: "plasma-arc" },
+        { category: "title", id: "storm-herald" }
+      ]
+    },
+    {
+      id: "astral-twilight", month: 9, discount: 25,
+      name: "Astral Twilight Bundle", tag: "✦ 3-in-1 Pack",
+      desc: "Starlight Nebula VFX, Astral Halo frame & Star Weaver title.",
+      items: [
+        { category: "profile_effect", id: "starlight-nebula" },
+        { category: "avatar_frame", id: "astral-halo" },
+        { category: "title", id: "star-weaver" }
+      ]
+    },
+    {
+      id: "abyssal-tide", month: 7, discount: 25,
+      name: "Abyssal Tide Bundle", tag: "🌊 3-in-1 Pack",
+      desc: "Phantom Mist VFX, Abyssal Tide frame & Abyss Walker title.",
+      items: [
+        { category: "profile_effect", id: "phantom-mist" },
+        { category: "avatar_frame", id: "abyssal-ring" },
+        { category: "title", id: "abyss-walker" }
+      ]
+    },
+    {
+      id: "glacial-eclipse", month: 1, discount: 25,
+      name: "Glacial Eclipse Bundle", tag: "❄️ 3-in-1 Pack",
+      desc: "Frostfall VFX, Frost Shards frame & Frost Sovereign title.",
+      items: [
+        { category: "profile_effect", id: "frostfall" },
+        { category: "avatar_frame", id: "frost-shards" },
+        { category: "title", id: "frost-sovereign" }
+      ]
+    },
+    {
+      id: "crimson-velvet", month: 2, discount: 25,
+      name: "Crimson Velvet Bundle", tag: "🌹 3-in-1 Pack",
+      desc: "Blood Moon VFX, Crimson Thorns frame & Crimson Vow title.",
+      items: [
+        { category: "profile_effect", id: "blood-moon" },
+        { category: "avatar_frame", id: "crimson-thorns" },
+        { category: "title", id: "crimson-vow" }
+      ]
+    },
+    {
+      id: "solar-zenith", month: 6, discount: 25,
+      name: "Solar Zenith Bundle", tag: "☀️ 3-in-1 Pack",
+      desc: "Solar Flare VFX, Solar Corona frame & Sun Emperor title.",
+      items: [
+        { category: "profile_effect", id: "solar-flare" },
+        { category: "avatar_frame", id: "solar-corona" },
+        { category: "title", id: "sun-emperor" }
+      ]
+    }
   ];
 
   const CAT_LABELS = {
     all: "All Items",
+    bundles: "🎁 Bundles",
+    banner: "🌌 Banners",
     profile_effect: "🎇 Profile FX",
     avatar_frame: "🖼️ Avatar Frames",
-    banner: "🌌 Banners",
     title: "🏷️ Titles",
     name_color: "🎨 Name Colors",
     name_effect: "✨ Name FX"
@@ -308,7 +458,136 @@
     ].join("");
   }
 
-  function buildPreviewProfile(item) {
+  // Ultra-Detailed Animated SVG + VFX Banner Renderer (Used in Profile, Shop, Locker & Modals)
+  window.renderAnimatedBannerScene = function (bannerId) {
+    if (bannerId === "crow-eclipse") {
+      const crows = [
+        { cy: "16%", cs: "32px", cdur: "6.8s", cdel: "-1.2s", cflap: "0.46s" },
+        { cy: "34%", cs: "25px", cdur: "8.2s", cdel: "-4.6s", cflap: "0.52s" },
+        { cy: "24%", cs: "20px", cdur: "9.4s", cdel: "-7.1s", cflap: "0.40s" },
+        { cy: "52%", cs: "29px", cdur: "7.4s", cdel: "-2.9s", cflap: "0.48s" },
+        { cy: "42%", cs: "18px", cdur: "10.2s", cdel: "-5.8s", cflap: "0.38s" }
+      ].map((c) => `
+        <svg class="vbn-crow" style="--cy:${c.cy};--cs:${c.cs};--cdur:${c.cdur};--cdel:${c.cdel};--cflap:${c.cflap};" viewBox="0 0 50 32" fill="currentColor">
+          <g class="vbn-wing-l"><path d="M24 16 C17 5, 7 4, 1 11 C8 13, 15 15, 22 18 Z"/></g>
+          <g class="vbn-wing-r"><path d="M26 16 C33 5, 43 4, 49 11 C42 13, 35 15, 28 18 Z"/></g>
+          <path d="M18 18 Q25 14 33 17 L37 16 L33 19 Q25 22 17 20 L12 22 L15 18 Z"/>
+        </svg>`).join("");
+      const feathers = [
+        { fx: "18%", fdur: "5.2s", fdel: "-0.8s" },
+        { fx: "44%", fdur: "6.1s", fdel: "-2.5s" },
+        { fx: "68%", fdur: "4.9s", fdel: "-3.7s" },
+        { fx: "84%", fdur: "5.8s", fdel: "-1.6s" }
+      ].map((f) => `<span class="vbn-feather" style="--fx:${f.fx};--fdur:${f.fdur};--fdel:${f.fdel};"></span>`).join("");
+      return `
+        <div class="vbn-scene vbn-crow-eclipse" aria-hidden="true">
+          <div class="vbn-eclipse-moon"></div>
+          <div class="vbn-crow-mist"></div>
+          <svg class="vbn-bg-svg" viewBox="0 0 600 200" preserveAspectRatio="none">
+            <path d="M0 165 L65 130 L120 152 L210 112 L295 148 L390 120 L485 146 L555 118 L600 142 L600 200 L0 200 Z" fill="rgba(12,6,18,0.86)"/>
+            <path d="M0 182 L45 158 L80 174 L140 145 L175 170 L260 156 L345 176 L435 148 L510 172 L600 152 L600 200 L0 200 Z" fill="#060309"/>
+          </svg>
+          ${feathers}
+          ${crows}
+        </div>`;
+    }
+
+    if (bannerId === "monarch-butterflies") {
+      const bflies = [
+        { bx: "10%", by: "26%", bs: "32px", bdur: "7.6s", bdel: "-1.4s", bflap: "0.36s", c1: "#38bdf8", c2: "#a855f7", glow: "rgba(56,189,248,0.85)" },
+        { bx: "36%", by: "52%", bs: "26px", bdur: "8.8s", bdel: "-4.1s", bflap: "0.42s", c1: "#fbbf24", c2: "#f97316", glow: "rgba(251,191,36,0.9)" },
+        { bx: "62%", by: "22%", bs: "30px", bdur: "6.9s", bdel: "-2.7s", bflap: "0.34s", c1: "#f472b6", c2: "#c084fc", glow: "rgba(244,114,182,0.88)" },
+        { bx: "76%", by: "56%", bs: "24px", bdur: "9.2s", bdel: "-5.5s", bflap: "0.45s", c1: "#34d399", c2: "#38bdf8", glow: "rgba(52,211,153,0.85)" },
+        { bx: "22%", by: "66%", bs: "22px", bdur: "8.1s", bdel: "-6.3s", bflap: "0.39s", c1: "#fde047", c2: "#ec4899", glow: "rgba(253,224,71,0.85)" }
+      ].map((b) => `
+        <svg class="vbn-bfly" style="--bx:${b.bx};--by:${b.by};--bs:${b.bs};--bdur:${b.bdur};--bdel:${b.bdel};--bflap:${b.bflap};--bglow:${b.glow};" viewBox="0 0 48 48">
+          <g class="bfly-wl">
+            <path d="M23 23 C14 7, 2 9, 4 21 C5 27, 13 28, 22 25 Z" fill="${b.c1}"/>
+            <path d="M23 25 C14 27, 8 36, 14 41 C19 44, 23 36, 23 27 Z" fill="${b.c2}"/>
+            <circle cx="11" cy="18" r="2.2" fill="#fff" opacity="0.85"/>
+          </g>
+          <g class="bfly-wr">
+            <path d="M25 23 C34 7, 46 9, 44 21 C43 27, 35 28, 26 25 Z" fill="${b.c1}"/>
+            <path d="M25 25 C34 27, 40 36, 34 41 C29 44, 25 36, 25 27 Z" fill="${b.c2}"/>
+            <circle cx="37" cy="18" r="2.2" fill="#fff" opacity="0.85"/>
+          </g>
+          <rect x="23" y="16" width="2" height="16" rx="1" fill="#0f172a"/>
+        </svg>`).join("");
+      const pollen = [
+        { px: "14%", py: "74%", psz: "4px", pcol: "#fde047", pdur: "3.8s", pdel: "-0.5s" },
+        { px: "32%", py: "38%", psz: "5px", pcol: "#38bdf8", pdur: "4.4s", pdel: "-1.9s" },
+        { px: "54%", py: "72%", psz: "4px", pcol: "#f472b6", pdur: "3.5s", pdel: "-2.8s" },
+        { px: "74%", py: "32%", psz: "5px", pcol: "#6ee7b7", pdur: "4.6s", pdel: "-1.1s" },
+        { px: "88%", py: "68%", psz: "4px", pcol: "#fde047", pdur: "3.9s", pdel: "-3.1s" }
+      ].map((p) => `<span class="vbn-pollen" style="--px:${p.px};--py:${p.py};--psz:${p.psz};--pcol:${p.pcol};--pdur:${p.pdur};--pdel:${p.pdel};"></span>`).join("");
+      return `
+        <div class="vbn-scene vbn-monarch-butterflies" aria-hidden="true">
+          <div class="vbn-godrays"></div>
+          <svg class="vbn-bg-svg" viewBox="0 0 600 200" preserveAspectRatio="none">
+            <path d="M0 170 Q150 138 300 162 T600 148 L600 200 L0 200 Z" fill="rgba(6,14,34,0.78)"/>
+          </svg>
+          ${pollen}
+          ${bflies}
+        </div>`;
+    }
+
+    if (bannerId === "crimson-torii") {
+      const petals = Array.from({ length: 9 }, (_, i) =>
+        `<span class="vbn-petal" style="--sx:${(i * 11) + 4}%;--sdur:${4.2 + (i % 4) * 0.7}s;--sdel:-${(i * 0.65).toFixed(2)}s;"></span>`
+      ).join("");
+      return `
+        <div class="vbn-scene vbn-crimson-torii" aria-hidden="true">
+          <svg class="vbn-bg-svg" viewBox="0 0 600 200" preserveAspectRatio="none">
+            <circle cx="440" cy="54" r="28" fill="#fbcfe8" opacity="0.85"/>
+            <path d="M0 156 Q180 138 360 154 T600 146 L600 200 L0 200 Z" fill="#140822"/>
+            <g fill="#2b091c" stroke="#f472b6" stroke-opacity="0.35" stroke-width="1">
+              <path d="M370 76 Q440 88 510 76 L505 86 Q440 96 375 86 Z"/>
+              <rect x="386" y="95" width="108" height="7" rx="2"/>
+              <rect x="402" y="84" width="10" height="82"/>
+              <rect x="468" y="84" width="10" height="82"/>
+            </g>
+            <circle cx="407" cy="108" r="5" fill="#fbbf24"/>
+            <circle cx="473" cy="108" r="5" fill="#fbbf24"/>
+          </svg>
+          ${petals}
+        </div>`;
+    }
+
+    if (bannerId === "astral-blackhole") {
+      const meteors = [
+        { mx: "12%", my: "18%", mdur: "3.8s", mdel: "-0.7s" },
+        { mx: "38%", my: "10%", mdur: "4.6s", mdel: "-2.3s" },
+        { mx: "24%", my: "58%", mdur: "5.1s", mdel: "-3.6s" }
+      ].map((m) => `<span class="vbn-meteor" style="--mx:${m.mx};--my:${m.my};--mdur:${m.mdur};--mdel:${m.mdel};"></span>`).join("");
+      return `
+        <div class="vbn-scene vbn-astral-blackhole" aria-hidden="true">
+          <div class="vbn-bh-disk"></div>
+          <div class="vbn-bh-core"></div>
+          ${meteors}
+        </div>`;
+    }
+
+    if (bannerId === "neon-rain") {
+      const drops = Array.from({ length: 14 }, (_, i) => {
+        const col = i % 2 === 0 ? "#22d3ee" : "#f43f5e";
+        return `<span class="vbn-raindrop" style="--rx:${(i * 7.2) + 2}%;--rcol:${col};--rdur:${0.85 + (i % 4) * 0.22}s;--rdel:-${(i * 0.19).toFixed(2)}s;"></span>`;
+      }).join("");
+      return `
+        <div class="vbn-scene vbn-neon-rain" aria-hidden="true">
+          <svg class="vbn-bg-svg" viewBox="0 0 600 200" preserveAspectRatio="none">
+            <path d="M0 200 L0 128 L42 128 L42 96 L88 96 L88 136 L132 136 L132 74 L184 74 L184 122 L235 122 L235 88 L286 88 L286 142 L345 142 L345 64 L398 64 L398 116 L455 116 L455 82 L512 82 L512 132 L560 132 L560 98 L600 98 L600 200 Z" fill="#070a1c"/>
+            <rect x="148" y="88" width="12" height="4" fill="#22d3ee" opacity="0.85"/>
+            <rect x="148" y="100" width="18" height="4" fill="#22d3ee" opacity="0.65"/>
+            <rect x="360" y="78" width="22" height="5" fill="#f43f5e" opacity="0.9"/>
+            <rect x="468" y="96" width="18" height="4" fill="#a855f7" opacity="0.85"/>
+          </svg>
+          ${drops}
+        </div>`;
+    }
+    return "";
+  };
+
+  function buildPreviewProfile(previewObj) {
     const base = (typeof supabaseProfile !== "undefined" && supabaseProfile) ? { ...supabaseProfile } : {
       display_name: "VexinViewer",
       xp: 1200,
@@ -321,13 +600,17 @@
       equipped_banner: "sunset-drift",
       equipped_profile_effect: "none"
     };
-    if (!item) return base;
-    if (item.category === "profile_effect") base.equipped_profile_effect = item.id;
-    if (item.category === "avatar_frame") base.equipped_avatar_frame = item.id;
-    if (item.category === "banner") base.equipped_banner = item.id;
-    if (item.category === "title") base.equipped_title = item.id;
-    if (item.category === "name_color") base.equipped_name_color = item.id;
-    if (item.category === "name_effect") base.equipped_name_effect = item.id;
+    if (!previewObj) return base;
+    const applyOne = (it) => {
+      if (it.category === "profile_effect") base.equipped_profile_effect = it.id;
+      if (it.category === "avatar_frame") base.equipped_avatar_frame = it.id;
+      if (it.category === "banner") base.equipped_banner = it.id;
+      if (it.category === "title") base.equipped_title = it.id;
+      if (it.category === "name_color") base.equipped_name_color = it.id;
+      if (it.category === "name_effect") base.equipped_name_effect = it.id;
+    };
+    if (Array.isArray(previewObj.items)) previewObj.items.forEach(applyOne);
+    else applyOne(previewObj);
     return base;
   }
 
@@ -354,6 +637,12 @@
       if (item.id === "custom" && baseProfile?.custom_banner_url) {
         return `<div style="position:absolute;inset:0;background:url('${esc(baseProfile.custom_banner_url)}') center/cover no-repeat;"></div>
           <div style="position:relative;z-index:2;padding:.35rem .7rem;border-radius:8px;background:rgba(0,0,0,0.58);font-weight:800;font-size:.8rem;color:#fff;">✨ Custom Upload</div>`;
+      }
+      const animScene = window.renderAnimatedBannerScene(item.id);
+      if (animScene) {
+        return `${animScene}
+          <span class="vbn-badge-anim">✦ Animated VFX</span>
+          <div style="position:relative;z-index:5;padding:.35rem .7rem;border-radius:8px;background:rgba(0,0,0,0.52);font-weight:800;font-size:.8rem;color:#fff;border:1px solid rgba(255,255,255,0.2);backdrop-filter:blur(4px);">${esc(item.label)}</div>`;
       }
       return `<div class="${item.css || ""}" style="position:absolute;inset:0;"></div>
         <div style="position:relative;z-index:2;padding:.35rem .7rem;border-radius:8px;background:rgba(0,0,0,0.48);font-weight:800;font-size:.8rem;color:#fff;border:1px solid rgba(255,255,255,0.16);">${esc(item.label)}</div>`;
@@ -461,9 +750,84 @@
     renderShopView();
   };
 
+  function getActiveBundles() {
+    const m = getCurUtcMonth();
+    return SHOP_BUNDLES.filter((b) => b.month === 0 || ((m - b.month + 12) % 12) < 6).map((b) => {
+      let fullPrice = 0;
+      let unownedTotal = 0;
+      let ownedCount = 0;
+      const resolved = b.items.map((ref) => {
+        const meta = findShopItem(ref.category, ref.id) || { ...ref, label: ref.id, price: 1200 };
+        const ov = _dbPriceOverrides[ownKey(ref.category, ref.id)];
+        const price = ov ? (Number(ov.price) || meta.price) : meta.price;
+        const owned = _ownedSet.has(ownKey(ref.category, ref.id));
+        fullPrice += price;
+        if (owned) ownedCount += 1;
+        else unownedTotal += price;
+        return { ...meta, price, owned };
+      });
+      const finalPrice = unownedTotal > 0 ? Math.max(1, Math.floor((unownedTotal * (100 - b.discount)) / 100)) : 0;
+      return { ...b, resolved, fullPrice, unownedTotal, finalPrice, ownedCount, allOwned: ownedCount === b.items.length };
+    });
+  }
+
   window.previewVexShopItem = function (cat, id) {
     _previewItem = findShopItem(cat, id);
     renderShopView();
+  };
+
+  window.previewVexShopBundle = function (bundleId) {
+    const b = getActiveBundles().find((x) => x.id === bundleId);
+    if (!b) return;
+    _previewItem = { label: b.name, items: b.resolved };
+    renderShopView();
+    const stage = document.querySelector(".vshop-stage");
+    if (stage) stage.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+
+  window.buyVexShopBundle = async function (bundleId) {
+    if (typeof supabaseUser === "undefined" || !supabaseUser) {
+      if (typeof pushToast === "function") pushToast("<strong>Sign in first</strong> to purchase VexOrbs Bundles!");
+      if (typeof openAuthModal === "function") openAuthModal();
+      return;
+    }
+    const b = getActiveBundles().find((x) => x.id === bundleId);
+    if (!b || b.allOwned) return;
+    const orbs = Number(supabaseProfile?.vex_orbs) || 0;
+    if (orbs < b.finalPrice) {
+      return pushToast(`💎 Need <strong>${(b.finalPrice - orbs).toLocaleString()} more VexOrbs</strong> for ${esc(b.name)}!`, "levelup");
+    }
+    const remaining = b.items.length - b.ownedCount;
+    if (!window.confirm(`Purchase "${b.name}" (${remaining} item${remaining > 1 ? "s" : ""}) for ${b.finalPrice.toLocaleString()} VexOrbs (${b.discount}% OFF)?`)) return;
+
+    try {
+      const { data, error } = await supabaseClient.rpc("purchase_shop_bundle", { p_bundle_id: bundleId });
+      if (error) throw error;
+      if (data) supabaseProfile = data;
+      b.items.forEach((it) => _ownedSet.add(ownKey(it.category, it.id)));
+      if (typeof updateAuthUI === "function") updateAuthUI();
+      renderShopView();
+      if (typeof pushToast === "function") pushToast(`🎁 Unlocked <strong>${esc(b.name)}</strong>! Click "Equip Full Set" to wear it all.`);
+    } catch (err) {
+      if (typeof pushToast === "function") pushToast(`⚠️ Bundle purchase failed: ${esc(err?.message || "Try again")}`, "levelup");
+    }
+  };
+
+  window.equipVexShopBundle = async function (bundleId) {
+    if (typeof supabaseClient === "undefined" || !supabaseClient || !supabaseUser) return;
+    const b = getActiveBundles().find((x) => x.id === bundleId);
+    if (!b) return;
+    try {
+      for (const it of b.items) {
+        const { data, error } = await supabaseClient.rpc("equip_cosmetic", { p_category: it.category, p_value: it.id });
+        if (!error && data) supabaseProfile = data;
+      }
+      if (typeof updateAuthUI === "function") updateAuthUI();
+      renderShopView();
+      if (typeof pushToast === "function") pushToast(`⚡ Equipped entire <strong>${esc(b.name)}</strong>!`);
+    } catch (err) {
+      if (typeof pushToast === "function") pushToast(`⚠️ ${esc(err?.message || "Could not equip bundle")}`, "levelup");
+    }
   };
 
   window.buyVexShopItem = async function (cat, id) {
@@ -535,11 +899,78 @@
       _previewItem = items[0] || null;
     }
 
-    const filtered = _shopFilter === "all" ? items : items.filter((i) => i.category === _shopFilter);
+    const bundles = getActiveBundles();
+    const filtered = _shopFilter === "bundles" ? [] : (_shopFilter === "all" ? items : items.filter((i) => i.category === _shopFilter));
+    const showBundlesSection = _shopFilter === "all" || _shopFilter === "bundles";
     const orbs = Number(supabaseProfile?.vex_orbs) || 0;
     const pDraft = buildPreviewProfile(_previewItem);
 
-    const catCount = (k) => k === "all" ? items.length : items.filter((i) => i.category === k).length;
+    const catCount = (k) => k === "all" ? items.length : (k === "bundles" ? bundles.length : items.filter((i) => i.category === k).length);
+
+    const bundlesHtml = showBundlesSection ? `
+      <div class="vbundle-section">
+        <div class="vbundle-head">
+          <h2>🎁 Featured &amp; Monarch Bundles (${bundles.length})</h2>
+          <span style="font-size:.78rem;color:var(--muted);">3-in-1 &amp; 4-in-1 sets up to 28% OFF • Already owned items are auto-deducted!</span>
+        </div>
+        <div class="vbundle-grid">
+          ${bundles.map((b) => {
+            const bDraft = buildPreviewProfile({ items: b.resolved });
+            const fr = window.findCosmeticItem("avatarFrames", bDraft.equipped_avatar_frame)?.css || "";
+            const nv = window.resolveNameVisuals(bDraft);
+            const titleHtml = typeof window.renderTitleBadge === "function" ? window.renderTitleBadge(bDraft, "pc-title-pill") : "";
+            const bannerItem = b.resolved.find((x) => x.category === "banner");
+            const bannerAnim = bannerItem ? window.renderAnimatedBannerScene(bannerItem.id) : "";
+            const bannerBg = bannerAnim || `<div class="${bannerItem?.css || "pbn-starlight-void"}" style="position:absolute;inset:0;"></div>`;
+            const avatarHtml = supabaseProfile?.avatar_url
+              ? `<img src="${esc(supabaseProfile.avatar_url)}" alt=""/>`
+              : esc((supabaseProfile?.display_name || "V")[0].toUpperCase());
+            const buyBtn = b.allOwned
+              ? `<button type="button" onclick="equipVexShopBundle('${b.id}')">⚡ Equip Full Set</button>`
+              : `<button type="button" onclick="buyVexShopBundle('${b.id}')">Buy Bundle</button>`;
+            return `
+              <article class="vbundle-card">
+                <div class="vbundle-preview">
+                  ${bannerBg}
+                  ${window.renderProfileEffectLayer(bDraft, "card")}
+                  <span class="vbundle-save-badge">SAVE ${b.discount}%</span>
+                  <div style="position:relative;z-index:5;display:flex;align-items:center;gap:.75rem;background:rgba(6,8,18,0.58);padding:.48rem .75rem;border-radius:12px;border:1px solid rgba(255,255,255,0.14);backdrop-filter:blur(4px);">
+                    <div class="vshop-demo-avatar ${fr}" style="width:44px;height:44px;font-size:1rem;">${avatarHtml}</div>
+                    <div>
+                      <div class="${nv.css}" style="${nv.style}font-weight:900;font-size:.9rem;">${esc(supabaseProfile?.display_name || "VexinViewer")}</div>
+                      <div style="margin-top:.15rem;">${titleHtml}</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="vbundle-body">
+                  <div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:.4rem;">
+                      <div class="vshop-card-name" style="margin:0;">${esc(b.name)}</div>
+                      <span style="font-size:.7rem;font-weight:800;color:#e879f9;">${esc(b.tag)}</span>
+                    </div>
+                    <div class="vshop-card-desc" style="margin-top:.25rem;">${esc(b.desc)}</div>
+                  </div>
+                  <div class="vbundle-items">
+                    ${b.resolved.map((it) => `<span class="vbundle-chip ${it.owned ? "is-owned" : ""}">${it.owned ? "✓ " : ""}${it.icon ? esc(it.icon) + " " : ""}${esc(it.label)}</span>`).join("")}
+                  </div>
+                  <div class="vshop-card-footer" style="margin-top:auto;padding-top:.35rem;">
+                    <span class="vshop-price">
+                      ${b.allOwned
+                        ? `<span style="color:#6ee7b7;font-size:.82rem;">✓ Complete (${b.items.length}/${b.items.length})</span>`
+                        : `<span class="vbundle-price-old">${b.unownedTotal.toLocaleString()}</span><span class="vexorb-gem"></span> ${b.finalPrice.toLocaleString()}`}
+                    </span>
+                    <div class="vshop-card-btns">
+                      <button type="button" class="secondary" onclick="previewVexShopBundle('${b.id}')">👁 Try Set</button>
+                      ${buyBtn}
+                    </div>
+                  </div>
+                </div>
+              </article>
+            `;
+          }).join("")}
+        </div>
+      </div>
+    ` : "";
 
     box.innerHTML = `
       <div class="vshop-wrap" style="--shop-accent:${theme.accent};--shop-accent-soft:${theme.soft};">
@@ -572,7 +1003,9 @@
           <div style="font-size:.78rem;color:var(--muted);">Lite FX in Settings hides other players' VFX to lower load.</div>
         </div>
 
-        <div class="vshop-grid">
+        ${bundlesHtml}
+
+        <div class="vshop-grid" ${_shopFilter === "bundles" ? "style=\"display:none;\"" : ""}>
           ${filtered.map((it) => {
             const owned = _ownedSet.has(ownKey(it.category, it.id));
             const equipped = isItemEquipped(supabaseProfile, it);
@@ -929,6 +1362,189 @@
     }
   }
 
-  hookCoreIntegrations();
-  document.addEventListener("DOMContentLoaded", hookCoreIntegrations);
+  /* ========================================================================
+     v1.4.2 — INTERACTIVE PATCH NOTES ANNOUNCEMENTS (v1.4.2 & v1.4.1)
+     ======================================================================== */
+  const ANNOUNCEMENT_RELEASES = [
+    {
+      id: "v1.4.2",
+      version: "v1.4.2",
+      isNew: true,
+      title: "Shop Bundles + Animated Crow & Butterfly Banners!",
+      subtitle: "Live animated VFX banners, 3-in-1 / 4-in-1 Monarch bundles & cleaner More menu.",
+      previewType: "animated-banners",
+      changes: [
+        "<strong>5 Ultra-Detailed Animated VFX Banners:</strong> Added <em>Raven Eclipse</em> (flying flapping black crows + crimson moon + dark feathers), <em>Ethereal Butterflies</em> (3D-flapping glowing butterflies + forest light rays), <em>Sakura Torii Storm</em>, <em>Singularity Horizon</em>, and <em>Neo-Tokyo Rain</em>.",
+        "<strong>3-in-1 &amp; 4-in-1 Shop Bundles (Up to 28% OFF):</strong> Added <em>Raven Monarch</em>, <em>Butterfly Spirit</em>, <em>Ember Monarch</em>, <em>Solstice Legend</em> &amp; more—with automatic prorated discounts for items you already own and 1-click <strong>Equip Full Set</strong>.",
+        "<strong>Locker Moved to More Menu:</strong> Keeps the main sidebar clean while keeping your full-page Locker 1 tap away.",
+        "<strong>Interactive Patch Notes:</strong> Clicking any announcement now shows full changes, a live preview, and direct buttons to jump right to the new features."
+      ],
+      actions: [
+        { label: "🎁 View Shop Bundles", run: () => { switchTab("shop"); setVexShopFilter("bundles"); } },
+        { label: "🌌 View Animated Banners", secondary: true, run: () => { switchTab("shop"); setVexShopFilter("banner"); } }
+      ]
+    },
+    {
+      id: "v1.4.1",
+      version: "v1.4.1",
+      isNew: false,
+      title: "Cosmetic Locker, 36 Monthly Exclusives & Dev Title Choice",
+      subtitle: "Full wardrobe page, fixed Shop titles like Solstice Legend & 6 items per category.",
+      previewType: "locker-upgrade",
+      changes: [
+        "<strong>Dedicated Full-Page Cosmetic Locker:</strong> Spacious wardrobe with live Profile Card &amp; Leaderboard Hover previews, category tabs, and Unlocked/All/Locked filters.",
+        "<strong>Devtool Gifted Titles &amp; Colors as Selectable Choices:</strong> Special gifted titles no longer lock out Shop or Level titles—switch freely between <em>👑 Special Gifted</em>, <em>Solstice Legend</em>, and Level unlocks anytime.",
+        "<strong>6 Items Per Shop Category (36 Exclusives Live):</strong> Expanded the Monthly Shop into a 6-month rotating window with <em>★ NEW DROP</em> and <em>⏳ Leaving Next Month</em> badges.",
+        "<strong>Shop Cosmetic Rendering Fix:</strong> Fixed Shop titles, gradient name colors, and banners so every cosmetic renders across Profile, Header, and Leaderboard."
+      ],
+      actions: [
+        { label: "🎒 Open Cosmetic Locker", run: () => { switchTab("locker"); } },
+        { label: "💎 Open Monthly Shop", secondary: true, run: () => { switchTab("shop"); setVexShopFilter("all"); } }
+      ]
+    }
+  ];
+
+  window.closeAnnouncementModal = function () {
+    const el = document.getElementById("vann-modal-backdrop");
+    if (el) el.remove();
+  };
+
+  window.runAnnouncementAction = function (releaseId, actionIdx) {
+    const rel = ANNOUNCEMENT_RELEASES.find((r) => r.id === releaseId);
+    const act = rel?.actions?.[actionIdx];
+    window.closeAnnouncementModal();
+    if (act && typeof act.run === "function") act.run();
+  };
+
+  window.openAnnouncementModal = function (releaseId) {
+    const rel = ANNOUNCEMENT_RELEASES.find((r) => r.id === releaseId) || ANNOUNCEMENT_RELEASES[0];
+    window.closeAnnouncementModal();
+
+    const previewHtml = rel.previewType === "animated-banners"
+      ? `
+        <div class="vann-modal-preview">
+          <div style="position:relative;overflow:hidden;border-right:1px solid rgba(255,255,255,0.12);">
+            ${window.renderAnimatedBannerScene("crow-eclipse")}
+            <span class="vbn-badge-anim">🐦‍⬛ Raven Eclipse</span>
+          </div>
+          <div style="position:relative;overflow:hidden;">
+            ${window.renderAnimatedBannerScene("monarch-butterflies")}
+            <span class="vbn-badge-anim">🦋 Ethereal Butterflies</span>
+          </div>
+        </div>`
+      : `
+        <div class="vann-modal-preview is-single" style="background:linear-gradient(135deg,#1e1b4b,#3b0764,#0f172a);display:flex;align-items:center;justify-content:center;gap:.85rem;padding:1rem;">
+          <span class="pc-title-pill" style="background:linear-gradient(90deg,rgba(251,191,36,0.28),rgba(236,72,153,0.28));border:1px solid rgba(251,191,36,0.6);color:#fef08a;font-weight:800;">👑 Special Gifted</span>
+          <span style="color:#94a3b8;font-weight:900;">⇄</span>
+          <span class="pc-title-pill" style="background:rgba(168,85,247,0.24);border:1px solid rgba(192,132,252,0.55);color:#f3e8ff;font-weight:800;">❄️ Solstice Legend</span>
+          <span style="color:#94a3b8;font-weight:900;">•</span>
+          <span style="font-size:.82rem;font-weight:800;color:#6ee7b7;">36 Live Exclusives</span>
+        </div>`;
+
+    const wrap = document.createElement("div");
+    wrap.id = "vann-modal-backdrop";
+    wrap.className = "vann-modal-backdrop";
+    wrap.addEventListener("click", (e) => { if (e.target === wrap) window.closeAnnouncementModal(); });
+    wrap.innerHTML = `
+      <div class="vann-modal" role="dialog" aria-modal="true" aria-label="${esc(rel.title)}">
+        <div class="vann-modal-head">
+          <div>
+            <span class="vann-ver-tag ${rel.isNew ? "" : "is-prev"}">${esc(rel.version)} ${rel.isNew ? "• LATEST" : "• UPDATE"}</span>
+            <h2 style="margin:.45rem 0 .2rem;font-size:1.18rem;font-weight:900;">${esc(rel.title)}</h2>
+            <div style="font-size:.82rem;color:#94a3b8;">${esc(rel.subtitle)}</div>
+          </div>
+          <button type="button" class="secondary" style="padding:.35rem .65rem;" onclick="closeAnnouncementModal()" aria-label="Close">✕</button>
+        </div>
+        ${previewHtml}
+        <div class="vann-modal-body">
+          <div style="font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#c084fc;margin-top:.35rem;">What Changed</div>
+          <ul class="vann-changelog">
+            ${rel.changes.map((line) => `<li>${line}</li>`).join("")}
+          </ul>
+          <div class="vann-modal-actions">
+            <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
+              ${rel.actions.map((a, idx) =>
+                `<button type="button" class="${a.secondary ? "secondary" : ""}" onclick="runAnnouncementAction('${rel.id}', ${idx})">${esc(a.label)}</button>`
+              ).join("")}
+            </div>
+            <button type="button" class="secondary" onclick="closeAnnouncementModal()">Close</button>
+          </div>
+        </div>
+      </div>`;
+    document.body.appendChild(wrap);
+  };
+
+  function mountAnnouncementStrip() {
+    const strip = document.getElementById("announce-strip");
+    if (!strip || strip.dataset.vannMounted === "1.4.2") return;
+    strip.dataset.vannMounted = "1.4.2";
+    strip.innerHTML = `
+      <div class="vann-bar">
+        <span style="font-size:.74rem;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:#e879f9;">📢 Updates</span>
+        ${ANNOUNCEMENT_RELEASES.map((r) => `
+          <button type="button" class="vann-pill-btn" onclick="openAnnouncementModal('${r.id}')">
+            <span class="vann-ver-tag ${r.isNew ? "" : "is-prev"}">${esc(r.version)}</span>
+            <span>${esc(r.title)}</span>
+          </button>`).join("")}
+      </div>`;
+  }
+
+  // Auto-inject Locker into any Desktop or Mobile "More" menu/popover
+  function injectLockerIntoMoreMenus() {
+    const selectors = [
+      "#rail-more-drawer .rail-more-drawer-inner",
+      "#more-menu", "#rail-more-menu", "#desktop-more-menu", "#more-popover",
+      "#more-dropdown", "#nav-more-menu", ".more-popover", ".more-dropdown",
+      ".rail-more-menu", ".more-menu", "#mobile-more-sheet"
+    ];
+    selectors.forEach((sel) => {
+      document.querySelectorAll(sel).forEach((menu) => {
+        if (menu.querySelector('[data-vex-locker-item="1"]') || menu.innerHTML.toLowerCase().includes("switchtab('locker')")) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.vexLockerItem = "1";
+        const siblingBtn = menu.querySelector("button");
+        if (siblingBtn && siblingBtn.className) btn.className = siblingBtn.className;
+        btn.innerHTML = "🎒 Locker";
+        btn.addEventListener("click", () => {
+          if (typeof toggleMobileMoreSheet === "function") toggleMobileMoreSheet(false);
+          if (menu.id && menu.id !== "mobile-more-sheet") {
+            menu.classList.remove("open", "show", "active");
+            if (menu.hasAttribute("hidden") === false && menu.dataset.autoHide === "true") menu.hidden = true;
+          }
+          if (typeof switchTab === "function") switchTab("locker");
+        });
+        menu.appendChild(btn);
+      });
+    });
+  }
+
+  // Wrap renderProfileBannerBg so Animated VFX Banners render on Profile Cards & Public Profiles
+  function hookBannerAndMenus() {
+    hookCoreIntegrations();
+    if (typeof window.renderProfileBannerBg === "function" && !window.renderProfileBannerBg._vshopAnimWrapped) {
+      const origBanner = window.renderProfileBannerBg;
+      const wrapped = function (p) {
+        const bId = String(p?.equipped_banner || "").trim();
+        const animHtml = window.renderAnimatedBannerScene(bId);
+        if (animHtml) {
+          return `<div class="profile-banner-bg" style="position:absolute;inset:0;overflow:hidden;pointer-events:none;">${animHtml}</div>`;
+        }
+        return origBanner.apply(this, arguments);
+      };
+      wrapped._vshopAnimWrapped = true;
+      window.renderProfileBannerBg = wrapped;
+    }
+    mountAnnouncementStrip();
+    injectLockerIntoMoreMenus();
+  }
+
+  hookBannerAndMenus();
+  document.addEventListener("DOMContentLoaded", () => {
+    hookBannerAndMenus();
+    setTimeout(hookBannerAndMenus, 450);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") window.closeAnnouncementModal();
+  });
 })();
