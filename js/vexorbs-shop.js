@@ -458,34 +458,34 @@
     ].join("");
   }
 
-  // Ultra-Detailed Animated SVG + VFX Banner Renderer (Used in Profile, Shop, Locker & Modals)
+  // Cinematic Anime-Art Animated Banner Renderer (Subtle palettes, layered depth & clean silhouettes)
   window.renderAnimatedBannerScene = function (bannerId) {
     if (bannerId === "crow-eclipse") {
       const crows = [
-        { cy: "16%", cs: "32px", cdur: "6.8s", cdel: "-1.2s", cflap: "0.46s" },
-        { cy: "34%", cs: "25px", cdur: "8.2s", cdel: "-4.6s", cflap: "0.52s" },
-        { cy: "24%", cs: "20px", cdur: "9.4s", cdel: "-7.1s", cflap: "0.40s" },
-        { cy: "52%", cs: "29px", cdur: "7.4s", cdel: "-2.9s", cflap: "0.48s" },
-        { cy: "42%", cs: "18px", cdur: "10.2s", cdel: "-5.8s", cflap: "0.38s" }
+        { cy: "20%", cs: "28px", cdur: "8.4s",  cdel: "-1.5s", cflap: "0.52s", cop: "0.95", cblur: "0px" },
+        { cy: "36%", cs: "21px", cdur: "10.6s", cdel: "-5.2s", cflap: "0.58s", cop: "0.78", cblur: "0.3px" },
+        { cy: "28%", cs: "15px", cdur: "13.2s", cdel: "-8.4s", cflap: "0.46s", cop: "0.55", cblur: "0.7px" },
+        { cy: "48%", cs: "24px", cdur: "9.1s",  cdel: "-3.6s", cflap: "0.54s", cop: "0.88", cblur: "0px" },
+        { cy: "15%", cs: "13px", cdur: "14.5s", cdel: "-10.1s",cflap: "0.42s", cop: "0.45", cblur: "0.8px" }
       ].map((c) => `
-        <svg class="vbn-crow" style="--cy:${c.cy};--cs:${c.cs};--cdur:${c.cdur};--cdel:${c.cdel};--cflap:${c.cflap};" viewBox="0 0 50 32" fill="currentColor">
-          <g class="vbn-wing-l"><path d="M24 16 C17 5, 7 4, 1 11 C8 13, 15 15, 22 18 Z"/></g>
-          <g class="vbn-wing-r"><path d="M26 16 C33 5, 43 4, 49 11 C42 13, 35 15, 28 18 Z"/></g>
-          <path d="M18 18 Q25 14 33 17 L37 16 L33 19 Q25 22 17 20 L12 22 L15 18 Z"/>
+        <svg class="vbn-crow" style="--cy:${c.cy};--cs:${c.cs};--cdur:${c.cdur};--cdel:${c.cdel};--cflap:${c.cflap};--cop:${c.cop};--cblur:${c.cblur};" viewBox="0 0 50 32" fill="#09080c">
+          <g class="vbn-wing-l"><path d="M24 16 C18 9, 9 7, 2 11 C9 12, 16 14, 22 17 Z"/></g>
+          <g class="vbn-wing-r"><path d="M26 16 C32 9, 41 7, 48 11 C41 12, 34 14, 28 17 Z"/></g>
+          <path d="M19 17 Q25 15 32 17 L35 16.5 L32 18.5 Q25 20 18 19 L13 20.5 L16 17.5 Z"/>
         </svg>`).join("");
       const feathers = [
-        { fx: "18%", fdur: "5.2s", fdel: "-0.8s" },
-        { fx: "44%", fdur: "6.1s", fdel: "-2.5s" },
-        { fx: "68%", fdur: "4.9s", fdel: "-3.7s" },
-        { fx: "84%", fdur: "5.8s", fdel: "-1.6s" }
+        { fx: "22%", fdur: "7.2s", fdel: "-1.1s" },
+        { fx: "54%", fdur: "8.4s", fdel: "-4.2s" },
+        { fx: "78%", fdur: "6.8s", fdel: "-2.6s" }
       ].map((f) => `<span class="vbn-feather" style="--fx:${f.fx};--fdur:${f.fdur};--fdel:${f.fdel};"></span>`).join("");
       return `
         <div class="vbn-scene vbn-crow-eclipse" aria-hidden="true">
           <div class="vbn-eclipse-moon"></div>
-          <div class="vbn-crow-mist"></div>
+          <div class="vbn-crow-cloud"></div>
           <svg class="vbn-bg-svg" viewBox="0 0 600 200" preserveAspectRatio="none">
-            <path d="M0 165 L65 130 L120 152 L210 112 L295 148 L390 120 L485 146 L555 118 L600 142 L600 200 L0 200 Z" fill="rgba(12,6,18,0.86)"/>
-            <path d="M0 182 L45 158 L80 174 L140 145 L175 170 L260 156 L345 176 L435 148 L510 172 L600 152 L600 200 L0 200 Z" fill="#060309"/>
+            <path d="M0 158 Q90 132 180 148 T370 138 T600 152 L600 200 L0 200 Z" fill="rgba(16,11,15,0.72)"/>
+            <path d="M0 176 L34 148 L52 164 L82 138 L108 166 L152 146 L194 170 L256 154 L318 174 L392 150 L458 172 L526 144 L564 166 L600 150 L600 200 L0 200 Z" fill="#09070b"/>
+            <path d="M0 120 Q42 96 86 88 M44 102 Q64 78 96 72 M56 96 Q74 106 108 102" stroke="#08060a" stroke-width="3.2" fill="none" stroke-linecap="round"/>
           </svg>
           ${feathers}
           ${crows}
@@ -494,73 +494,91 @@
 
     if (bannerId === "monarch-butterflies") {
       const bflies = [
-        { bx: "10%", by: "26%", bs: "32px", bdur: "7.6s", bdel: "-1.4s", bflap: "0.36s", c1: "#38bdf8", c2: "#a855f7", glow: "rgba(56,189,248,0.85)" },
-        { bx: "36%", by: "52%", bs: "26px", bdur: "8.8s", bdel: "-4.1s", bflap: "0.42s", c1: "#fbbf24", c2: "#f97316", glow: "rgba(251,191,36,0.9)" },
-        { bx: "62%", by: "22%", bs: "30px", bdur: "6.9s", bdel: "-2.7s", bflap: "0.34s", c1: "#f472b6", c2: "#c084fc", glow: "rgba(244,114,182,0.88)" },
-        { bx: "76%", by: "56%", bs: "24px", bdur: "9.2s", bdel: "-5.5s", bflap: "0.45s", c1: "#34d399", c2: "#38bdf8", glow: "rgba(52,211,153,0.85)" },
-        { bx: "22%", by: "66%", bs: "22px", bdur: "8.1s", bdel: "-6.3s", bflap: "0.39s", c1: "#fde047", c2: "#ec4899", glow: "rgba(253,224,71,0.85)" }
+        { bx: "14%", by: "28%", bs: "24px", bdur: "9.4s",  bdel: "-1.4s", bflap: "0.42s", c1: "#6489b5", c2: "#2e466b", v: "#c7dcf2", bop: "0.92" },
+        { bx: "42%", by: "54%", bs: "19px", bdur: "11.2s", bdel: "-4.6s", bflap: "0.48s", c1: "#d6c69c", c2: "#8f7a52", v: "#f5ebd2", bop: "0.86" },
+        { bx: "66%", by: "26%", bs: "22px", bdur: "8.8s",  bdel: "-2.9s", bflap: "0.40s", c1: "#7f9ec4", c2: "#395278", v: "#dce8f7", bop: "0.90" },
+        { bx: "78%", by: "60%", bs: "16px", bdur: "12.4s", bdel: "-6.8s", bflap: "0.52s", c1: "#9bb3cf", c2: "#445c7a", v: "#e2ecf8", bop: "0.72" },
+        { bx: "28%", by: "68%", bs: "17px", bdur: "10.5s", bdel: "-8.1s", bflap: "0.45s", c1: "#cbb78e", c2: "#6e5d3e", v: "#efe5cd", bop: "0.78" }
       ].map((b) => `
-        <svg class="vbn-bfly" style="--bx:${b.bx};--by:${b.by};--bs:${b.bs};--bdur:${b.bdur};--bdel:${b.bdel};--bflap:${b.bflap};--bglow:${b.glow};" viewBox="0 0 48 48">
+        <svg class="vbn-bfly" style="--bx:${b.bx};--by:${b.by};--bs:${b.bs};--bdur:${b.bdur};--bdel:${b.bdel};--bflap:${b.bflap};--bop:${b.bop};" viewBox="0 0 48 48">
           <g class="bfly-wl">
-            <path d="M23 23 C14 7, 2 9, 4 21 C5 27, 13 28, 22 25 Z" fill="${b.c1}"/>
-            <path d="M23 25 C14 27, 8 36, 14 41 C19 44, 23 36, 23 27 Z" fill="${b.c2}"/>
-            <circle cx="11" cy="18" r="2.2" fill="#fff" opacity="0.85"/>
+            <path d="M23 23 C15 10, 4 11, 6 20 C7 25, 14 26, 22 24 Z" fill="${b.c1}" opacity="0.9"/>
+            <path d="M23 24 C16 26, 11 34, 16 38 C20 40, 23 33, 23 26 Z" fill="${b.c2}" opacity="0.88"/>
+            <path d="M22 23 L10 17 M22 24 L13 22" stroke="${b.v}" stroke-width="0.7" opacity="0.6"/>
           </g>
           <g class="bfly-wr">
-            <path d="M25 23 C34 7, 46 9, 44 21 C43 27, 35 28, 26 25 Z" fill="${b.c1}"/>
-            <path d="M25 25 C34 27, 40 36, 34 41 C29 44, 25 36, 25 27 Z" fill="${b.c2}"/>
-            <circle cx="37" cy="18" r="2.2" fill="#fff" opacity="0.85"/>
+            <path d="M25 23 C33 10, 44 11, 42 20 C41 25, 34 26, 26 24 Z" fill="${b.c1}" opacity="0.9"/>
+            <path d="M25 24 C32 26, 37 34, 32 38 C28 40, 25 33, 25 26 Z" fill="${b.c2}" opacity="0.88"/>
+            <path d="M26 23 L38 17 M26 24 L35 22" stroke="${b.v}" stroke-width="0.7" opacity="0.6"/>
           </g>
-          <rect x="23" y="16" width="2" height="16" rx="1" fill="#0f172a"/>
+          <rect x="23.3" y="17" width="1.4" height="14" rx="0.7" fill="#0b101d"/>
         </svg>`).join("");
-      const pollen = [
-        { px: "14%", py: "74%", psz: "4px", pcol: "#fde047", pdur: "3.8s", pdel: "-0.5s" },
-        { px: "32%", py: "38%", psz: "5px", pcol: "#38bdf8", pdur: "4.4s", pdel: "-1.9s" },
-        { px: "54%", py: "72%", psz: "4px", pcol: "#f472b6", pdur: "3.5s", pdel: "-2.8s" },
-        { px: "74%", py: "32%", psz: "5px", pcol: "#6ee7b7", pdur: "4.6s", pdel: "-1.1s" },
-        { px: "88%", py: "68%", psz: "4px", pcol: "#fde047", pdur: "3.9s", pdel: "-3.1s" }
+      const fireflies = [
+        { px: "18%", py: "70%", psz: "2.5px", pcol: "#e8ddb5", pdur: "4.8s", pdel: "-0.7s" },
+        { px: "38%", py: "42%", psz: "3px",   pcol: "#c8dcf0", pdur: "5.6s", pdel: "-2.1s" },
+        { px: "58%", py: "74%", psz: "2.5px", pcol: "#e8ddb5", pdur: "4.4s", pdel: "-3.4s" },
+        { px: "84%", py: "38%", psz: "3px",   pcol: "#c8dcf0", pdur: "5.9s", pdel: "-1.5s" }
       ].map((p) => `<span class="vbn-pollen" style="--px:${p.px};--py:${p.py};--psz:${p.psz};--pcol:${p.pcol};--pdur:${p.pdur};--pdel:${p.pdel};"></span>`).join("");
       return `
         <div class="vbn-scene vbn-monarch-butterflies" aria-hidden="true">
           <div class="vbn-godrays"></div>
           <svg class="vbn-bg-svg" viewBox="0 0 600 200" preserveAspectRatio="none">
-            <path d="M0 170 Q150 138 300 162 T600 148 L600 200 L0 200 Z" fill="rgba(6,14,34,0.78)"/>
+            <path d="M0 174 Q160 154 320 168 T600 158 L600 200 L0 200 Z" fill="rgba(7,12,24,0.88)"/>
+            <g stroke="rgba(16,24,42,0.9)" stroke-width="1.4" fill="none">
+              <path d="M40 200 Q46 168 58 144"/><path d="M72 200 Q66 172 60 152"/>
+              <path d="M510 200 Q522 164 542 138"/><path d="M554 200 Q546 170 538 148"/>
+            </g>
+            <g fill="rgba(142,166,204,0.16)">
+              <ellipse cx="490" cy="14" rx="18" ry="26"/><ellipse cx="526" cy="18" rx="14" ry="30"/><ellipse cx="560" cy="12" rx="16" ry="24"/>
+            </g>
           </svg>
-          ${pollen}
+          ${fireflies}
           ${bflies}
         </div>`;
     }
 
     if (bannerId === "crimson-torii") {
-      const petals = Array.from({ length: 9 }, (_, i) =>
-        `<span class="vbn-petal" style="--sx:${(i * 11) + 4}%;--sdur:${4.2 + (i % 4) * 0.7}s;--sdel:-${(i * 0.65).toFixed(2)}s;"></span>`
-      ).join("");
+      const petals = Array.from({ length: 10 }, (_, i) => {
+        const far = i % 3 === 0;
+        return `<span class="vbn-petal" style="--sx:${(i * 10) + 2}%;--sw:${far ? 5 : 8}px;--sh:${far ? 3 : 5}px;--sop:${far ? 0.5 : 0.85};--sblur:${far ? "0.7px" : "0px"};--sdur:${(far ? 7.8 : 5.4) + (i % 3) * 0.6}s;--sdel:-${(i * 0.72).toFixed(2)}s;"></span>`;
+      }).join("");
       return `
         <div class="vbn-scene vbn-crimson-torii" aria-hidden="true">
           <svg class="vbn-bg-svg" viewBox="0 0 600 200" preserveAspectRatio="none">
-            <circle cx="440" cy="54" r="28" fill="#fbcfe8" opacity="0.85"/>
-            <path d="M0 156 Q180 138 360 154 T600 146 L600 200 L0 200 Z" fill="#140822"/>
-            <g fill="#2b091c" stroke="#f472b6" stroke-opacity="0.35" stroke-width="1">
-              <path d="M370 76 Q440 88 510 76 L505 86 Q440 96 375 86 Z"/>
-              <rect x="386" y="95" width="108" height="7" rx="2"/>
-              <rect x="402" y="84" width="10" height="82"/>
-              <rect x="468" y="84" width="10" height="82"/>
+            <circle cx="436" cy="56" r="22" fill="#f5dce4" opacity="0.72"/>
+            <path d="M0 144 Q180 130 350 142 T600 136 L600 156 L0 156 Z" fill="#18121f"/>
+            <rect x="0" y="154" width="600" height="46" fill="#0f0c16"/>
+            <line x1="390" y1="166" x2="482" y2="166" stroke="rgba(232,190,150,0.22)" stroke-width="1"/>
+            <line x1="406" y1="176" x2="466" y2="176" stroke="rgba(232,190,150,0.14)" stroke-width="1"/>
+            <g fill="#1c0d16">
+              <path d="M374 78 Q436 89 498 78 L494 86 Q436 95 378 86 Z"/>
+              <rect x="388" y="94" width="96" height="5.5" rx="1"/>
+              <rect x="403" y="84" width="8" height="72"/>
+              <rect x="461" y="84" width="8" height="72"/>
             </g>
-            <circle cx="407" cy="108" r="5" fill="#fbbf24"/>
-            <circle cx="473" cy="108" r="5" fill="#fbbf24"/>
+            <circle cx="407" cy="108" r="3" fill="#f5c68c" opacity="0.9"/>
+            <circle cx="465" cy="108" r="3" fill="#f5c68c" opacity="0.9"/>
           </svg>
           ${petals}
         </div>`;
     }
 
     if (bannerId === "astral-blackhole") {
+      const stars = Array.from({ length: 28 }, (_, i) => {
+        const x = (i * 37 + 19) % 580;
+        const y = (i * 53 + 11) % 185;
+        const r = i % 5 === 0 ? 1.2 : 0.7;
+        const op = (0.35 + (i % 4) * 0.16).toFixed(2);
+        return `<circle cx="${x}" cy="${y}" r="${r}" fill="#e2e8f0" opacity="${op}"/>`;
+      }).join("");
       const meteors = [
-        { mx: "12%", my: "18%", mdur: "3.8s", mdel: "-0.7s" },
-        { mx: "38%", my: "10%", mdur: "4.6s", mdel: "-2.3s" },
-        { mx: "24%", my: "58%", mdur: "5.1s", mdel: "-3.6s" }
+        { mx: "10%", my: "22%", mdur: "5.8s", mdel: "-1.1s" },
+        { mx: "34%", my: "14%", mdur: "7.4s", mdel: "-4.2s" }
       ].map((m) => `<span class="vbn-meteor" style="--mx:${m.mx};--my:${m.my};--mdur:${m.mdur};--mdel:${m.mdel};"></span>`).join("");
       return `
         <div class="vbn-scene vbn-astral-blackhole" aria-hidden="true">
+          <svg class="vbn-bg-svg" viewBox="0 0 600 200" preserveAspectRatio="none">${stars}</svg>
+          <div class="vbn-bh-halo"></div>
           <div class="vbn-bh-disk"></div>
           <div class="vbn-bh-core"></div>
           ${meteors}
@@ -568,18 +586,22 @@
     }
 
     if (bannerId === "neon-rain") {
-      const drops = Array.from({ length: 14 }, (_, i) => {
-        const col = i % 2 === 0 ? "#22d3ee" : "#f43f5e";
-        return `<span class="vbn-raindrop" style="--rx:${(i * 7.2) + 2}%;--rcol:${col};--rdur:${0.85 + (i % 4) * 0.22}s;--rdel:-${(i * 0.19).toFixed(2)}s;"></span>`;
-      }).join("");
+      const drops = Array.from({ length: 18 }, (_, i) =>
+        `<span class="vbn-raindrop" style="--rx:${(i * 5.6) + 2}%;--rh:${18 + (i % 3) * 8}px;--rdur:${0.9 + (i % 4) * 0.22}s;--rdel:-${(i * 0.17).toFixed(2)}s;"></span>`
+      ).join("");
       return `
         <div class="vbn-scene vbn-neon-rain" aria-hidden="true">
           <svg class="vbn-bg-svg" viewBox="0 0 600 200" preserveAspectRatio="none">
-            <path d="M0 200 L0 128 L42 128 L42 96 L88 96 L88 136 L132 136 L132 74 L184 74 L184 122 L235 122 L235 88 L286 88 L286 142 L345 142 L345 64 L398 64 L398 116 L455 116 L455 82 L512 82 L512 132 L560 132 L560 98 L600 98 L600 200 Z" fill="#070a1c"/>
-            <rect x="148" y="88" width="12" height="4" fill="#22d3ee" opacity="0.85"/>
-            <rect x="148" y="100" width="18" height="4" fill="#22d3ee" opacity="0.65"/>
-            <rect x="360" y="78" width="22" height="5" fill="#f43f5e" opacity="0.9"/>
-            <rect x="468" y="96" width="18" height="4" fill="#a855f7" opacity="0.85"/>
+            <path d="M0 200 L0 132 L38 132 L38 104 L76 104 L76 140 L118 140 L118 78 L164 78 L164 126 L210 126 L210 92 L262 92 L262 146 L320 146 L320 68 L374 68 L374 118 L428 118 L428 86 L486 86 L486 134 L544 134 L544 102 L600 102 L600 200 Z" fill="#090d16"/>
+            <g fill="#e5c896" opacity="0.55">
+              <rect x="130" y="92" width="5" height="2"/><rect x="142" y="92" width="5" height="2"/>
+              <rect x="130" y="102" width="5" height="2"/><rect x="336" y="84" width="6" height="2"/>
+              <rect x="350" y="84" width="6" height="2"/><rect x="444" y="100" width="5" height="2"/>
+            </g>
+            <g fill="#5ea3ad" opacity="0.5">
+              <rect x="224" y="106" width="8" height="2"/><rect x="336" y="98" width="10" height="2"/>
+              <rect x="558" y="116" width="8" height="2"/>
+            </g>
           </svg>
           ${drops}
         </div>`;
@@ -895,7 +917,8 @@
     const theme = MONTHLY_THEMES[curMonth] || MONTHLY_THEMES[12];
     const monthName = new Date(Date.UTC(2026, curMonth - 1, 1)).toLocaleString("en-US", { month: "long", timeZone: "UTC" });
     const items = getActiveMonthlyItems();
-    if (!_previewItem || !items.some((i) => i.id === _previewItem.id && i.category === _previewItem.category)) {
+    const isBundlePreview = Boolean(_previewItem && Array.isArray(_previewItem.items));
+    if (!_previewItem || (!isBundlePreview && !items.some((i) => i.id === _previewItem.id && i.category === _previewItem.category))) {
       _previewItem = items[0] || null;
     }
 
@@ -1012,11 +1035,13 @@
             const previewing = _previewItem && _previewItem.id === it.id && _previewItem.category === it.category;
             const waveBadge = owned
               ? `<span class="vshop-card-owned-tag">✓ Owned</span>`
-              : it.monthAge === 0
-                ? `<span class="vshop-card-wave-tag is-new">★ NEW DROP</span>`
-                : it.monthAge === 5
-                  ? `<span class="vshop-card-wave-tag is-leaving">⏳ Leaving Next Month</span>`
-                  : "";
+              : it.animated
+                ? `<span class="vshop-card-wave-tag is-special">✦ ANIMATED</span>`
+                : it.monthAge === 0
+                  ? `<span class="vshop-card-wave-tag is-new">★ NEW DROP</span>`
+                  : it.monthAge === 5
+                    ? `<span class="vshop-card-wave-tag is-leaving">⏳ Leaving Next Month</span>`
+                    : "";
             const themeName = MONTHLY_THEMES[it.month]?.name || "Monthly";
             const actionBtn = equipped
               ? `<button type="button" class="secondary" disabled>✓ Equipped</button>`
@@ -1416,8 +1441,20 @@
     if (act && typeof act.run === "function") act.run();
   };
 
+  const LATEST_ANN_VER = "v1.4.2";
+  // Keep Home clean by default; Announcements live cleanly in the Header & More menu.
+  const SHOW_HOME_ANNOUNCE_STRIP = false;
+
+  window.dismissHomeAnnouncementStrip = function () {
+    try { localStorage.setItem("vexin_ann_dismissed", LATEST_ANN_VER); } catch {}
+    const strip = document.getElementById("announce-strip");
+    if (strip) strip.style.display = "none";
+  };
+
   window.openAnnouncementModal = function (releaseId) {
     const rel = ANNOUNCEMENT_RELEASES.find((r) => r.id === releaseId) || ANNOUNCEMENT_RELEASES[0];
+    try { localStorage.setItem("vexin_ann_seen", LATEST_ANN_VER); } catch {}
+    document.querySelectorAll(".vann-unread-dot").forEach((d) => d.remove());
     window.closeAnnouncementModal();
 
     const previewHtml = rel.previewType === "animated-banners"
@@ -1425,20 +1462,20 @@
         <div class="vann-modal-preview">
           <div style="position:relative;overflow:hidden;border-right:1px solid rgba(255,255,255,0.12);">
             ${window.renderAnimatedBannerScene("crow-eclipse")}
-            <span class="vbn-badge-anim">🐦‍⬛ Raven Eclipse</span>
+            <span class="vbn-badge-anim">Raven Eclipse</span>
           </div>
           <div style="position:relative;overflow:hidden;">
             ${window.renderAnimatedBannerScene("monarch-butterflies")}
-            <span class="vbn-badge-anim">🦋 Ethereal Butterflies</span>
+            <span class="vbn-badge-anim">Ethereal Butterflies</span>
           </div>
         </div>`
       : `
-        <div class="vann-modal-preview is-single" style="background:linear-gradient(135deg,#1e1b4b,#3b0764,#0f172a);display:flex;align-items:center;justify-content:center;gap:.85rem;padding:1rem;">
-          <span class="pc-title-pill" style="background:linear-gradient(90deg,rgba(251,191,36,0.28),rgba(236,72,153,0.28));border:1px solid rgba(251,191,36,0.6);color:#fef08a;font-weight:800;">👑 Special Gifted</span>
+        <div class="vann-modal-preview is-single" style="background:linear-gradient(135deg,#121420,#1f1630,#0c101b);display:flex;align-items:center;justify-content:center;gap:.85rem;padding:1rem;flex-wrap:wrap;">
+          <span class="pc-title-pill" style="background:linear-gradient(90deg,rgba(251,191,36,0.24),rgba(236,72,153,0.22));border:1px solid rgba(251,191,36,0.55);color:#fef08a;font-weight:800;">👑 Special Gifted</span>
           <span style="color:#94a3b8;font-weight:900;">⇄</span>
-          <span class="pc-title-pill" style="background:rgba(168,85,247,0.24);border:1px solid rgba(192,132,252,0.55);color:#f3e8ff;font-weight:800;">❄️ Solstice Legend</span>
+          <span class="pc-title-pill" style="background:rgba(168,85,247,0.2);border:1px solid rgba(192,132,252,0.5);color:#f3e8ff;font-weight:800;">❄️ Solstice Legend</span>
           <span style="color:#94a3b8;font-weight:900;">•</span>
-          <span style="font-size:.82rem;font-weight:800;color:#6ee7b7;">36 Live Exclusives</span>
+          <span style="font-size:.82rem;font-weight:800;color:#6ee7b7;">36 Monthly Exclusives</span>
         </div>`;
 
     const wrap = document.createElement("div");
@@ -1450,14 +1487,20 @@
         <div class="vann-modal-head">
           <div>
             <span class="vann-ver-tag ${rel.isNew ? "" : "is-prev"}">${esc(rel.version)} ${rel.isNew ? "• LATEST" : "• UPDATE"}</span>
-            <h2 style="margin:.45rem 0 .2rem;font-size:1.18rem;font-weight:900;">${esc(rel.title)}</h2>
+            <h2 style="margin:.45rem 0 .2rem;font-size:1.16rem;font-weight:900;">${esc(rel.title)}</h2>
             <div style="font-size:.82rem;color:#94a3b8;">${esc(rel.subtitle)}</div>
           </div>
           <button type="button" class="secondary" style="padding:.35rem .65rem;" onclick="closeAnnouncementModal()" aria-label="Close">✕</button>
         </div>
+        <div class="vann-tabs">
+          ${ANNOUNCEMENT_RELEASES.map((r) => `
+            <button type="button" class="pill-btn ${r.id === rel.id ? "active" : ""}" onclick="openAnnouncementModal('${r.id}')">
+              ${esc(r.version)} ${r.isNew ? "• New" : ""}
+            </button>`).join("")}
+        </div>
         ${previewHtml}
         <div class="vann-modal-body">
-          <div style="font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#c084fc;margin-top:.35rem;">What Changed</div>
+          <div style="font-size:.74rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#c084fc;margin-top:.35rem;">What Changed</div>
           <ul class="vann-changelog">
             ${rel.changes.map((line) => `<li>${line}</li>`).join("")}
           </ul>
@@ -1476,17 +1519,88 @@
 
   function mountAnnouncementStrip() {
     const strip = document.getElementById("announce-strip");
-    if (!strip || strip.dataset.vannMounted === "1.4.2") return;
-    strip.dataset.vannMounted = "1.4.2";
-    strip.innerHTML = `
-      <div class="vann-bar">
-        <span style="font-size:.74rem;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:#e879f9;">📢 Updates</span>
-        ${ANNOUNCEMENT_RELEASES.map((r) => `
-          <button type="button" class="vann-pill-btn" onclick="openAnnouncementModal('${r.id}')">
-            <span class="vann-ver-tag ${r.isNew ? "" : "is-prev"}">${esc(r.version)}</span>
-            <span>${esc(r.title)}</span>
-          </button>`).join("")}
-      </div>`;
+    let dismissed = false;
+    let seen = false;
+    try {
+      dismissed = localStorage.getItem("vexin_ann_dismissed") === LATEST_ANN_VER;
+      seen = localStorage.getItem("vexin_ann_seen") === LATEST_ANN_VER;
+    } catch {}
+
+    // 1. Keep Home clean: hide #announce-strip unless explicitly enabled & not dismissed
+    if (strip) {
+      if (!SHOW_HOME_ANNOUNCE_STRIP || dismissed) {
+        strip.style.display = "none";
+      } else if (strip.dataset.vannMounted !== "1.4.2b") {
+        strip.dataset.vannMounted = "1.4.2b";
+        strip.innerHTML = `
+          <div class="vann-bar">
+            <span style="font-size:.74rem;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:#e879f9;">📢 Updates</span>
+            ${ANNOUNCEMENT_RELEASES.map((r) => `
+              <button type="button" class="vann-pill-btn" onclick="openAnnouncementModal('${r.id}')">
+                <span class="vann-ver-tag ${r.isNew ? "" : "is-prev"}">${esc(r.version)}</span>
+                <span>${esc(r.title)}</span>
+              </button>`).join("")}
+            <button type="button" class="vann-close-strip" onclick="dismissHomeAnnouncementStrip()" title="Dismiss announcements" aria-label="Dismiss">✕</button>
+          </div>`;
+      }
+    }
+
+    // 2. Mount compact Announcements trigger in top header & More menus
+    if (!document.getElementById("vann-header-trigger")) {
+      const headerTarget =
+        document.querySelector(".header-actions, .top-actions, .topbar-right, header .actions, header .nav-right, .nav-right")
+        || document.getElementById("auth-header-slot")?.parentElement;
+      if (headerTarget) {
+        const btn = document.createElement("button");
+        btn.id = "vann-header-trigger";
+        btn.type = "button";
+        btn.className = "vann-header-btn";
+        btn.title = "What's New & Patch Notes";
+        btn.innerHTML = `📢 <span>Updates</span>${seen ? "" : '<span class="vann-unread-dot"></span>'}`;
+        btn.addEventListener("click", () => window.openAnnouncementModal(LATEST_ANN_VER));
+        const authBtn = headerTarget.querySelector("#auth-btn");
+        if (authBtn) headerTarget.insertBefore(btn, authBtn);
+        else headerTarget.insertBefore(btn, headerTarget.firstChild);
+      }
+    }
+
+    const moreMenuTargets = [
+      "#more-menu", "#rail-more-menu", "#desktop-more-menu", "#more-popover",
+      ".more-menu", "#mobile-more-sheet .mobile-more-grid", "#rail-more-drawer .rail-more-drawer-inner"
+    ];
+    moreMenuTargets.forEach((sel) => {
+      document.querySelectorAll(sel).forEach((menu) => {
+        if (!menu || menu.querySelector('[data-vex-ann-item="1"]')) return;
+        const isRail = Boolean(menu.closest("#rail-more-drawer"));
+        const isMobileSheet = Boolean(menu.closest("#mobile-more-sheet"));
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.vexAnnItem = "1";
+        const sib = menu.querySelector("button");
+        if (isRail) {
+          btn.className = "rail-item";
+          btn.title = "Announcements & Patch Notes";
+          btn.setAttribute("aria-label", "Announcements & Patch Notes");
+          btn.innerHTML = "📢";
+        } else {
+          if (sib && sib.className) btn.className = sib.className;
+          btn.innerHTML = "📢 Announcements";
+        }
+        btn.addEventListener("click", () => {
+          if (isMobileSheet && typeof toggleMobileMoreSheet === "function") toggleMobileMoreSheet(false);
+          if (isRail) {
+            const drawer = document.getElementById("rail-more-drawer");
+            const moreBtn = document.getElementById("rail-more-btn");
+            if (drawer && !drawer.hidden) {
+              drawer.hidden = true;
+              if (moreBtn) moreBtn.setAttribute("aria-expanded", "false");
+            }
+          }
+          window.openAnnouncementModal(LATEST_ANN_VER);
+        });
+        menu.appendChild(btn);
+      });
+    });
   }
 
   // Auto-inject Locker into any Desktop or Mobile "More" menu/popover
@@ -1495,20 +1609,36 @@
       "#rail-more-drawer .rail-more-drawer-inner",
       "#more-menu", "#rail-more-menu", "#desktop-more-menu", "#more-popover",
       "#more-dropdown", "#nav-more-menu", ".more-popover", ".more-dropdown",
-      ".rail-more-menu", ".more-menu", "#mobile-more-sheet"
+      ".rail-more-menu", ".more-menu", "#mobile-more-sheet .mobile-more-grid"
     ];
     selectors.forEach((sel) => {
       document.querySelectorAll(sel).forEach((menu) => {
         if (menu.querySelector('[data-vex-locker-item="1"]') || menu.innerHTML.toLowerCase().includes("switchtab('locker')")) return;
+        const isRail = Boolean(menu.closest("#rail-more-drawer"));
+        const isMobileSheet = Boolean(menu.closest("#mobile-more-sheet"));
         const btn = document.createElement("button");
         btn.type = "button";
         btn.dataset.vexLockerItem = "1";
-        const siblingBtn = menu.querySelector("button");
-        if (siblingBtn && siblingBtn.className) btn.className = siblingBtn.className;
-        btn.innerHTML = "🎒 Locker";
+        if (isRail) {
+          btn.className = "rail-item";
+          btn.title = "Cosmetic Locker";
+          btn.setAttribute("aria-label", "Cosmetic Locker");
+          btn.innerHTML = "🎒";
+        } else {
+          const siblingBtn = menu.querySelector("button");
+          if (siblingBtn && siblingBtn.className) btn.className = siblingBtn.className;
+          btn.innerHTML = "🎒 Locker";
+        }
         btn.addEventListener("click", () => {
-          if (typeof toggleMobileMoreSheet === "function") toggleMobileMoreSheet(false);
-          if (menu.id && menu.id !== "mobile-more-sheet") {
+          if (isMobileSheet && typeof toggleMobileMoreSheet === "function") toggleMobileMoreSheet(false);
+          if (isRail) {
+            const drawer = document.getElementById("rail-more-drawer");
+            const moreBtn = document.getElementById("rail-more-btn");
+            if (drawer && !drawer.hidden) {
+              drawer.hidden = true;
+              if (moreBtn) moreBtn.setAttribute("aria-expanded", "false");
+            }
+          } else if (menu.id && menu.id !== "mobile-more-sheet") {
             menu.classList.remove("open", "show", "active");
             if (menu.hasAttribute("hidden") === false && menu.dataset.autoHide === "true") menu.hidden = true;
           }

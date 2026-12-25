@@ -1,4 +1,4 @@
-const CACHE_NAME = "vexin-v1.4.2";
+const CACHE_NAME = "vexin-v1.4.2b";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -14,7 +14,7 @@ const STATIC_ASSETS = [
   "./catalog.json",
   "./manifest.json"
 ];
-const NETWORK_FIRST_PATHS = /\/(index\.html|styles\.css|catalog\.json|js\/.+\.js|css\/vexin-reanime-theme\.css)?$/;
+const NETWORK_FIRST_PATHS = /\/(index\.html|styles\.css|catalog\.json|js\/.+\.js|css\/(vexin-reanime-theme|vexorbs-shop-fx)\.css)?$/;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS)).catch(() => {}));
