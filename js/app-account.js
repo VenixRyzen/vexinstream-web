@@ -2079,7 +2079,7 @@ if (localStorage.getItem("vexin_sidebar_hidden") === "1") {
   applySavedAppearance();
   initMaturityPrompt();
   initFilterDropdowns();
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
   detectBrowserEnvironment();
   renderContinueWatching();
   await loadCatalog("TRENDING");

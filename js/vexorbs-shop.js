@@ -1344,9 +1344,15 @@
     if (typeof window.switchTab === "function" && !window.switchTab._vshopWrapped) {
       const origSwitch = window.switchTab;
       const wrappedSwitch = function (tab) {
-        const key = String(tab || "").toLowerCase();
+        const key = String(tab || "").trim().toLowerCase();
         const shopView = document.getElementById("view-shop");
         const lockerView = document.getElementById("view-locker");
+
+        // Update browser URL cleanly (strips ?anime=...&ep=... when moving to any page)
+        if (typeof syncCleanUrlForTab === "function") {
+          syncCleanUrlForTab(key);
+        }
+
         if (key === "shop" || key === "locker") {
           document.querySelectorAll(".view-panel").forEach((v) => { v.hidden = true; });
           ["hero-banner", "content-layout", "schedule-section", "leaderboard-section", "announce-strip"].forEach((id) => {
@@ -1413,9 +1419,25 @@
 
   const ANNOUNCEMENT_RELEASES = [
     {
+      id: "v1.4.5",
+      version: "v1.4.5",
+      isNew: true,
+      title: "Clean Page URLs (/shop/, /locker/, /status/) & History Navigation",
+      previewType: "locker-upgrade",
+      changes: [
+        "<strong>Clean Route URLs:</strong> Switching to Home, Shop, Locker, Status, Schedule, or any tab now updates the URL cleanly to <code>/</code>, <code>/shop/</code>, <code>/locker/</code>, <code>/status/</code>, etc.",
+        "<strong>Auto-Cleared Anime Params:</strong> Leaving an anime watch page no longer leaves <code>?anime=21&amp;ep=1</code> stuck in the address bar.",
+        "<strong>Direct Links &amp; Browser Back/Forward:</strong> Opening a section URL directly or using browser Back/Forward smoothly syncs the active page."
+      ],
+      actions: [
+        { label: "Open Shop (/shop/) →", run: () => { switchTab("shop"); } },
+        { label: "Open Locker (/locker/) →", secondary: true, run: () => { switchTab("locker"); } }
+      ]
+    },
+    {
       id: "v1.4.4",
       version: "v1.4.4",
-      isNew: true,
+      isNew: false,
       title: "Top Trending Podium, Banner Aspect Fix, Sticky Rail & Shop Guides",
       previewType: "animated-banners",
       changes: [
@@ -1723,10 +1745,118 @@
     enhanceTopTrendingPodium();
   }
 
+  /* ========================================================================
+     v1.4.5 — CLEAN PATH URL ROUTER (/, /shop/, /locker/, /status/, etc.)
+     ======================================================================== */
+  let _routerReady = false;
+  let _isPopSync = false;
+
+  const ROUTE_ALIASES = {
+    home: "/",
+    discover: "/",
+    shop: "/shop/",
+    locker: "/locker/",
+    status: "/status/",
+    schedule: "/schedule/",
+    leaderboard: "/leaderboard/",
+    announcements: "/announcements/",
+    guides: "/guides/",
+    watchlist: "/watchlist/",
+    bookmarks: "/bookmarks/",
+    history: "/history/",
+    profile: "/profile/",
+    settings: "/settings/"
+  };
+
+  function tabKeyToPath(key) {
+    const k = String(key || "").trim().toLowerCase();
+    if (!k || k === "home") return "/";
+    if (ROUTE_ALIASES[k]) return ROUTE_ALIASES[k];
+    return "/" + encodeURIComponent(k) + "/";
+  }
+
+  function pathnameToTabKey(pathname) {
+    const clean = String(pathname || "/").replace(/^\/+|\/+$/g, "");
+    if (!clean) return "home";
+    const first = decodeURIComponent(clean.split("/")[0] || "").trim().toLowerCase();
+    if (!first || first === "index.html") return "home";
+    return first;
+  }
+
+  function findExactTabArg(tabKey) {
+    const k = String(tabKey || "").toLowerCase();
+    if (k === "shop" || k === "locker") return k;
+    const btn = document.querySelector(`[data-tab="${k}" i], [onclick*="switchTab('${k}'" i], [onclick*='switchTab("${k}"' i]`);
+    if (btn) {
+      if (btn.dataset.tab) return btn.dataset.tab;
+      const m = (btn.getAttribute("onclick") || "").match(/switchTab\(\s*['"]([^'"]+)['"]\s*\)/i);
+      if (m && m[1]) return m[1];
+    }
+    return k;
+  }
+
+  function syncCleanUrlForTab(tabKey) {
+    if (_isPopSync) return;
+    // Don't let automatic initial boot calls overwrite a direct ?anime= or /shop/ URL
+    const isHumanClick = Boolean(window.event && window.event.isTrusted);
+    if (!_routerReady && !isHumanClick) return;
+
+    const targetPath = tabKeyToPath(tabKey);
+    const currentFull = window.location.pathname + window.location.search;
+    if (currentFull === targetPath) return;
+
+    try {
+      window.history.pushState({ vexTab: tabKey }, "", targetPath);
+    } catch {}
+  }
+
+  function applyRouteFromUrl(isPop) {
+    const params = new URLSearchParams(window.location.search);
+    // Keep ?anime=...&ep=... intact if user opened an anime link directly
+    if (params.has("anime") || params.has("id")) return;
+
+    const tabKey = pathnameToTabKey(window.location.pathname);
+    if (!isPop && tabKey === "home") return;
+
+    const exactArg = findExactTabArg(tabKey);
+    _isPopSync = true;
+    try {
+      if (typeof window.switchTab === "function") {
+        window.switchTab(exactArg);
+      }
+      // Normalize trailing slash (e.g. /shop -> /shop/) without adding extra history entry
+      const canonical = tabKeyToPath(tabKey);
+      if (!isPop && window.location.pathname !== canonical) {
+        window.history.replaceState({ vexTab: tabKey }, "", canonical);
+      }
+    } finally {
+      _isPopSync = false;
+    }
+  }
+
+  // Expose helper in case any Back/Close player button wants to clear ?anime=... directly
+  window.resetVexUrlToTab = function (tabKey) {
+    _routerReady = true;
+    syncCleanUrlForTab(tabKey || (typeof currentTab !== "undefined" ? currentTab : "home"));
+  };
+
+  window.addEventListener("popstate", () => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.has("anime")) {
+      window.location.reload();
+      return;
+    }
+    applyRouteFromUrl(true);
+  });
+
   hookBannerAndMenus();
   document.addEventListener("DOMContentLoaded", () => {
     hookBannerAndMenus();
-    setTimeout(hookBannerAndMenus, 450);
+    setTimeout(() => {
+      hookBannerAndMenus();
+      applyRouteFromUrl(false);
+      _routerReady = true;
+    }, 350);
     setTimeout(enhanceTopTrendingPodium, 1400);
 
     // Re-apply podium #1/#2/#3 once async trending anime cards render,
